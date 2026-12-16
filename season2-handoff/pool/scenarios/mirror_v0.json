@@ -1,0 +1,2022 @@
+{
+ "version": "mirror_v0",
+ "note": "five copies of one frozen bundle plus the hero; develop only; see docs/season2/notes/mirror-test.md",
+ "scenarios": [
+  {
+   "name": "develop_mirror_ev2g",
+   "split": "develop",
+   "kind": "listed",
+   "recipe": "five copies of ev2g, hero in one seat",
+   "lineups": {
+    "1": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "2": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "3": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "4": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "5": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "6": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "7": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "8": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "9": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "10": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "11": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "12": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "13": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "14": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "15": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "16": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "17": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "18": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "19": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "20": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "21": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "22": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "23": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "24": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "25": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "26": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "27": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "28": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "29": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "30": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "31": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "32": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "33": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "34": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "35": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "36": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "37": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "38": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "39": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ],
+    "40": [
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g",
+     "results/experiments/mirror/frozen/ev2g"
+    ]
+   }
+  },
+  {
+   "name": "develop_mirror_atlas_reraise",
+   "split": "develop",
+   "kind": "listed",
+   "recipe": "five copies of atlas_reraise, hero in one seat",
+   "lineups": {
+    "1": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "2": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "3": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "4": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "5": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "6": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "7": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "8": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "9": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "10": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "11": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "12": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "13": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "14": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "15": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "16": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "17": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "18": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "19": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "20": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "21": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "22": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "23": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "24": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "25": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "26": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "27": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "28": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "29": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "30": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "31": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "32": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "33": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "34": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "35": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "36": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "37": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "38": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "39": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ],
+    "40": [
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise",
+     "results/experiments/mirror/frozen/atlas_reraise"
+    ]
+   }
+  },
+  {
+   "name": "develop_mirror_atlas_steal_all",
+   "split": "develop",
+   "kind": "listed",
+   "recipe": "five copies of atlas_steal_all, hero in one seat",
+   "lineups": {
+    "1": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "2": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "3": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "4": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "5": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "6": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "7": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "8": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "9": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "10": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "11": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "12": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "13": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "14": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "15": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "16": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "17": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "18": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "19": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "20": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "21": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "22": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "23": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "24": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "25": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "26": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "27": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "28": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "29": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "30": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "31": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "32": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "33": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "34": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "35": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "36": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "37": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "38": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "39": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ],
+    "40": [
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all",
+     "results/experiments/mirror/frozen/atlas_steal_all"
+    ]
+   }
+  },
+  {
+   "name": "develop_mirror_atlas_fourbet",
+   "split": "develop",
+   "kind": "listed",
+   "recipe": "five copies of atlas_fourbet, hero in one seat",
+   "lineups": {
+    "1": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "2": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "3": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "4": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "5": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "6": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "7": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "8": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "9": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "10": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "11": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "12": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "13": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "14": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "15": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "16": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "17": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "18": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "19": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "20": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "21": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "22": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "23": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "24": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "25": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "26": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "27": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "28": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "29": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "30": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "31": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "32": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "33": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "34": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "35": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "36": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "37": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "38": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "39": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ],
+    "40": [
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet",
+     "results/experiments/mirror/frozen/atlas_fourbet"
+    ]
+   }
+  },
+  {
+   "name": "develop_mirror_defender_call",
+   "split": "develop",
+   "kind": "listed",
+   "recipe": "five copies of defender_call, hero in one seat",
+   "lineups": {
+    "1": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "2": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "3": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "4": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "5": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "6": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "7": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "8": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "9": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "10": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "11": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "12": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "13": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "14": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "15": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "16": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "17": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "18": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "19": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "20": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "21": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "22": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "23": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "24": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "25": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "26": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "27": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "28": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "29": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "30": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "31": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "32": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "33": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "34": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "35": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "36": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "37": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "38": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "39": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ],
+    "40": [
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call",
+     "results/experiments/mirror/frozen/defender_call"
+    ]
+   }
+  },
+  {
+   "name": "develop_mirror_defender_raise",
+   "split": "develop",
+   "kind": "listed",
+   "recipe": "five copies of defender_raise, hero in one seat",
+   "lineups": {
+    "1": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "2": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "3": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "4": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "5": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "6": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "7": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "8": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "9": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "10": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "11": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "12": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "13": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "14": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "15": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "16": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "17": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "18": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "19": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "20": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "21": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "22": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "23": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "24": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "25": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "26": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "27": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "28": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "29": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "30": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "31": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "32": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "33": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "34": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "35": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "36": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "37": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "38": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "39": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ],
+    "40": [
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise",
+     "results/experiments/mirror/frozen/defender_raise"
+    ]
+   }
+  },
+  {
+   "name": "develop_mirror_base_flags_off",
+   "split": "develop",
+   "kind": "listed",
+   "recipe": "five copies of base_flags_off, hero in one seat",
+   "lineups": {
+    "1": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "2": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "3": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "4": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "5": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "6": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "7": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "8": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "9": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "10": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "11": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "12": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "13": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "14": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "15": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "16": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "17": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "18": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "19": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "20": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "21": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "22": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "23": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "24": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "25": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "26": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "27": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "28": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "29": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "30": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "31": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "32": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "33": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "34": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "35": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "36": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "37": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "38": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "39": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ],
+    "40": [
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off",
+     "results/experiments/mirror/frozen/base_flags_off"
+    ]
+   }
+  }
+ ]
+}

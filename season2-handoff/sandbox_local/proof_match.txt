@@ -1,0 +1,24 @@
+Starting match local_8c93a2ac with 4 bots, 50 hands
+
+
+==================================================
+Match complete in 5.16s
+==================================================
+Bot                        Final Stack      Delta
+--------------------------------------------------
+aggressor                        16230 +     6230
+mathematician                     7950     -2050
+shark                             7920     -2080
+ref_bot_2                         7900     -2100
+
+Hands played: 50
+
+real	0m5.217s
+user	0m0.623s
+sys	0m2.810s
+
+--- docker invocations seen by shim (FH_DOCKER_LOG) ---
+docker run --rm -i --network none --memory 768m --memory-swap 768m --cpus 0.5 --read-only --no-new-privileges --user 1000:1000 --tmpfs /tmp:size=20m -v /tmp/fhbot_7zs8xnhh:/bot:ro -e ACTION_TIMEOUT=2 -e BOT_PATH=/bot/bot.py -e BOT_DATA_DIR=/bot/data fullhouse-sandbox:latest
+docker run --rm -i --network none --memory 768m --memory-swap 768m --cpus 0.5 --read-only --no-new-privileges --user 1000:1000 --tmpfs /tmp:size=20m -v /tmp/fhbot_upepzl6a:/bot:ro -e ACTION_TIMEOUT=2 -e BOT_PATH=/bot/bot.py -e BOT_DATA_DIR=/bot/data fullhouse-sandbox:latest
+docker run --rm -i --network none --memory 768m --memory-swap 768m --cpus 0.5 --read-only --no-new-privileges --user 1000:1000 --tmpfs /tmp:size=20m -v /tmp/fhbot__oh1ythn:/bot:ro -e ACTION_TIMEOUT=2 -e BOT_PATH=/bot/bot.py -e BOT_DATA_DIR=/bot/data fullhouse-sandbox:latest
+docker run --rm -i --network none --memory 768m --memory-swap 768m --cpus 0.5 --read-only --no-new-privileges --user 1000:1000 --tmpfs /tmp:size=20m -v /tmp/fhbot_v7xusyn5:/bot:ro -e ACTION_TIMEOUT=2 -e BOT_PATH=/bot/bot.py -e BOT_DATA_DIR=/bot/data fullhouse-sandbox:latest

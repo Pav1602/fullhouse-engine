@@ -1,0 +1,15 @@
+A5_skb8 bots/skantbot8 develop_ghost_field 1-10 --scen-file results/experiments/realcode/ghost_sc_v0.json
+A5_skb8 bots/skantbot8 develop_ghost_loose 1-10 --scen-file results/experiments/realcode/ghost_sc_v0.json
+A5_skb8 bots/skantbot8 develop_ghost_tight 1-10 --scen-file results/experiments/realcode/ghost_sc_v0.json
+A5_skb8 bots/skantbot8 develop_ghost_aggressive 1-10 --scen-file results/experiments/realcode/ghost_sc_v0.json
+A5_goku pool/staged/clarkechong_fullhouse-2026-goku_bots_bot develop_ghost_field 1-10 --scen-file results/experiments/realcode/ghost_sc_v0.json
+A5_goku pool/staged/clarkechong_fullhouse-2026-goku_bots_bot develop_ghost_loose 1-10 --scen-file results/experiments/realcode/ghost_sc_v0.json
+A5_goku pool/staged/clarkechong_fullhouse-2026-goku_bots_bot develop_ghost_tight 1-10 --scen-file results/experiments/realcode/ghost_sc_v0.json
+A5_goku pool/staged/clarkechong_fullhouse-2026-goku_bots_bot develop_ghost_aggressive 1-10 --scen-file results/experiments/realcode/ghost_sc_v0.json
+c_float results/experiments/realcode/frozen/atlas_float_debug develop_field 1-12
+c_value_big results/experiments/realcode/frozen/atlas_value_big_debug develop_field 1-12
+c_cbet_small results/experiments/realcode/frozen/atlas_cbet_small_debug develop_field 1-12
+c_stab results/experiments/realcode/frozen/atlas_stab_debug develop_field 1-12
+c_cbet_big results/experiments/realcode/frozen/atlas_cbet_big_debug develop_field 1-12
+c_barrel results/experiments/realcode/frozen/atlas_barrel_debug develop_field 1-12
+c_raise_bet results/experiments/realcode/frozen/atlas_raise_bet_debug develop_field 1-12

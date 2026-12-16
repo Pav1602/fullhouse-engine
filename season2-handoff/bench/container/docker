@@ -1,0 +1,8 @@
+#!/bin/bash
+# Wrapper in front of sandbox_local/docker (podman shim). Only addition: `run` gets `-e PYTHONHASHSEED=0`,
+# because the official match.py passes no hash seed into the container, so set/dict-of-str ordering
+# would differ between container starts. Everything else is forwarded unchanged.
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REAL="$HERE/../../sandbox_local/docker"
+if [ "$1" = "run" ]; then shift; exec "$REAL" run -e PYTHONHASHSEED=0 "$@"; fi
+exec "$REAL" "$@"

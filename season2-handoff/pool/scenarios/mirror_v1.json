@@ -1,0 +1,582 @@
+{
+ "version": "mirror_v1",
+ "note": "five copies of one frozen ev3 bundle plus the hero; develop only; see docs/season2/notes/ev-engine-v3.md",
+ "scenarios": [
+  {
+   "name": "develop_mirror_ev3_rr_min_ind_debug",
+   "split": "develop",
+   "kind": "listed",
+   "recipe": "five copies of ev3_rr_min_ind_debug, hero in one seat",
+   "lineups": {
+    "1": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "2": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "3": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "4": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "5": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "6": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "7": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "8": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "9": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "10": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "11": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "12": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "13": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "14": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "15": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "16": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "17": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "18": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "19": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "20": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "21": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "22": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "23": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "24": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "25": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "26": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "27": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "28": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "29": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "30": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "31": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "32": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "33": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "34": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "35": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "36": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "37": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "38": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "39": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ],
+    "40": [
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug",
+     "results/experiments/ev3/frozen/ev3_rr_min_ind_debug"
+    ]
+   }
+  },
+  {
+   "name": "develop_mirror_sticky_reraiser",
+   "split": "develop",
+   "kind": "listed",
+   "recipe": "five copies of meta:sticky_reraiser, hero in one seat",
+   "lineups": {
+    "1": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "2": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "3": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "4": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "5": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "6": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "7": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "8": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "9": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "10": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "11": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "12": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "13": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "14": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "15": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "16": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "17": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "18": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "19": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "20": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "21": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "22": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "23": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "24": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "25": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "26": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "27": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "28": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "29": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "30": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "31": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "32": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "33": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "34": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "35": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "36": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "37": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "38": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "39": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ],
+    "40": [
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser",
+     "pool/virtual/meta/sticky_reraiser"
+    ]
+   }
+  }
+ ]
+}

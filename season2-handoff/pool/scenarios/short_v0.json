@@ -1,0 +1,567 @@
+{
+ "version": "short_v0",
+ "note": "short-handed starts, develop split and the reference bots only; kind short is read by bench/short_start.py",
+ "scenarios": [
+  {
+   "name": "develop_short_hu_neutral_300_300",
+   "split": "develop",
+   "kind": "short",
+   "mode": "hu",
+   "family": "neutral",
+   "opp": {
+    "archetype": "neutral",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 300,
+   "opp_bb": [
+    300
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_hu_neutral_450_150",
+   "split": "develop",
+   "kind": "short",
+   "mode": "hu",
+   "family": "neutral",
+   "opp": {
+    "archetype": "neutral",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 450,
+   "opp_bb": [
+    150
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_hu_neutral_150_450",
+   "split": "develop",
+   "kind": "short",
+   "mode": "hu",
+   "family": "neutral",
+   "opp": {
+    "archetype": "neutral",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 150,
+   "opp_bb": [
+    450
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_hu_tight_300_300",
+   "split": "develop",
+   "kind": "short",
+   "mode": "hu",
+   "family": "tight",
+   "opp": {
+    "archetype": "tight",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 300,
+   "opp_bb": [
+    300
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_hu_tight_450_150",
+   "split": "develop",
+   "kind": "short",
+   "mode": "hu",
+   "family": "tight",
+   "opp": {
+    "archetype": "tight",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 450,
+   "opp_bb": [
+    150
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_hu_tight_150_450",
+   "split": "develop",
+   "kind": "short",
+   "mode": "hu",
+   "family": "tight",
+   "opp": {
+    "archetype": "tight",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 150,
+   "opp_bb": [
+    450
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_hu_loose_300_300",
+   "split": "develop",
+   "kind": "short",
+   "mode": "hu",
+   "family": "loose",
+   "opp": {
+    "archetype": "loose",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 300,
+   "opp_bb": [
+    300
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_hu_loose_450_150",
+   "split": "develop",
+   "kind": "short",
+   "mode": "hu",
+   "family": "loose",
+   "opp": {
+    "archetype": "loose",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 450,
+   "opp_bb": [
+    150
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_hu_loose_150_450",
+   "split": "develop",
+   "kind": "short",
+   "mode": "hu",
+   "family": "loose",
+   "opp": {
+    "archetype": "loose",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 150,
+   "opp_bb": [
+    450
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_hu_aggressive_300_300",
+   "split": "develop",
+   "kind": "short",
+   "mode": "hu",
+   "family": "aggressive",
+   "opp": {
+    "archetype": "aggressive",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 300,
+   "opp_bb": [
+    300
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_hu_aggressive_450_150",
+   "split": "develop",
+   "kind": "short",
+   "mode": "hu",
+   "family": "aggressive",
+   "opp": {
+    "archetype": "aggressive",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 450,
+   "opp_bb": [
+    150
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_hu_aggressive_150_450",
+   "split": "develop",
+   "kind": "short",
+   "mode": "hu",
+   "family": "aggressive",
+   "opp": {
+    "archetype": "aggressive",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 150,
+   "opp_bb": [
+    450
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_hu_reference_300_300",
+   "split": "develop",
+   "kind": "short",
+   "mode": "hu",
+   "family": "reference",
+   "opp": {
+    "reference": true
+   },
+   "hero_bb": 300,
+   "opp_bb": [
+    300
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_hu_reference_450_150",
+   "split": "develop",
+   "kind": "short",
+   "mode": "hu",
+   "family": "reference",
+   "opp": {
+    "reference": true
+   },
+   "hero_bb": 450,
+   "opp_bb": [
+    150
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_hu_reference_150_450",
+   "split": "develop",
+   "kind": "short",
+   "mode": "hu",
+   "family": "reference",
+   "opp": {
+    "reference": true
+   },
+   "hero_bb": 150,
+   "opp_bb": [
+    450
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_3h_neutral_200_200_200",
+   "split": "develop",
+   "kind": "short",
+   "mode": "3h",
+   "family": "neutral",
+   "opp": {
+    "archetype": "neutral",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 200,
+   "opp_bb": [
+    200,
+    200
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_3h_neutral_300_150_150",
+   "split": "develop",
+   "kind": "short",
+   "mode": "3h",
+   "family": "neutral",
+   "opp": {
+    "archetype": "neutral",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 300,
+   "opp_bb": [
+    150,
+    150
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_3h_neutral_100_180_320",
+   "split": "develop",
+   "kind": "short",
+   "mode": "3h",
+   "family": "neutral",
+   "opp": {
+    "archetype": "neutral",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 100,
+   "opp_bb": [
+    180,
+    320
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_3h_tight_200_200_200",
+   "split": "develop",
+   "kind": "short",
+   "mode": "3h",
+   "family": "tight",
+   "opp": {
+    "archetype": "tight",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 200,
+   "opp_bb": [
+    200,
+    200
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_3h_tight_300_150_150",
+   "split": "develop",
+   "kind": "short",
+   "mode": "3h",
+   "family": "tight",
+   "opp": {
+    "archetype": "tight",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 300,
+   "opp_bb": [
+    150,
+    150
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_3h_tight_100_180_320",
+   "split": "develop",
+   "kind": "short",
+   "mode": "3h",
+   "family": "tight",
+   "opp": {
+    "archetype": "tight",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 100,
+   "opp_bb": [
+    180,
+    320
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_3h_loose_200_200_200",
+   "split": "develop",
+   "kind": "short",
+   "mode": "3h",
+   "family": "loose",
+   "opp": {
+    "archetype": "loose",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 200,
+   "opp_bb": [
+    200,
+    200
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_3h_loose_300_150_150",
+   "split": "develop",
+   "kind": "short",
+   "mode": "3h",
+   "family": "loose",
+   "opp": {
+    "archetype": "loose",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 300,
+   "opp_bb": [
+    150,
+    150
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_3h_loose_100_180_320",
+   "split": "develop",
+   "kind": "short",
+   "mode": "3h",
+   "family": "loose",
+   "opp": {
+    "archetype": "loose",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 100,
+   "opp_bb": [
+    180,
+    320
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_3h_aggressive_200_200_200",
+   "split": "develop",
+   "kind": "short",
+   "mode": "3h",
+   "family": "aggressive",
+   "opp": {
+    "archetype": "aggressive",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 200,
+   "opp_bb": [
+    200,
+    200
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_3h_aggressive_300_150_150",
+   "split": "develop",
+   "kind": "short",
+   "mode": "3h",
+   "family": "aggressive",
+   "opp": {
+    "archetype": "aggressive",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 300,
+   "opp_bb": [
+    150,
+    150
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_3h_aggressive_100_180_320",
+   "split": "develop",
+   "kind": "short",
+   "mode": "3h",
+   "family": "aggressive",
+   "opp": {
+    "archetype": "aggressive",
+    "levels": [
+     "e0",
+     "e1"
+    ]
+   },
+   "hero_bb": 100,
+   "opp_bb": [
+    180,
+    320
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_3h_reference_200_200_200",
+   "split": "develop",
+   "kind": "short",
+   "mode": "3h",
+   "family": "reference",
+   "opp": {
+    "reference": true
+   },
+   "hero_bb": 200,
+   "opp_bb": [
+    200,
+    200
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_3h_reference_300_150_150",
+   "split": "develop",
+   "kind": "short",
+   "mode": "3h",
+   "family": "reference",
+   "opp": {
+    "reference": true
+   },
+   "hero_bb": 300,
+   "opp_bb": [
+    150,
+    150
+   ],
+   "hands": 200
+  },
+  {
+   "name": "develop_short_3h_reference_100_180_320",
+   "split": "develop",
+   "kind": "short",
+   "mode": "3h",
+   "family": "reference",
+   "opp": {
+    "reference": true
+   },
+   "hero_bb": 100,
+   "opp_bb": [
+    180,
+    320
+   ],
+   "hands": 200
+  }
+ ]
+}

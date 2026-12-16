@@ -1,0 +1,123 @@
+
+==== TRACKER SUMMARY ====
+matches=58 engine_hands=10197 observer_hand_views=55206
+  actions = 160305
+  amb_actions = 36
+  amb_ctx: hand0=False request=False prev_showdown=True = 26
+  amb_ctx: hand0=False request=True prev_showdown=False = 4
+  amb_ctx: hand0=True request=False prev_showdown=None = 6
+  amb_reason:membership_uncertain,unknown_stack = 19
+  amb_reason:multiple_short_calls = 4
+  amb_reason:unknown_stack = 13
+  amb_results = 22
+  bust_matches = 39
+  cap_windows = 35351
+  combined_ok = 20
+  cov_alive_list_shrank = 778
+  cov_hand_without_request = 2693
+  cov_short_allin_no_reopen = 644
+  cov_side_pot = 2429
+  cov_split_main_pot = 200
+  free_check_fold = 30237
+  hands = 55206
+  incomplete = 812
+  observer_busted = 47
+  observers = 297
+  raw_mismatch = 0
+  res_reason:result_unresolved = 22
+  resamb_ctx: hand0=False request=True showdown=True next_has_request=False = 21
+  resamb_ctx: hand0=True request=True showdown=True next_has_request=False = 1
+  results_checked = 27556
+  unobserved = 26780
+MISMATCHES by category:
+  action_street: 7   e.g. m=m21 obs=b0 h=21 #3 tracker={'bot_id': 'b0', 'street': 'flop', 'action': 'fold', 'amount': 0, 'put_in': 0, 'pot_before': 500, 'raw_action': 'fold', 'raw_amount': 0} engine={'bot_id': 'b0', 'street': 'preflop', 'action': 'fold', 'put_in': 0, 'pot_before': 500, 'stack_after': 45050}
+  free_check_fold: 7   e.g. m=m21 obs=b0 h=21
+  selfcheck: 39   e.g. m=m15 obs=b3 h=4 ['current_bet', 'min_raise_to', 'amount_owed', 'bet_this_street']
+  to_call: 7   e.g. m=m21 obs=b0 h=21 tracker=0 engine=50
+complete observer hand-views: 27614
+ambiguous (actions) rate: 0.130%
+ambiguous (results, incl. actions) rate: 0.210%
+update time over 45513 updates: mean=0.168 ms  p99=1.137 ms  worst=92.867 ms
+F..
+SPEED: 627 updates mean=0.121 ms worst=4.358 ms
+.
+=================================== FAILURES ===================================
+_________________________ test_tracker_against_engine __________________________
+
+    def test_tracker_against_engine():
+        mism = Counter(); ex = {}; counts = Counter()
+        total_hands = 0; matches = 0; times = []
+        idx = 0
+        for n, hands, c, calm in PLAN:
+            for _ in range(c):
+                idx += 1
+                res, reqs = run_one(idx, n, hands, calm)
+                _LOGS[res["match_id"]] = build_global_log(reqs)
+                matches += 1
+                total_hands += res["n_hands"]
+                counts["bust_matches"] += res["n_hands"] < hands
+                for obs in res["bot_ids"]:
+                    if not reqs[obs]:
+                        continue
+                    compare(res, reqs, obs, mism, ex, counts)
+                    counts["observers"] += 1
+                del _LOGS[res["match_id"]]
+        print("\n==== TRACKER SUMMARY ====")
+        print("matches=%d engine_hands=%d observer_hand_views=%d" % (matches, total_hands, counts["hands"]))
+        for k in sorted(counts):
+            print("  %s = %d" % (k, counts[k]))
+        print("MISMATCHES by category:")
+        if not mism:
+            print("  (none)")
+        for k, v in sorted(mism.items()):
+            print("  %s: %d   e.g. %s" % (k, v, ex[k]))
+        seen = counts["hands"] - counts["unobserved"] - counts["incomplete"]
+        print("complete observer hand-views: %d" % seen)
+        print("ambiguous (actions) rate: %.3f%%" % (100.0 * counts["amb_actions"] / seen))
+        print("ambiguous (results, incl. actions) rate: %.3f%%" % (100.0 * (counts["amb_results"] + counts["amb_actions"]) / seen))
+        ts = sorted(TIMES)
+        print("update time over %d updates: mean=%.3f ms  p99=%.3f ms  worst=%.3f ms" % (
+            len(ts), 1000 * sum(ts) / len(ts), 1000 * ts[int(len(ts) * 0.99)], 1000 * ts[-1]))
+        assert 1000 * sum(ts) / len(ts) < 1.0
+        for k in ("cov_allin_null_amount", "cov_check_applied_as_call", "cov_raise_below_min",
+                  "cov_raise_above_stack_to_allin", "cov_garbage_action_fold", "cov_side_pot",
+                  "cov_split_main_pot", "cov_short_allin_no_reopen", "cov_hand_without_request",
+                  "cov_alive_list_shrank", "cap_windows", "observer_busted", "free_check_fold"):
+>           assert counts[k] > 0, k
+E           AssertionError: cov_allin_null_amount
+E           assert 0 > 0
+
+tests/test_tracker.py:319: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.10/site-packages/eval7/rangestring.py:149
+  /home/gsgill/Projects/Poker-bot/fullhouse-engine/season2-handoff/.venv/lib/python3.10/site-packages/eval7/rangestring.py:149: PyparsingDeprecationWarning: 'setName' deprecated - use 'set_name'
+    suitedness = pyparsing.Word("os", exact=1).setName("suitedness")
+
+.venv/lib/python3.10/site-packages/eval7/rangestring.py:150
+  /home/gsgill/Projects/Poker-bot/fullhouse-engine/season2-handoff/.venv/lib/python3.10/site-packages/eval7/rangestring.py:150: PyparsingDeprecationWarning: 'setName' deprecated - use 'set_name'
+    card = pyparsing.Word(ranks_str, suits_str, exact=2).setName("card")
+
+.venv/lib/python3.10/site-packages/eval7/rangestring.py:152
+  /home/gsgill/Projects/Poker-bot/fullhouse-engine/season2-handoff/.venv/lib/python3.10/site-packages/eval7/rangestring.py:152: PyparsingDeprecationWarning: 'setParseAction' deprecated - use 'set_parse_action'
+    hand.setParseAction(lambda s, loc, toks: ''.join(toks))
+
+.venv/lib/python3.10/site-packages/eval7/rangestring.py:160
+  /home/gsgill/Projects/Poker-bot/fullhouse-engine/season2-handoff/.venv/lib/python3.10/site-packages/eval7/rangestring.py:160: PyparsingDeprecationWarning: 'setParseAction' deprecated - use 'set_parse_action'
+    decimal.setParseAction(lambda s, loc, toks: ''.join(toks))
+
+.venv/lib/python3.10/site-packages/eval7/rangestring.py:167
+  /home/gsgill/Projects/Poker-bot/fullhouse-engine/season2-handoff/.venv/lib/python3.10/site-packages/eval7/rangestring.py:167: PyparsingDeprecationWarning: 'setParseAction' deprecated - use 'set_parse_action'
+    handtype.setParseAction(lambda s, loc, toks: ''.join(toks))
+
+.venv/lib/python3.10/site-packages/eval7/rangestring.py:175
+  /home/gsgill/Projects/Poker-bot/fullhouse-engine/season2-handoff/.venv/lib/python3.10/site-packages/eval7/rangestring.py:175: PyparsingDeprecationWarning: 'delimitedList' deprecated - use 'DelimitedList'
+    hand_group_list = pyparsing.Group(pyparsing.delimitedList(handtype_group))
+
+.venv/lib/python3.10/site-packages/eval7/rangestring.py:180
+  /home/gsgill/Projects/Poker-bot/fullhouse-engine/season2-handoff/.venv/lib/python3.10/site-packages/eval7/rangestring.py:180: PyparsingDeprecationWarning: 'delimitedList' deprecated - use 'DelimitedList'
+    handrange = pyparsing.Optional(pyparsing.delimitedList(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_tracker.py::test_tracker_against_engine - AssertionError: c...
+1 failed, 3 passed, 7 warnings in 171.64s (0:02:51)

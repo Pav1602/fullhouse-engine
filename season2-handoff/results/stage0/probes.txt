@@ -1,0 +1,14 @@
+errors ['exception', 'exception']
+0 [('preflop', 'fold', 0)]
+1 []
+2 [('preflop', 'fold', 0)]
+3 []
+4 [('preflop', 'fold', 0)]
+5 []
+same-seed identical hands: True True
+unseeded same: False
+skantbot8 warmup reply: {"ok": true} 0.05 s
+utg 0 owed 100
+BB seat 2 can_check True
+free-check crash -> (2, 'fold') players folded: [False, False, True]
+bad action name -> Action(seat=0, action='fold', amount=0)

@@ -1,0 +1,26 @@
+A_skb8 bots/skantbot8 develop_strong 1-24
+A_goku pool/staged/clarkechong_fullhouse-2026-goku_bots_bot develop_strong 1-24
+base bots/variants/base_flags_off develop_strong 1-24
+base bots/variants/base_flags_off develop_field 1-24
+ev2 bots/variants/ev2_debug develop_strong 1-24
+ev2 bots/variants/ev2_debug develop_field 1-24
+ev2_steal bots/variants/ev2_steal_debug develop_strong 1-24
+ev2_steal bots/variants/ev2_steal_debug develop_field 1-24
+ev2_r12 bots/variants/ev2_r12_debug develop_strong 1-24
+ev2_r12 results/experiments/realcode/frozen/ev2_r12_debug develop_field 1-24
+twin_ev2 results/experiments/realcode/frozen/ev2 develop_strong 1-2
+twin_ev2 results/experiments/realcode/frozen/ev2 develop_field 1-2
+twin_ev2_steal results/experiments/realcode/frozen/ev2_steal develop_strong 1-2
+twin_ev2_steal results/experiments/realcode/frozen/ev2_steal develop_field 1-2
+twin_ev2_r12 results/experiments/realcode/frozen/ev2_r12 develop_strong 1-2
+twin_ev2_r12 results/experiments/realcode/frozen/ev2_r12 develop_field 1-2
+ev2_steal_retry results/experiments/realcode/frozen/ev2_steal_debug develop_field 1-24 --only 9:4,12:0,18:2,18:5,19:0,18:4
+base_retry results/experiments/realcode/frozen/base_flags_off develop_field 1-24 --only 9:1,10:1,10:2,18:2,19:4,19:5
+ev2_retry results/experiments/realcode/frozen/ev2_debug develop_field 1-24 --only 9:5,10:0,10:1,18:5,19:0,19:1
+base_ext results/experiments/realcode/frozen/base_flags_off develop_strong 25-48
+ev2_ext results/experiments/realcode/frozen/ev2_debug develop_strong 25-48
+ev2_sp results/experiments/realcode/frozen/ev2_sp_debug develop_strong 1-24
+det_base results/experiments/realcode/frozen/base_flags_off develop_strong 1-3
+ev2_r12_retry results/experiments/realcode/frozen/ev2_r12_debug develop_field 1-24 --only 10:4,10:5,11:0,12:0,23:0,23:2,24:3
+base_ext results/experiments/realcode/frozen/base_flags_off develop_field 25-48
+ev2_ext results/experiments/realcode/frozen/ev2_debug develop_field 25-48

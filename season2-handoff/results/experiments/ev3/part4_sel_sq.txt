@@ -1,0 +1,22 @@
+| unit | new - base [95%] | level base -> new | firings/100 by band 1-100, 101-200, 201-300, 301-400 | firings | all-fold when fired | net per firing |
+|---|---|---|---|---|---|---|
+| mirror_ev2g | 19.2 [7.5, 32.7] | 41.7 -> 60.9 | 4.02 / 3.05 / 1.88 / 1.11 | 568 | 0.871 | 528.3 |
+| defender_call | 0.0 [0.0, 0.0] | 20.0 -> 20.0 | 0.04 / 0.00 / nan / nan | 1 | 0.000 | -1600.0 |
+| defender_raise | 0.0 [0.0, 0.0] | 0.0 -> 0.0 | 0.03 / 0.00 / 0.00 / nan | 1 | 0.000 | -1600.0 |
+| ghost4 | 1.0 [-4.3, 6.7] | 56.2 -> 57.2 | 1.67 / 1.00 / 0.57 / 0.31 | 756 | 0.655 | 291.0 |
+| house5ref | -0.4 [-3.5, 2.8] | 73.4 -> 73.0 | 1.13 / 0.84 / 0.53 / 0.31 | 847 | 0.616 | 12.3 |
+| crude_reraisers | 0.0 [0.0, 0.0] | 54.1 -> 54.1 | 0.00 / 0.00 / 0.00 / 0.00 | 0 | - | - |
+| shift1 | -0.8 [-5.8, 4.2] | 34.0 -> 33.2 | 1.74 / 0.68 / 0.18 / 0.06 | 557 | 0.506 | 55.0 |
+| shift2 | -5.3 [-10.1, -0.6] | 22.0 -> 16.8 | 1.45 / 0.21 / 0.06 / 0.00 | 362 | 0.340 | -124.7 |
+| shift3 | 1.1 [-5.4, 7.6] | 17.3 -> 18.4 | 1.23 / 0.07 / 0.01 / 0.00 | 276 | 0.228 | -93.4 |
+
+mean of unit differences 1.66; min -5.3; screen (no unit below -2): FAIL
+Q1 ghosts pooled >= +1 with lower > 0: FAIL (1.0 [-4.3, 6.7])
+
+firings by number of players still in the hand (k = live others at the decision, from the row), all tables of this run
+| k in hand | triggers | firings | fire share | all-fold when fired | net per firing | outcome rel. to folding (net+bet) |
+|---|---|---|---|---|---|---|
+| 2 | 6745 | 1580 | 0.234 | 0.604 | 113.4 | 213.4 |
+| 3 | 3622 | 1049 | 0.290 | 0.561 | 184.2 | 253.3 |
+| 4 | 1495 | 593 | 0.397 | 0.589 | 98.4 | 139.9 |
+| 5 | 397 | 146 | 0.368 | 0.596 | 385.4 | 414.5 |

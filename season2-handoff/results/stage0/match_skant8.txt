@@ -1,0 +1,7 @@
+hands 100 dur 0.3
+aggressor      10722 722 [] 0
+mathematician  9553 -447 [] 0
+ref_bot_2      5777 -4223 [] 0
+shark          33948 23948 [] 0
+template       0 -10000 [] 0
+skantbot8      0 -10000 [] 0

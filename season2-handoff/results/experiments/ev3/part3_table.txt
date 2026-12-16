@@ -1,0 +1,20 @@
+| hero | diff vs base_flags_off [95%] | level | bust |
+|---|---|---|---|
+| atlas_reraise_debug | -8.4 [-11.4, -5.2] | -23.2 | 0.883 |
+| atlas_fourbet_debug | 29.7 [22.7, 35.5] | 14.9 | 0.333 |
+| atlas_squeeze_debug | 20.7 [12.4, 28.7] | 5.9 | 0.350 |
+| atlas_steal_all_debug | -10.2 [-13.0, -7.0] | -25.0 | 1.000 |
+| defender_raise | 24.8 [8.3, 43.0] | 10.0 | 0.767 |
+| ev2g_debug | -9.4 [-12.2, -6.2] | -24.2 | 0.917 |
+| ev3_rr_min_ind_debug | 22.8 [14.8, 30.5] | 8.0 | 0.517 |
+control level -14.8 bust 0.6666666666666666
+
+copies' decisions when their open was re-raised by the hero (rr4 trigger rows, x == hero): n, fold, call, re-raise back; by hero arm
+atlas_reraise_debug: n 1694 fold 0.288 call 0.031 back 0.681
+atlas_fourbet_debug: n 324 fold 0.719 call 0.019 back 0.262
+atlas_squeeze_debug: n 261 fold 0.345 call 0.023 back 0.632
+atlas_steal_all_debug: n 61 fold 0.721 call 0.016 back 0.262
+defender_raise: n 392 fold 0.921 call 0.036 back 0.043
+ev2g_debug: n 1137 fold 0.379 call 0.032 back 0.589
+ev3_rr_min_ind_debug: n 1647 fold 0.284 call 0.024 back 0.693
+base_flags_off: n 174 fold 0.747 call 0.029 back 0.224

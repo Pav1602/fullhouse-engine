@@ -1,0 +1,9 @@
+g1x_skb8 results/gate1/frozen/skantbot8 validate_field 201-224 --scen-file results/experiments/realcode/field_gate1_v0.json --run-id g1_skb8_validate_field
+g1x_skb8 results/gate1/frozen/skantbot8 validate_clones 201-224 --scen-file results/experiments/realcode/field_gate1_v0.json --run-id g1_skb8_validate_clones
+g1x_skb8 results/gate1/frozen/skantbot8 validate_strong_partial 201-224 --scen-file results/experiments/realcode/field_gate1_v0.json --run-id g1_skb8_validate_strong_partial
+g1x_ev2g results/gate1/frozen/ev2g_debug validate_field 201-224 --scen-file results/experiments/realcode/field_gate1_v0.json --run-id g1_ev2g_validate_field
+g1x_ev2g results/gate1/frozen/ev2g_debug validate_clones 201-224 --scen-file results/experiments/realcode/field_gate1_v0.json --run-id g1_ev2g_validate_clones
+g1x_ev2g results/gate1/frozen/ev2g_debug validate_strong_partial 201-224 --scen-file results/experiments/realcode/field_gate1_v0.json --run-id g1_ev2g_validate_strong_partial
+g1x_twin results/gate1/frozen/ev2g validate_field 201-202 --scen-file results/experiments/realcode/field_gate1_v0.json --run-id g1_twin_validate_field
+g1x_twin results/gate1/frozen/ev2g validate_clones 201-202 --scen-file results/experiments/realcode/field_gate1_v0.json --run-id g1_twin_validate_clones
+g1x_twin results/gate1/frozen/ev2g validate_strong_partial 201-202 --scen-file results/experiments/realcode/field_gate1_v0.json --run-id g1_twin_validate_strong_partial

@@ -1,0 +1,337 @@
+"""ev_reraise (s9/ev_engine.py), keymap (s9/keymap.py), defender sparring bots, flag-off identity.
+
+  .venv/bin/python -m pytest tests/test_ev_engine.py -q -s        # a few minutes; at most 3 matches in parallel
+
+Bundles are built into NEW folders only (bots/variants/ev1, ev1_off, ev1_debug). Other variants are only read.
+"""
+import copy
+import gzip
+import importlib.util
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import pytest
+
+S2 = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(S2))
+sys.path.insert(0, str(S2 / "sandbox"))
+
+from tools import bundle as B                       # noqa: E402
+
+REFS = [str(S2 / "bots" / n) for n in ("aggressor", "mathematician", "ref_bot_2", "shark", "template")]
+HOUSE = S2 / "pool" / "house"
+META = S2 / "pool" / "virtual" / "meta"
+RECORDS = S2 / "results" / "s9_equiv" / "records.jsonl.gz"
+REPORT = {}
+
+
+def _write(d, **kw):
+    text, _ = B.build(**kw)
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "bot.py").write_text(text, encoding="utf-8")
+    return d / "bot.py"
+
+
+@pytest.fixture(scope="session", autouse=True)
+def bundles():
+    _write(S2 / "bots/variants/ev1", live_model=True, flags={"ev_reraise": "on"})
+    _write(S2 / "bots/variants/ev1_off", live_model=True, flags={"ev_reraise": "off"})
+    _write(S2 / "bots/variants/ev1_debug", live_model=True, debug=True, flags={"ev_reraise": "on"})
+    yield
+    print("\nEV-ENGINE REPORT", json.dumps(REPORT, indent=1, sort_keys=True, default=str))
+
+
+def load(path, name):
+    spec = importlib.util.spec_from_file_location(name, str(path))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+# ------------------------------------------------------------------------------------------------ rule arithmetic
+def test_break_even_rescale_equals_table_at_probe_sizes_and_moves_with_size():
+    from s9 import ev_engine as E
+    from s9.ev_tables import EV_TABLE
+    for (g, p), (n, vf, vc, rw, rc, tbe) in EV_TABLE.items():
+        be = E._ev_break_even(g, p, rw, rc)
+        assert tbe is not None
+        assert abs(be - tbe) < 2e-3, (g, p, be, tbe)          # table values were rounded to 4 places
+    # a bigger re-raise for the same pot needs a higher fold rate; a bigger pot needs a lower one
+    g, p = 3, "cutoff"
+    _, _, _, rw, rc, tbe = EV_TABLE[(g, p)]
+    assert E._ev_break_even(g, p, rw, 2 * rc) > tbe > E._ev_break_even(g, p, 2 * rw, rc)
+    assert E._ev_break_even(1, "button", 410, 420) == 0.0        # V_continue >= 0: always worth it
+
+
+def test_groups_and_positions():
+    from s9 import ev_engine as E
+    assert E._ev_hand_group(["As", "Ah"]) == 1 and E._ev_hand_group(["7h", "2d"]) == 10
+    sizes = Counter()
+    rk = "23456789TJQKA"
+    for a in range(13):
+        for b in range(a + 1):
+            if a == b:
+                sizes[E._ev_group_table()[(a, b, False)]] += 6
+            else:
+                sizes[E._ev_group_table()[(a, b, True)]] += 4
+                sizes[E._ev_group_table()[(a, b, False)]] += 12
+    assert sum(sizes.values()) == 1326 and set(sizes) == set(range(1, 11))
+
+    def st(n, me, sb):
+        ring = list(range(n))
+        return {"seat_to_act": me, "players": [{"seat": s, "state": "active"} for s in ring],
+                "action_log": [{"seat": sb, "action": "small_blind", "amount": 50}, {"seat": (sb + 1) % n, "action": "big_blind", "amount": 100}]}
+    # 6 players, SB seat 1: button 0, SB 1, BB 2, seats 3,4 earlier, 5 cutoff
+    assert [E._ev_position(st(6, m, 1)) for m in range(6)] == ["button", "small_blind", "big_blind", "earlier", "earlier", "cutoff"]
+    assert E._ev_position(st(2, 0, 0)) == "small_blind" and E._ev_position(st(2, 1, 0)) == "big_blind"
+    assert [E._ev_position(st(3, m, 1)) for m in range(3)] == ["button", "small_blind", "big_blind"]
+
+
+# ------------------------------------------------------------------------------------------------ keymap truth
+KEYWRAP = '''\
+import importlib.util, json, sys
+sys.path.insert(0, %(s2)r)
+from s9 import keymap
+_spec = importlib.util.spec_from_file_location("p1_bundle", %(bundle)r)
+_mod = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_mod)
+_OUT = %(out)r
+
+def decide(state):
+    r = _mod.decide(state)
+    if isinstance(state, dict) and state.get("type") == "action_request" and isinstance(r, dict) and r.get("action") in ("raise", "all_in"):
+        k = keymap.answer_keys(state, "reraise_vs_opener")
+        if k:
+            with open(_OUT, "a") as f:
+                f.write(json.dumps({"hand_id": state["hand_id"], "keys": k}) + "\\n")
+    return r
+'''
+
+
+def _key_worker(args):
+    name, seed, n_hands, seat, opp_dirs = args
+    os.environ["USE_DOCKER"] = "false"
+    from sandbox.match import run_match
+    from s9.obs import from_engine_events, observe_hand
+    tmp = Path(tempfile.mkdtemp(prefix="evkey_"))
+    w = tmp / "wrap"
+    w.mkdir()
+    out = tmp / "keys.jsonl"
+    (w / "bot.py").write_text(KEYWRAP % {"s2": str(S2), "bundle": str(S2 / "bots/variants/P1/bot.py"), "out": str(out)})
+    order = list(opp_dirs)
+    order.insert(seat, str(w))
+    ids = [Path(d).name for d in opp_dirs]
+    ids.insert(seat, "hero")
+    res = run_match(name, dict(zip(ids, order)), n_hands=n_hands, seed=seed)
+    truth = {}
+    for hd in res["hands"]:
+        rec = from_engine_events(hd, name)
+        truth[hd["hand_id"]] = [(b, k) for b, k, o in observe_hand(rec) if k.startswith("pf_own_vs_rr")]
+    logged = [json.loads(l) for l in out.read_text().splitlines()] if out.exists() else []
+    return {"name": name, "logged": logged, "truth": truth, "ids": ids}
+
+
+def test_keymap_matches_obs():
+    """Keys the helper returns for the hero's re-raise == what obs.py records when that opponent then acts."""
+    hs = lambda *n: [str(HOUSE / ("nlhe6-" + x)) for x in n]
+    jobs = [("k0", 9101, 300, 0, REFS), ("k1", 9102, 300, 3, hs("neutral-e0", "tight-e0", "loose-e0", "aggressive-e0") + [REFS[3]]),
+            ("k2", 9103, 300, 5, hs("neutral-e1-s0", "tight-e1-s0", "loose-e1-s0", "aggressive-e1-s0") + [REFS[1]]),
+            ("k3", 9104, 300, 2, hs("neutral-e0", "tight-e1-s1", "loose-e0", "aggressive-e1-s2") + [REFS[4]]),
+            ("k4", 9105, 300, 1, REFS[:2] + hs("tight-e0", "loose-e1-s1", "aggressive-e0")),
+            ("k5", 9106, 300, 4, hs("neutral-e0", "tight-e0", "tight-e1-s0", "neutral-e1-s0", "loose-e0")),
+            ("k6", 9107, 300, 0, hs("tight-e0")), ("k7", 9108, 300, 1, hs("loose-e0", "neutral-e0")), ("k8", 9109, 300, 2, hs("loose-e1-s0", "neutral-e1-s1", "tight-e0")),
+            ("k9", 9110, 300, 1, hs("neutral-e0", "loose-e0")), ("k10", 9111, 300, 0, hs("tight-e0"))]
+    with ProcessPoolExecutor(max_workers=3) as ex:
+        res = list(ex.map(_key_worker, jobs))
+    n = ok = missing = 0
+    regimes = Counter()
+    for r in res:
+        for rec in r["logged"]:
+            n += 1
+            (bot, key), = rec["keys"]
+            t = [x for x in r["truth"][rec["hand_id"]] if x[0] == bot]
+            if not t:
+                missing += 1
+                continue
+            assert t[0][1] == key, (r["name"], rec, t)
+            ok += 1
+            regimes[key] += 1
+    REPORT["keymap"] = {"helper_calls_on_hero_reraises": n, "key_equal_to_obs": ok, "opener_never_acted_again": missing, "by_key": dict(regimes)}
+    assert ok >= 150 and set(regimes) == {"pf_own_vs_rr1|r2", "pf_own_vs_rr1|r4", "pf_own_vs_rr1|r6"} and missing <= 0.02 * n
+
+
+# ------------------------------------------------------------------------------------------------ defenders
+@pytest.mark.parametrize("name", ["defender_call", "defender_raise"])
+def test_defender_contract(name):
+    p = META / name / "bot.py"
+    out = subprocess.run([str(S2 / ".venv/bin/python"), str(S2 / "bench/contract/contract.py"), "check", str(p)], capture_output=True, text=True, cwd=str(S2))
+    assert "PASS" in out.stdout.splitlines()[0], out.stdout + out.stderr
+
+
+def _def_worker(args):
+    name, seed, n_hands, dirs, ids = args
+    os.environ["USE_DOCKER"] = "false"
+    from sandbox.match import run_match
+    res = run_match(name, dict(zip(ids, dirs)), n_hands=n_hands, seed=seed)
+    return res["hands"]
+
+
+def test_defenders_behave_as_described():
+    ids = ["ag1", "dc", "dr", "dc2", "dr2", "ag"]
+    dirs = [str(S2 / "bots/aggressor"), str(META / "defender_call"), str(META / "defender_raise"), str(META / "defender_call"),
+            str(META / "defender_raise"), str(S2 / "bots/aggressor")]
+    with ProcessPoolExecutor(max_workers=3) as ex:
+        runs = list(ex.map(_def_worker, [("df%d" % i, 9300 + i, 40, dirs, ids) for i in range(60)]))
+    seen = Counter()
+    for hands in runs:
+        for h in hands:
+            pre = [e for e in h["events"] if e["type"] == "action" and e["street"] == "preflop"]
+            raises = []
+            for j, e in enumerate(pre):
+                if e["action"] in ("raise", "all_in"):
+                    raises.append((j, e))
+            if not raises:
+                continue
+            opener = raises[0][1]["bot_id"]
+            if opener not in ("dc", "dr", "dc2", "dr2"):
+                continue
+            # the defender's actions after the first re-raise by someone else
+            later_other = [(j, e) for j, e in raises[1:] if e["bot_id"] != opener]
+            if not later_other:
+                continue
+            j0 = later_other[0][0]
+            mine = [e for e in pre[j0 + 1:] if e["bot_id"] == opener]
+            if not mine:
+                continue
+            first = mine[0]
+            stack_cap = first["stack_after"] == 0
+            kind = "call" if opener.startswith("dc") else "raise"
+            if kind == "call":
+                assert first["action"] in ("call", "all_in"), (h["hand_id"], first)
+                seen["call_first_answer"] += 1
+            else:
+                assert first["action"] in ("raise", "all_in"), (h["hand_id"], first)
+                seen["raise_first_answer"] += 1
+                if first["action"] == "raise" and not stack_cap:
+                    cur, mr = 100, 100                       # engine/game.py: min_raise = last full raise size
+                    for e in pre[:pre.index(first)]:
+                        if e["action"] in ("raise", "all_in"):
+                            inc = e["amount"] - cur
+                            if inc >= mr:
+                                mr = inc
+                            cur = max(cur, e["amount"])
+                    assert first["amount"] == cur + mr, (h["hand_id"], first["amount"], cur, mr)
+                    seen["raise_is_min"] += 1
+                # any further raise by another player gets a call
+                for e in pre[pre.index(first) + 1:]:
+                    if e["bot_id"] == opener:
+                        assert e["action"] in ("call", "all_in", "fold") and e["action"] != "fold", (h["hand_id"], e)
+                        seen["raise_then_call"] += 1
+                        break
+    REPORT["defenders"] = dict(seen)
+    assert seen["call_first_answer"] >= 5 and seen["raise_first_answer"] >= 5 and seen["raise_is_min"] >= 3
+
+
+# ------------------------------------------------------------------------------------------------ crafted state
+def _state(hand_id="x_h0010", cards=("7h", "2d"), me=0, open_seat=3, open_to=300, stacks=None, bet_me=0):
+    # 6 players, SB seat 1, BB seat 2, UTG seat 3 opens, hero on the button (seat 0)
+    stacks = stacks or {s: 10000 for s in range(6)}
+    log = [{"seat": 1, "action": "small_blind", "amount": 50}, {"seat": 2, "action": "big_blind", "amount": 100},
+           {"seat": open_seat, "action": "raise", "amount": open_to}]
+    for s in (4, 5):
+        log.append({"seat": s, "action": "fold", "amount": 0})
+    bets = {1: 50, 2: 100, open_seat: open_to}
+    players = [{"seat": s, "bot_id": "p%d" % s, "stack": stacks[s] - bets.get(s, 0), "state": "active", "is_folded": s in (4, 5),
+                "is_all_in": stacks[s] - bets.get(s, 0) == 0, "bet_this_street": bets.get(s, 0), "hole_cards": None} for s in range(6)]
+    return {"type": "action_request", "hand_id": hand_id, "street": "preflop", "seat_to_act": me, "pot": 150 + open_to,
+            "community_cards": [], "current_bet": open_to, "min_raise_to": open_to + (open_to - 100),
+            "amount_owed": open_to, "can_check": False, "your_cards": list(cards), "your_stack": stacks[me], "your_bet_this_street": 0,
+            "players": players, "action_log": log}
+
+
+def test_ev1_fires_on_a_crafted_spot_and_counts():
+    m = load(S2 / "bots/variants/ev1_debug/bot.py", "ev1d")
+    assert m.decide({"type": "warmup"}) == {"ok": True}
+    st = _state()
+    base_m = load(S2 / "bots/variants/live_model_debug/bot.py", "lmd")
+    base_m.decide({"type": "warmup"})
+    rb = base_m.decide(copy.deepcopy(st))
+    assert rb["action"] == "fold", rb                      # 72o on the button facing a 3x open: the base folds
+    r = m.decide(copy.deepcopy(st))
+    d = r.pop("_dbg")
+    r.pop("_dbg_timing", None)
+    assert r == {"action": "raise", "amount": st["min_raise_to"]}, (r, d)
+    assert d["ev.opp"] == d["ev.fired"] == d["ev_reraise"] == 1 and d["ev.opp.lt5"] == 1 and d["ev.fired.lt5"] == 1
+    # guard: opener with 5 BB starting stack is held back
+    st2 = _state(stacks={0: 10000, 1: 10000, 2: 10000, 3: 500, 4: 10000, 5: 10000}, open_to=300)
+    r2 = m.decide(copy.deepcopy(st2))
+    d2 = r2.pop("_dbg")
+    r2.pop("_dbg_timing", None)
+    assert r2["action"] == "fold" and d2.get("ev.held_guard") == 1 and not d2.get("ev.fired"), (r2, d2)
+    # all-in opener: not an opportunity at all
+    st3 = _state(stacks={0: 10000, 1: 10000, 2: 10000, 3: 300, 4: 10000, 5: 10000}, open_to=300)
+    r3 = m.decide(copy.deepcopy(st3))
+    d3 = r3.pop("_dbg")
+    r3.pop("_dbg_timing", None)
+    assert r3["action"] == "fold" and not d3.get("ev.opp"), (r3, d3)
+
+
+# ------------------------------------------------------------------------------------------------ T4: flag off == live_model
+def _replay(args):
+    mid, states, bundle = args
+    m = load(bundle, "r_" + mid)
+    assert m.decide({"type": "warmup"}) == {"ok": True}
+    return mid, [m.decide(copy.deepcopy(s)) for s in states]
+
+
+def test_t4_flag_off_replies_identical_to_live_model_on_10k_recorded_requests():
+    # the shared bots/variants/live_model folder belongs to another worker and may be rebuilt from newer s9 sources;
+    # the reference is a fresh default --live-model build of the same sources as ev1 (scratch folder), the shared one is replayed for information
+    fresh = _write(S2 / "results/experiments/ev1/scratch/live_model_fresh", live_model=True)
+    shared_same = (S2 / "bots/variants/live_model/bot.py").read_text(encoding="utf-8") == fresh.read_text(encoding="utf-8")
+    if not RECORDS.exists():
+        pytest.skip("records missing")
+    by = {}
+    with gzip.open(RECORDS, "rt", encoding="utf-8") as f:
+        for line in f:
+            d = json.loads(line)
+            by.setdefault(d["m"], []).append(d["state"])
+    mids, n = [], 0
+    for m in sorted(by):
+        if n >= 10_000:
+            break
+        mids.append(m)
+        n += len(by[m])
+    bundles = {"live_model": fresh, "off": S2 / "bots/variants/ev1_off/bot.py", "on": S2 / "bots/variants/ev1/bot.py", "shared": S2 / "bots/variants/live_model/bot.py"}
+    jobs = [(m, by[m], b) for m in mids for b in bundles.values()]
+    with ProcessPoolExecutor(max_workers=3) as ex:
+        res = list(ex.map(_replay, jobs))
+    cmp = diff_off = diff_on = diff_shared = 0
+    for i in range(0, len(res), 4):
+        (_, lm), (_, off), (_, on), (_, sh) = res[i:i + 4]
+        assert len(lm) == len(off) == len(on) == len(sh)
+        for a, b, c, d in zip(lm, off, on, sh):
+            cmp += 1
+            diff_off += a != b
+            diff_on += a != c
+            diff_shared += a != d
+    REPORT["t4"] = {"requests": cmp, "replies_differing_flag_off": diff_off, "replies_differing_flag_on(info)": diff_on,
+                     "shared_live_model_folder_identical_to_fresh_build": shared_same, "replies_differing_shared_folder(info)": diff_shared}
+    assert cmp >= 10_000 and diff_off == 0
+
+
+def test_bundles_pass_contract():
+    from bench.contract import contract as C
+    for d in ("ev1", "ev1_debug"):
+        r = C.check_bot(S2 / "bots/variants" / d / "bot.py")
+        assert r["validator"]["passed"], r["validator"]
+        assert r["static"]["ok"], r["static"]["findings"]
+        assert r["dynamic"]["ok"] or d == "ev1_debug", r["dynamic"]["findings"]
+        assert r["dynamic_2027"]["ok"] or d == "ev1_debug", r["dynamic_2027"]["findings"]

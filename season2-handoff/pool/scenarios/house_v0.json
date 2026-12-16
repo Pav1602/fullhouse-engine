@@ -1,0 +1,196 @@
+{
+ "version": "house_v0",
+ "split_rule": {
+  "develop": "neutral,tight,loose,aggressive at e0,e1",
+  "validate": "nit,maniac at e0-e3 + neutral,tight,loose,aggressive at e2,e3",
+  "sealed": "station,trapper at e0-e3",
+  "reference": "the five organiser reference bots (not a house split)"
+ },
+ "scenarios": [
+  {
+   "name": "develop_one_neutral",
+   "split": "develop",
+   "kind": "one_type",
+   "archetype": "neutral",
+   "levels": [
+    "e0",
+    "e1"
+   ],
+   "note": "five agents of one archetype from the allowed levels of the split (distinct where >=5 exist)"
+  },
+  {
+   "name": "develop_one_tight",
+   "split": "develop",
+   "kind": "one_type",
+   "archetype": "tight",
+   "levels": [
+    "e0",
+    "e1"
+   ],
+   "note": "five agents of one archetype from the allowed levels of the split (distinct where >=5 exist)"
+  },
+  {
+   "name": "develop_one_loose",
+   "split": "develop",
+   "kind": "one_type",
+   "archetype": "loose",
+   "levels": [
+    "e0",
+    "e1"
+   ],
+   "note": "five agents of one archetype from the allowed levels of the split (distinct where >=5 exist)"
+  },
+  {
+   "name": "develop_one_aggressive",
+   "split": "develop",
+   "kind": "one_type",
+   "archetype": "aggressive",
+   "levels": [
+    "e0",
+    "e1"
+   ],
+   "note": "five agents of one archetype from the allowed levels of the split (distinct where >=5 exist)"
+  },
+  {
+   "name": "validate_one_neutral",
+   "split": "validate",
+   "kind": "one_type",
+   "archetype": "neutral",
+   "levels": [
+    "e2",
+    "e3"
+   ],
+   "note": "five agents of one archetype from the allowed levels of the split (distinct where >=5 exist)"
+  },
+  {
+   "name": "validate_one_tight",
+   "split": "validate",
+   "kind": "one_type",
+   "archetype": "tight",
+   "levels": [
+    "e2",
+    "e3"
+   ],
+   "note": "five agents of one archetype from the allowed levels of the split (distinct where >=5 exist)"
+  },
+  {
+   "name": "validate_one_loose",
+   "split": "validate",
+   "kind": "one_type",
+   "archetype": "loose",
+   "levels": [
+    "e2",
+    "e3"
+   ],
+   "note": "five agents of one archetype from the allowed levels of the split (distinct where >=5 exist)"
+  },
+  {
+   "name": "validate_one_aggressive",
+   "split": "validate",
+   "kind": "one_type",
+   "archetype": "aggressive",
+   "levels": [
+    "e2",
+    "e3"
+   ],
+   "note": "five agents of one archetype from the allowed levels of the split (distinct where >=5 exist)"
+  },
+  {
+   "name": "validate_one_nit",
+   "split": "validate",
+   "kind": "one_type",
+   "archetype": "nit",
+   "levels": [
+    "e0",
+    "e1",
+    "e2",
+    "e3"
+   ],
+   "note": "five agents of one archetype from the allowed levels of the split (distinct where >=5 exist)"
+  },
+  {
+   "name": "validate_one_maniac",
+   "split": "validate",
+   "kind": "one_type",
+   "archetype": "maniac",
+   "levels": [
+    "e0",
+    "e1",
+    "e2",
+    "e3"
+   ],
+   "note": "five agents of one archetype from the allowed levels of the split (distinct where >=5 exist)"
+  },
+  {
+   "name": "develop_mixed",
+   "split": "develop",
+   "kind": "mixed",
+   "weights": {
+    "neutral": 0.4,
+    "tight": 0.2,
+    "loose": 0.2,
+    "aggressive": 0.2
+   },
+   "levels": [
+    "e0",
+    "e1"
+   ],
+   "note": "organisers' reference population, each seat drawn independently"
+  },
+  {
+   "name": "validate_mixed",
+   "split": "validate",
+   "kind": "mixed",
+   "weights": {
+    "neutral": 0.4,
+    "tight": 0.2,
+    "loose": 0.2,
+    "aggressive": 0.2
+   },
+   "levels": [
+    "e2",
+    "e3"
+   ],
+   "note": "organisers' reference population, each seat drawn independently"
+  },
+  {
+   "name": "reference_bots",
+   "split": "reference",
+   "kind": "fixed",
+   "bots": [
+    "bots/aggressor",
+    "bots/mathematician",
+    "bots/ref_bot_2",
+    "bots/shark",
+    "bots/template"
+   ],
+   "note": "the five organiser reference bots"
+  },
+  {
+   "name": "sealed_one_station",
+   "split": "sealed",
+   "kind": "one_type",
+   "archetype": "station",
+   "levels": [
+    "e0",
+    "e1",
+    "e2",
+    "e3"
+   ],
+   "note": "five agents of one archetype from the allowed levels of the split (distinct where >=5 exist)"
+  },
+  {
+   "name": "sealed_one_trapper",
+   "split": "sealed",
+   "kind": "one_type",
+   "archetype": "trapper",
+   "levels": [
+    "e0",
+    "e1",
+    "e2",
+    "e3"
+   ],
+   "note": "five agents of one archetype from the allowed levels of the split (distinct where >=5 exist)"
+  }
+ ]
+}

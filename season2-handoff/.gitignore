@@ -1,0 +1,62 @@
+# What is kept out of git for the season 2 work, and why.
+# The remote (origin) is public. Anything matched here stays on the machine only.
+
+# Local environment and caches
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Third-party code: other entrants' bots and the house agents (some have no licence).
+# Private sparring only. Never publish.
+pool/src/
+pool/candidates/
+pool/staged/
+pool/staged_husky/
+pool/qual/
+pool/house/
+pool/house_family/
+pool/adapters/
+**/NOT_FOR_SUBMISSION/
+bots/variants/x_ev2_exactsize/
+bots/variants/x_ev2_exactq/
+bots/variants/x_ev2_liveid/
+experiments/exactsim/
+
+# Real season 1 match data, and row-level tables derived from it
+data/
+results/real_analysis/
+results/oppmodel/
+results/ghost/
+results/autopsy/
+
+# Results: keep notes, scripts, reports and frozen builds; raw records and bulk copies stay local
+# (reproducible from the commands in EXPERIMENTS.md).
+results/**
+!results/**/
+!results/**/*.md
+!results/**/*.py
+!results/**/*.sh
+!results/**/*.txt
+!results/**/SHA256
+!results/gate1/*.json
+results/runs/
+results/gate1/backup/
+results/real_analysis/
+results/oppmodel/
+results/ghost/
+results/autopsy/
+results/experiments/exactsim/
+results/experiments/ghostfield/*/
+results/**/ghost_sbx/
+results/**/ghosts_selfcontained/
+results/**/specs/
+experiments/**/*.jsonl
+experiments/**/*.jsonl.gz
+experiments/**/*.pkl
+experiments/**/*.csv
+bench/contract/recordings/
+bench/contract/recordings_2027/
+
+# Copied system helper binaries for the rootless container
+sandbox_local/bin/

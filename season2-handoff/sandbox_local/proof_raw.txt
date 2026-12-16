@@ -1,0 +1,22 @@
+$ (a) network
+FAILED 1.1.1.1 OSError(101, 'Network is unreachable')
+FAILED 8.8.8.8 OSError(101, 'Network is unreachable')
+DNS FAILED gaierror(-3, 'Temporary failure in name resolution')
+exit=0
+
+$ (b) writes
+FAILED /etc/x OSError(30, 'Read-only file system')
+FAILED /home/botuser/x OSError(30, 'Read-only file system')
+FAILED /x OSError(30, 'Read-only file system')
+FAILED /bot/x OSError(30, 'Read-only file system')
+FAILED /usr/x OSError(30, 'Read-only file system')
+WROTE /tmp/ok
+exit=0
+
+$ (c) 1GB alloc
+exit=137
+
+$ (d) cpu 10s
+wall 10.0 cpu 5.01
+exit=0
+

@@ -1,0 +1,4 @@
+{"matches": 60, "chip_delta_equal": 60, "counts_equal": 60, "hands_equal": 60, "showdowns_equal": 60}
+raise_of_open s0 fit 0.050 intended 0.050 measured 0.048 (n 27850) | s1 fit 0.050 intended 0.097 measured 0.100 (n 18050) | s2 fit 0.050 intended 0.138 measured 0.139 (n 11973) | s3 fit 0.050 intended 0.168 measured 0.165 (n 9066)
+fold_to_first_in_raise s0 fit 0.768 intended 0.768 measured 0.772 (n 27850) | s1 fit 0.768 intended 0.638 measured 0.629 (n 18050) | s2 fit 0.768 intended 0.492 measured 0.484 (n 11973) | s3 fit 0.768 intended 0.346 measured 0.326 (n 9066)
+fold_own_open_reraised s0 fit 0.702 intended 0.702 measured 0.726 (n 1501) | s1 fit 0.702 intended 0.583 measured 0.578 (n 2139) | s2 fit 0.702 intended 0.449 measured 0.456 (n 2060) | s3 fit 0.702 intended 0.316 measured 0.319 (n 2023)

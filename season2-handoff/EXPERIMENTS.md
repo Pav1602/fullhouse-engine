@@ -1,0 +1,469 @@
+# EXPERIMENTS
+
+One entry per experiment: the question, the command, the seeds, the result with its interval, the decision. Newest last. Paths are relative to `season2-handoff/`.
+
+## E001. Did skantbot8's opponent model ever update in the real event? (15 Dec 2026)
+
+- Question: the bot only learns from `hand_complete`, which the published sandbox never sends. Did the production runner send it?
+- Method: rebuild the exact action requests from our real match files and replay them through skantbot8 at commit `03c3db6`, once with no `hand_complete` (A) and once with it delivered as our old harness did (B). Compare with the actions really taken. Only hands whose hole cards are known (showdowns) can be compared.
+- Command: `tools/replay_s1/run_all.sh`. No seeds: the bot is deterministic given the state (it seeds from hand id and seat).
+- Result: 2,841 decisions from 25 matches. A reproduces 2,841 of 2,841 exactly, action and amount. B reproduces 2,702 (95.1%). A and B disagree on 139 decisions and reality matches A on all 139. Controls: two runs agree with each other; a wrong `hand_id` format drops A to about 90%.
+- Limits: cannot tell "never sent" from "sent and ignored". B varies slightly with the Python hash seed (139 to 143 disagreements).
+- Decision: settled. The opponent model stayed at its defaults for the whole event. Report: `docs/season2/notes/replay-test-opponent-model.md`.
+
+## E002. Is the paired runner exactly deterministic? (15 Dec 2026)
+
+- Question: does the same bot against itself give a paired difference of exactly zero?
+- Command: `.venv/bin/python -m pytest tests/test_runner.py -q`; larger check described in `docs/season2/notes/runner-notes.md`.
+- Seeds: 10 seeds, 6 seat rotations, 400 hands, skantbot8 against itself with the five reference bots.
+- Result: 0 of 60 matches nonzero with opponents seeded through the shim. Without the shim 42 of 60 were nonzero, caused by unseeded `random` in `aggressor` and `shark`.
+- Decision: all paired runs seed the opponents. Container runs also pass a fixed Python hash seed, which the official sandbox does not; noted as a deviation.
+
+## E003. How much card pairing survives a match? (15 Dec 2026)
+
+- Question: the engine deals to the alive players, then the board. How often do two paired matches still share cards?
+- Command and data: `results/stage0/runner_smoke/pairing.md` (smoke run: skantbot8 and shark as the two heroes, five reference bots, 4 seeds, 6 rotations, 400 hands).
+- Result: board and hero cards both identical on 43.5% of hands; 60% in hands 0 to 49, about 40% after that.
+- Decision: build seat-stable dealing for exploration (IDEAS D3) and measure what it buys. Official dealing stays for confirmation runs.
+
+## E004. Can the `seed` field in real match files recover all hole cards? (15 Dec 2026)
+
+- Question: if the production engine shuffled from the match seed as the published engine does, every hand's cards could be rebuilt.
+- Result: `seed` is null in all 107 files that have the key; `my_decisions` is an empty list in all 50,237 hands that have it. A brute-force search of seeds 0 to 1.5 million against one known board found nothing. Note: `docs/season2/notes/real-data-seed-reconstruction.md`.
+- Decision: dead. Real data gives all actions for 345 bots and hole cards at showdown only (5,961 hands, 292 bots).
+
+## Flop over-folding diagnosis (flopfold)
+Question: why does the base fold to flop bets 11.2/100 vs field 3.3, and what is it worth? Command and seeds: see `docs/season2/notes/flopfold-diagnosis.md` section 7; develop tables only, seeds 1-8, 400 hands, 8 workers, runs `flopfold_main`, `flopfold_nonarrow`. Result: estimate bias -0.068 (range narrowing, legacy_base.py 1154-1201); blanket call -4.4 BB/100 [-5.4,-3.3]; achievable gain +1.1 [0.5,1.8]. Decision: no code change; real-data gap not reproduced on house agents.
+
+## E005. Does the state tracker rebuild real-engine matches with zero mismatches? (15 Dec 2026)
+
+- Question: can one bot's action-request stream alone reconstruct the engine's state for every hand?
+- Command: `S2/.venv/bin/python -m pytest -s tests/test_tracker.py` (about 2 min; 114 s in the current note).
+- Seeds: not recorded in note. Matches use the official `run_match` in subprocess mode with `tests/helpers/chaos_bot.py` (garbage actions, amounts and exceptions).
+- Result: 58 matches, 12,083 engine hands, 64,933 observer hand-views (2 to 9 players). MISMATCHES by category: none. Ambiguous actions 0.064% (22); results incl. actions 0.186%. Interval: not recorded in note.
+- Independent re-run (lead): `.venv/bin/python -m pytest tests/test_tracker.py -q`: 4 passed, 7 warnings in 134.80s (2026 engine, before the 2027 changes).
+- Decision: tracker accepted for use (Stage 0 item 0.4 met, above the 10,000-hand requirement). Note: `docs/season2/notes/tracker-notes.md`
+
+## E006. Does the skantbot9 skeleton reproduce skantbot8 when no opponent statistics arrive? (15 Dec 2026)
+
+- Question: does the new base make skantbot8's decisions, and do its opponent-dependent branches ever fire?
+- Command: `.venv/bin/python tools/bundle.py`; `.venv/bin/python -m pytest tests/test_s9_base.py -q` (about 35 s); `.venv/bin/python tools/record_s8.py` (72 matches).
+- Seeds: not recorded in note.
+- Result: all opponent-dependent defaults hold in 12 x 400 hands: 8,272 evaluations, 0 non-default. Exact-equality count from the 72-match record: not recorded in note. Interval: not recorded in note.
+- Decision: skantbot9 base accepted as the starting point; skantbot8's opponent model confirmed dead in play. Note: `docs/season2/notes/s9-skeleton-notes.md`
+
+## E007. Do the house-agent adapter's decisions match the original agents? (15 Dec 2026)
+
+- Question: does the adapter reproduce the organisers' FHR3 heuristic agents decision for decision?
+- Command: `.venv/bin/python -m pytest tests/test_house_adapter.py`; smoke: `unshare --user --map-root-user --net .venv/bin/python pool/adapters/fhr3_house/run_tables.py smoke`.
+- Seeds: not recorded in note (the decision seed comes from `config.json`; its value is not given).
+- Result: 40 tables, 6 of 96 agents each: 52,012 decisions, 0 mismatches, 87 of 96 agents, 2- to 6-handed. Two deliberate breaks were caught. Smoke (2 tables of 6, 400 hands): 0 errors, 0 timeouts. Interval: not recorded in note.
+- Decision: house agents accepted as sparring bots. Note: `docs/season2/notes/house-adapter-notes.md`
+
+## E008. How do the house FHR3 agents behave: statelessness, fold to re-raise, archetype statistics? (15 Dec 2026)
+
+- Question: what do the house agents do, so that tests can be designed around them?
+- Command: not recorded in note.
+- Seeds: not recorded in note.
+- Result: agents are stateless and ignore earlier hands (`docs/agents.md:10-11`). Measured VPIP/PFR (`behaviour.csv`): nit .14/.10, neutral .26/.20, maniac .45/.39. Fold to a .66-pot flop bet (SIM-HU, DERIVED): neutral .44, station .25, maniac .46. Sizes do not separate archetypes at e0. Interval: not recorded in note.
+- Decision: used to design tests; the family is a template, not confirmed season 2 opponents. Note: `docs/season2/notes/house-family-spec.md`
+
+## E009. How do real season 1 matches end: busts, short-handed chips, dead seats? (15 Dec 2026)
+
+- Question: when do busts happen, where do chips move, and how often does a bot sit dead?
+- Command: `cd season2-handoff; for q in q1 q2 q3 q4 q5; do .venv/bin/python -m tools.real_analysis.eg_$q; done`
+- Seeds: bootstrap seeds fixed in the scripts (1, 5, 7, 9).
+- Result: 106 matches (25 of 400 hands, 81 of 800). With three or fewer players: 44% of chips moved (bootstrap by match 40% to 48%). Mean 4.2 busts per match. Dead seats: 18 of 636 entries (2.8%), 15 distinct bots. Our bots' short-handed results: every 95% interval includes zero.
+- Decision: short-handed play is required work; dead-seat detection is a small fast path only. Note: `docs/season2/notes/real-data-endgame-and-deaths.md`
+
+## E010. Seven ideas about reading opponent programs, tested on real season 1 matches (15 Dec 2026)
+
+- Question: can opponent programs be identified or read from real play?
+- Command: `.venv/bin/python -I tools/real_analysis/{data,stats}.py`; `$t.py` for t in test1_signatures to test7_value; `assemble.py`.
+- Seeds: fixed in scripts, values not recorded in note. Data: 105 matches.
+- Result:
+  - 1 Sizing: FAIL; 57% top-1 at 40 hands.
+  - 2 Exact arithmetic: FAIL; 9% of bots fit one rule across classes.
+  - 3 Clones: INCONCLUSIVE; 4 exact copies (2.5%).
+  - 4 Fold to size: INCONCLUSIVE; 25% step-like vs one-fifth bar.
+  - 5 Showdown: INCONCLUSIVE; rho 0.65 (95% -0.03 to 0.98), 9 bots.
+  - 6 Adaptation: mostly no; 10 of 320 tests after BH.
+  - 7 Value of information: PASS for steal; 2.6 bb/100 exact.
+- Decision: per-program fingerprinting demoted to a prior; table-level learning and defaults first. Note: `docs/season2/notes/real-data-idea-tests.md`
+
+## E011. Does opponent model v1 beat the baseline on held-out real matches? (15 Dec 2026)
+
+- Question: does the mixture model M beat plain shrinkage B2 on TEST, judged against the pre-set bar?
+- Command: `unshare --user --map-root-user --net .venv/bin/python tools/oppmodel/gen_house.py fit`; `.venv/bin/python tools/oppmodel/fit_types.py`; `.venv/bin/python tools/oppmodel/select_dials.py`; `.venv/bin/python tools/oppmodel/evaluate.py --kappa 1 --temper 1`; `.venv/bin/python tools/oppmodel/house_check.py`; `.venv/bin/python -m pytest tests/test_oppmodel.py -q`.
+- Seeds: split seed 20261215 (FIT 77 matches, TEST 33).
+- Result: B2 minus M log-loss on TEST (hands seen 50 or fewer; 95% bootstrap over matches; positive favours M): late open from blinds +.026 [.009,.043]; flop bet +.020 [-.001,.037]; re-raise +.058 [-.047,.154] (180 rows). Bar: not restated in note.
+- Decision: bar failed narrowly (1 of 3 families clear); table pooling off on real tables (kappa 0 selected on FIT); follow-up scoring in chips requested before choosing between the mixture and plain shrinkage. Note: `docs/season2/notes/oppmodel-v1.md`
+
+## E012. Why does the base fold too much to flop bets, and is it a universal leak? (15 Dec 2026)
+
+- Question: is flop over-folding a general leak, and which calculation causes it?
+- Command: `.venv/bin/python experiments/flopfold/run_matches.py 8 400 base,callflop flopfold_main`; `.venv/bin/python experiments/flopfold/run_matches.py 8 400 nonarrow flopfold_nonarrow`; analysis steps in note section 7.
+- Seeds: 8 seeds, 240 matches x 400 hands, develop tables only; exact seed values not recorded in note.
+- Result: fold rate 6.9 per 100 hands (real events 11.2). Estimate bias -0.068 (SE .003). Blanket call -4.4 BB/100 [-5.4,-3.3]. Achievable gain +1.1 [0.5,1.8]. Narrowing-off replay -3.5 [-8.6,1.3]. Un-narrowed equity recovers 59% of the EV; 85% of folds have an estimate below pot odds.
+- Decision: not a universal leak; cause is one upstream range calculation; no threshold patch; fix through a frequency-based range model; real-field cost to be measured against real entrants' code. Note: `docs/season2/notes/flopfold-diagnosis.md`
+
+## E013. Does the 2027 engine run skantbot8 and the reference bots? (15 Dec 2026)
+
+- Question: do skantbot8 and the reference bots run on the vendored 2027 engine with the same per-hand results as 2026?
+- Command: `.venv/bin/python -m bench.engine_check --hands 400 --seeds 6`; `cd engine_2027 && ../.venv/bin/python -m pytest tests -q`.
+- Seeds: seeds 1-6, 400 hands; skantbot8 in seat seed-1, five reference bots.
+- Result: no errors, no timeouts, chips conserved. Identical per-hand results in 400/400 hands (seeds 4, 6), 398-400 (seeds 1-3), 388 (seed 5, first divergence hand 273). Final chips equal in 5 of 6 (seed 5: 25,262 vs 26,895). Raise or all-in sent with `can_raise` false: 17. 2027 engine tests: 27 passed, 1 skipped. Interval: not recorded in note.
+- Decision: every bot and tool must pass on both engines. Note: `docs/season2/notes/bench-v2-notes.md`
+
+## E014. Do seat-stable decks shrink the standard error of the paired difference? (15 Dec 2026)
+
+- Question: do seat-stable decks reduce the standard error of skantbot8 minus shark, compared with official dealing?
+- Command: `results/bench_v2/run_measure*.sh`, `analyse.py` (exact invocation not recorded in note); tests `tests/test_bench_v2.py`.
+- Seeds: 10 and 40 seeds, 6 rotations, 400 hands; seed values not recorded in note.
+- Result: A-B BB/100, official vs stable: 10 seeds 0.3 vs 9.1 (SE by seed cluster 7.33 vs 5.94); 40 seeds 5.1 vs 5.9 (SE 3.47 vs 2.82). SE ratio official/stable 1.23 at both sizes; hands-needed ratio about 1.5. Interval: not recorded in note (standard errors only).
+- Decision: stable decks are an exploration option only, never for a gate. Note: `docs/season2/notes/bench-v2-notes.md`
+
+## E015. Does the opponent model win chips over population shrinkage? (15 Dec 2026)
+
+- Question: in BB per 100 hands on TEST, does the mixture model M beat shrinkage B2?
+- Command: `tools/oppmodel/decision_value.py` (one process, about 10 s; no refit).
+- Seeds: not recorded in note. Data: 15,419 TEST hands.
+- Result: overall BB/100: ALWAYS -4.2, B0 10.4, B2 23.1, M 24.6, ORACLE 31.6. M-B2 +1.5 [-0.1,3.2]; B2-B0 +12.7 [8.4,17.4]; re-raise spot M-B2 +1.30 [0.2,2.5]; steal M-B2 +0.04 [-0.6,0.6]. Per opportunity M-B2 +0.03 [0.00,0.07].
+- Decision: ship shrinkage to the population; mixture of types kept behind a flag. Note: `docs/season2/notes/oppmodel-v1.md` (section "Decision value (chips)")
+
+## E016. What is skantbot8's baseline at 400 hands? (15 Dec 2026)
+
+- Question: what is the 400-hand reference result that every later bot is compared with?
+- Command: not recorded in note.
+- Seeds: 60 seeds per scenario; seed values not recorded in note.
+- Result: `season2-handoff/results/scorecards/base400/scorecard.md`: 4,680 matches, 0 failed. Average over scenarios 11.0 [9.1, 12.9] BB/100; worst scenario `validate_one_maniac` -1.8 [-6.3, 2.9]. Intervals: 95% bootstrap over seeds.
+- Decision: this is the 400-hand reference every later bot is compared with; 800-hand baseline and container equivalence still running.
+
+## E017. How do the house agents differ from the real field? (15 Dec 2026)
+
+- Question: where do house-agent action frequencies and bet sizes differ from real season 1 bots?
+- Command: `.venv/bin/python tools/real_analysis/gap_stats.py`; `.venv/bin/python tools/real_analysis/gap_chain.py`; `.venv/bin/python tools/real_analysis/gap_table.py > results/gap/tables.md`.
+- Seeds: gap_chain uses 60,000 seeded samples; seed value not recorded in note.
+- Result: real field 158 bots with 300+ hands (110 matches). House opens BTN 51% vs field 25%; flop c-bet 33% vs field 54% (HU); bot-to-bot sd of fold to flop bet 25 points vs house 5; house bets 0.66 pot on every street vs field median 0.60/0.65/0.70. Interval: not recorded in note (field p10-p90 given).
+- Decision: real entrants' code in the container becomes the main develop and validate pool; house tables remain one scenario family. Note: `docs/season2/notes/house-vs-real-gap.md`
+
+## E018. Does the state tracker rebuild 2027-engine matches with zero mismatches? (15 Dec 2026)
+
+- Question: does the tracker reconstruct every hand of the 2027 engine from one bot's view?
+- Command: `S2/.venv/bin/python -m pytest -s tests/test_tracker.py` (about 2 min, same command for both engines).
+- Seeds: not recorded in note. Matches use `engine_2027/` with blinds 5/10 to 100/200, stacks 180 to 20,000, 2 to 10 players.
+- Result: 56 matches, 10,022 engine hands, 65,513 observer hand-views. MISMATCHES by category: none. Ambiguous actions 0.117% (33); results incl. actions 0.302%. 22 passed (tracker and contract tests). Interval: not recorded in note.
+- Decision: tracker accepted on both engines. Note: `docs/season2/notes/tracker-notes.md` ("2027 engine" section)
+
+## E019. How many BB/100 does unconditional preflop re-raising gain against house agents? (15 Dec 2026)
+
+- Question: ceiling of re-raising a lone opener regardless of cards (probe feature `probe_reraise`, variants P1 min/any, P2 3x/any, P3 min/top50).
+- Command: `bench.compare --a bots/variants/Pn_debug --b bots/variants/base_flags_off --tables results/experiments/probe_reraise/tables.json --seeds N --hands 400` (P1 N=40, P2 and P3 N=10, reference bots N=20), 6 rotations, DEVELOP house tables only; scripts `results/experiments/probe_reraise/run_all.sh`, `run_rest.sh`.
+- Result: P1 +58 to +70 BB/100 on every table (intervals about 10 wide); P2 +38 to +54; P3 +17 to +32; opener folds 83% regardless of size; break-even fold rate 0.52; hero bust 0.13 vs 0.54. Against the five reference bots P1 is -23.7 [-31.6, -16.7] (nobody folds, 80% re-raise).
+- Decision: ceiling only, not shipped; a conditional rule needs opponent-type evidence. Note: `docs/season2/notes/probe-reraise-ceiling.md`
+- 2026-12-15: scorecard + house baseline: base400 (60 seeds, 13 scenarios), subprocess vs container 200/200 identical, base800 paused at 1271/4680. Note: docs/season2/notes/scorecard-baseline-house.md
+
+## E020. Did aggression earn real chips in season 1? Re-raises and seven other plays (15 Dec 2026)
+
+- Question: which aggressive plays earned chips in real season 1 hands, and did frequent actors profit?
+- Command: `.venv/bin/python -I tools/real_analysis/agg_extract.py`; `.venv/bin/python -I tools/real_analysis/agg_analyze.py`
+- Seeds: bootstrap 1,000 resamples, seed 7 (by match).
+- Result: 106 matches, 52,383 clean hands. Re-raise, all actors +2.20 BB [1.06, 3.43] (n 2,064); frequent re-raisers (n 640) +0.02 [-2.82, 1.77]. Steal, frequent actors +0.82 [0.43, 1.21] (n 7,563). Flop c-bet, frequent actors +2.64 [0.95, 3.65] (n 428).
+- Decision: re-raising broke even for frequent real re-raisers; steals and follow-up bets have the highest observed ceilings; observational only. Note: `docs/season2/notes/real-data-aggression-value.md`
+
+## E021. Where do big pots and stack-offs earn in real season 1 matches? (15 Dec 2026)
+
+- Question: where does the base strategy's edge come from in real matches, big pots or small ones?
+- Command: `for q in q1 q2 q3 q4 q5 q6 q7; do nice .venv/bin/python -m tools.real_analysis.bigpot_$q; done` (from `season2-handoff`)
+- Seeds: fixed in the scripts; values not recorded in note.
+- Result: 106 matches, 52,383 clean hands. Pots of 50 BB or more hold 45.0% of chips won (42 to 48 by match). Our bots: all profit (+242.0k) is in big pots; small pots -10.4k over 11,937 hands. Interval for the small-pot figure: not recorded in note.
+- Decision: the base's edge is in big pots, it earns nothing in small pots; build a small-pot game without touching big pots. Note: `docs/season2/notes/real-data-bigpot-audit.md`
+
+## E022. How much does a wrong opponent prior cost, and does the prior total need a cap? (15 Dec 2026)
+
+- Question: how much value is lost when the opponent prior is wrong, and what cap on the prior total is safe?
+- Command: `tools/oppmodel/stress_prior.py` (1 process, 7 s; log `results/oppmodel/stress_prior.log`).
+- Seeds: priors from FIT only; split seed 20261215 (note header). Stress seeds: not recorded in note.
+- Result: per seat, bb/100 loss against the matched prior, prior A (wrong): B2 c=5 -1.5; B2 c=50 -5.1 [-6.7, -3.7]; B2 fitted c (2.5 to 4.4) -1.05 [-1.4, -0.7]. Table pooling q=80 changes A by -0.05. Interval for c=5: not recorded in note.
+- Decision: prior total capped at 5, table pooling off. Note: `docs/season2/notes/oppmodel-v1.md` ("Wrong-prior stress test")
+
+## E023. Does pooling evidence across seats with a similar strategy help? (kin pooling) (15 Dec 2026)
+
+- Question: does kin pooling (sharing evidence between seats that look like one strategy) beat plain shrinkage?
+- Command: not recorded in note (code `tools/oppmodel/kin_pool.py`; generator `kin_gen.py`; logs `results/oppmodel/kin_*.log`).
+- Seeds: reference matches 1-20 (FIT) and 21-40 (TEST); other seeds not recorded in note.
+- Result: fitted pi0 = 0.1. Bar a (real TEST, all) +0.02 [-0.07, +0.12]: pass. Bar b (homogeneous tables, hands 1-50) -0.02 [-0.29, +0.29]: FAIL. Bar c (reference table, attempts to correct side): 6 vs 9 median, ratio 0.67: FAIL. Bar d (develop_mixed) +0.69 [+0.37, +1.04]: pass. Units: bb per 100 seat-hands.
+- Decision: KILLED (failed bars b and c); code stays behind a flag, off. Note: `docs/season2/notes/oppmodel-v1.md` ("Kin pooling")
+
+## E024. Can opening width predict fold-to-re-raise before we pay to find out? (15 Dec 2026)
+
+- Question: does opening width (and other cheap signals) predict how an opponent answers our re-raise?
+- Command: `unshare --user --map-root-user --net .venv/bin/python tools/oppmodel/sp_gen_mixed.py`; `cd tools/oppmodel; ../../.venv/bin/python structural_prior.py cache | describe | fit2 | fit3 | verify | test_a | learn | house | mixed | calib | sep`
+- Seeds: not recorded in note (real FIT 77 / TEST 33 split as in `oppmodel-v1.md`).
+- Result: real open vs fold Spearman +0.45 (p < .001). Bar a, TEST re-raise, SP minus shrinkage +0.43 [+0.19, +0.74]: pass. Bar b, learning by doing: median 4 vs 9 attempts, chips -32.2 vs -57.0 bb, ratio 0.57 [0.44, 0.67]: FAIL. Bar c, house one-type ratio 1.068 [1.045, 1.093]: pass. Bar d, mixed table +5.93 [+2.83, +9.80] bb/100: pass.
+- Decision: kept as a free prior, not as the fix (bar b failed narrowly). Note: `docs/season2/notes/structural-prior-reraise.md`
+
+## E025. What do the base's fatal hands have in common? (15 Dec 2026)
+
+- Question: which hand classes produce the base's fatal hands (losing half the stack or all), and are they leaks?
+- Command: `.venv/bin/python experiments/autopsy/fatal.py` (also replays decisions); sample run `.venv/bin/python experiments/autopsy/run_sample.py 25 6`.
+- Seeds: seeds 1-25, six seats, 400 hands (900 matches); intervals by bootstrap over seeds.
+- Result: 1,049 fatal hands cost -14.3 BB/100 [-15.5, -12.9]. Class D, called too light: -6.1 [-7.0, -5.1] (n 276). Class F, value bet or raise behind the callers: -5.6 [-6.4, -4.8] (n 305). Control: 1,155 river calls reached showdown with +6.1 BB/100 hindsight EV.
+- Decision: hindsight classes are not leaks by themselves. Note: `docs/season2/notes/bench-chipflow-autopsy.md`
+
+## E026. What would exact river rules be worth? (15 Dec 2026)
+
+- Question: what would river rules, checked against exact counterfactuals, change in BB/100?
+- Command: `experiments/autopsy/river_extract.py`, `river_tables.py`, `river_freq.py`; exact invocation not recorded in note.
+- Seeds: no new matches; same 900 matches as E025.
+- Result: 27,762 of 27,762 river decisions reproduced. Hero raises facing a bet: 0. R1b (never bet the river below a straight) -4.90 [-5.95, -3.84] house. Frequency-range policy +1.30 [0.40, 2.21] house (564 decisions changed). R5 on test seeds 13-25 +0.60 [0.01, 1.20] house.
+- Decision: river rules are worth about 1 big blind per 100 hands; low priority. Note: `docs/season2/notes/bench-chipflow-autopsy.md` ("River decision table")
+
+## E027. How many pool bots run cleanly in the container? (15 Dec 2026)
+
+- Question: which of the 298 registry entries load and run in the Docker sandbox?
+- Command: `python3 -I pool/qual/static_screen.py && python3 -I pool/qual/stage.py`; `python3 -I pool/qual/run_all.py 12`; `python3 -I pool/qual/aggregate.py`
+- Seeds: seat 0 (seed 1) and seat 5 (seed 2); 200 hands per match, 2 matches per bot against five organiser bots.
+- Result: 213 ran clean; 3 ran with errors; 9 failed to load; 73 skipped; 0 hung. Interval: not recorded in note.
+- Decision: 213 bots usable; split by source repository into develop, validate and sealed. Note: `docs/season2/notes/pool-qualification.md`
+
+## E028. Does container reuse mode give the same results as fresh containers? (15 Dec 2026)
+
+- Question: is the reused-container runner (`docker-pool`) identical to subprocess and fresh-container runs?
+- Command: `--mode docker-pool` (full command not recorded in note).
+- Seeds: not recorded in note (20 seeded matches of 60 hands).
+- Result: identical chips per hand in subprocess, docker and docker-pool for all 20 matches. Throughput (simultaneous run): docker 6.6, docker-pool 9.8 steady, subprocess 50 hands/s per worker. Interval: not recorded in note.
+- Decision: accepted for third-party bots; identical results in all three modes. Note: `docs/season2/notes/runner-notes.md`
+
+## E029. Does the fast runner match the Docker sandbox match for match? (15 Dec 2026)
+
+- Question: do subprocess (fast) and container runs give identical per-hand results?
+- Command: `.venv/bin/python -m bench.equiv run --mode subprocess --run-id eq_sub --workers 14`; `.venv/bin/python -m bench.equiv run --mode docker --run-id eq_docker --workers 6`; `.venv/bin/python -m bench.equiv diff eq_sub eq_docker`
+- Seeds: engine seeds 1000 to 1199, 100 hands each.
+- Result: 200 of 200 matches identical (per-hand chips, deltas, bot errors, hands played); 20,000 hands per mode. Interval: not recorded in note.
+- Decision: fast-runner results now count. Note: `docs/season2/notes/scorecard-baseline-house.md` (equivalence section)
+
+## E030. Does the live opponent model run inside the bot and match the engine? (15 Dec 2026)
+
+- Question: does the model inside the submitted bot fire, and do its counts equal the engine's truth on both engines?
+- Command: `.venv/bin/python tools/bundle.py --live-model --name live_model`; `.venv/bin/python -m pytest tests/test_live_model.py -q -s`
+- Seeds: not recorded in note (8 matches of 400 hands per engine).
+- Result: 2026: 20,502 observations compared, 20,502 equal, 0 differing. 2027: 17,159 compared, 17,159 equal, 0 differing. Replies: 0 of 10,405 differ with the flag off. Container match: 1,157 observations; all 5 opponents reached 100+ observations. Interval: not recorded in note.
+- Decision: accepted; the model provably fires in the container. Note: `docs/season2/notes/live-model-integration.md`
+
+## E031. Which probes earn chips against the develop tables? (probe atlas) (15 Dec 2026)
+
+- Question: which crude probes gain against the base on the develop tables?
+- Command: `results/experiments/atlas/run_all.sh` (probe chain); `results/experiments/atlas/steal_attempts.py steal [steal_all]` (steal analysis).
+- Seeds: 20 seeds, 6 rotations, 400 hands; five develop tables pooled, paired against the base.
+- Result (pooled house diff, BB/100, 95%): steal +11.7 [8.1, 15.4]; steal_all +7.4 [2.8, 11.9]; stab +1.6 [-1.2, 4.4]; cbet_small +0.4 [-2.7, 3.5]; cbet_big -1.4 [-4.2, 1.3]; squeeze -1.3 [-4.9, 2.4]; fourbet +1.3 [-1.7, 4.3]; isolate 0.1 [-0.0, 0.3]; float -5.3 [-8.4, -2.2]; barrel -10.3 [-13.6, -7.1]; raise_bet -19.4 [-23.2, -15.8]. Combined variant and container check: not yet in note.
+- Decision: preflop fold equity (re-raise, steal) is where the gain is on these tables; crude postflop bluffing is zero or negative. Note: no re-raise row is positive in this note (raise_bet -19.4, fourbet +1.3). Note: `docs/season2/notes/probe-atlas.md`
+
+## E032. Does the EV engine v1 beat the base on re-raises? (15 Dec 2026)
+
+- Question: does EV engine v1 (`ev_reraise`) re-raise opens the base folds to, against bars fixed before the run?
+- Command: `.venv/bin/python tools/bundle.py --live-model --flags ev_reraise=on --name ev1`; `results/experiments/ev1/run_all.sh`; `.venv/bin/python results/experiments/ev1/analyze.py`
+- Seeds: 20 seeds (1-20), 6 rotations, 400 hands.
+- Result: T1 develop tables +8.2 BB/100 [5.1, 11.3] (bar at least +40): FAIL. T2 reference bots -4.7 [-11.5, +2.6] (bar lower end above -3): FAIL. T3 defender_call 0.0 [-13.8, 13.8]: pass. T4 and T5: pass.
+- Decision: failed T1 and T2; cause located (base calls most lone opens; prior too heavy). Note: `docs/season2/notes/ev-engine-v1.md`
+
+## E033. Does the revised EV engine (v1.1) pass its bars? (15 Dec 2026)
+
+- Question: does EV engine v1.1 (fold and call conversions, measured values) pass bars fixed before the run?
+- Command: `.venv/bin/python tools/bundle.py --live-model --flags ev_reraise=on --name ev11`; `results/experiments/ev11/run_rec.sh`; `.venv/bin/python results/experiments/ev11/make_tables.py`; `results/experiments/ev11/run_tests.sh`
+- Seeds: 20 seeds (1-20), 6 rotations, 400 hands.
+- Result: T1 +49.5 [44.0, 55.0] (bar at least +40): pass. T1 vs crude probe -14.3 [-18.6, -10.1] (bar not worse than -10): FAIL. T2 -0.2 [-4.2, +4.6]: pass. T3 defender_raise -5.00 [-12.5, 1.3] (bar at least -3.75): FAIL. T4 and T5: pass.
+- Decision: kept as the working first rung with two narrow misses recorded; version 1.2 and a steal rung to be tested on fresh seeds. Note: `docs/season2/notes/ev-engine-v1.1.md`
+
+## E034. Do action frequencies pin down hole cards well enough to build opponent ranges? (15 Dec 2026)
+
+- Question: can a per-opponent range model built from action frequencies predict opponents' hole cards better than population frequencies?
+- Command: `tools/ghost/evaluate.py test bench` and `tools/ghost/evaluate.py test real` (other steps in note); tests `.venv/bin/python -m pytest tests/test_ghost.py -q`.
+- Seeds: not recorded in note. Bench: 150 seeded matches (105 FIT, 45 TEST); real: 77 FIT, 33 TEST.
+- Result: equity error (MAE) cut by 24% on bench (0.074, CI [0.064, 0.084]) and 25% on real, against a bar of one third. Turn log-prob gain of O over U 0.61 nats [0.51, 0.70] on bench. Population frequencies do most of the work.
+- Decision: KILLED as a per-opponent model (equity error cut 24%, bar one third); a fixed population range kept as a low-priority option. Note: `docs/season2/notes/ghost-range-v1.md`
+
+## E035. Can the qualified pool be split and weighted to match the real field? (15 Dec 2026)
+
+- Question: how do the 213 clean pool bots split into families and splits, and do the field scenarios match real habits?
+- Command: anchor check, prepared and not run: `.venv/bin/python -m bench.scorecard --bot bots/skantbot8 --scenarios pool/scenarios/field_v0.json --only develop_field --seeds 64 --hands 400 --workers 4 --mode docker --run-id anchor_skb8`. Run commands for the family and behaviour scripts: not recorded in note.
+- Seeds: 120 seeds for field_v0 scenarios; anchor check uses 64 (not run).
+- Result: 213 clean bots in 94 families. Eligible bots: DEVELOP 154 (58 families), VALIDATE 28 (27), SEALED 6 (4). Realism: 3-bet real 0.043 vs DEVELOP seats 0.019 (-0.69 sd); aggression real 2.62 vs DEVELOP 4.08 (+0.62 sd). Interval: not recorded in note.
+- Decision: split by source repository accepted; statistics matched on habits only; anchor check prepared. Note: `docs/season2/notes/pool-field-scenarios.md`
+
+## E036. Do the two rungs, steal and re-raise v1.2, pass on fresh seeds? (ev2) (15 Dec 2026)
+
+- Question: do the steal rung, re-raise rung v1.2 and their combined build pass their bars on seeds not used for tuning?
+- Command: `.venv/bin/python tools/bundle.py --live-model --flags ev_reraise=v12,ev_steal=on --name ev2`; `results/experiments/ev2/run_all.sh`; `.venv/bin/python results/experiments/ev2/analyze_ev2.py`.
+- Seeds: 21-40 fresh for every arm, 6 rotations, 400 hands, subprocess.
+- Result (BB/100, 95% bootstrap): S1 steal house +10.7 [+6.9, +14.4]: pass. S1 reference +36.6 [+27.6, +45.2]: pass. R1 v1.2 house +51.2 [+45.7, +56.3]: pass. C1 combined house +62.5 [+57.0, +67.6] and reference +35.4 [+26.1, +44.7]: pass. P1 ev2+sp minus ev2 +0.5 [-1.2, +2.1]: information only.
+- Decision: all bars passed on seeds 21 to 40; `ev2` is the working build; opening-width prior stays off. Note: `docs/season2/notes/ev-engine-v2.md`
+
+## E037. In which phases of a match do the fold-equity features earn their gain? (15 Dec 2026)
+
+- Question: at how many players left do the probes and rungs earn their gain, measured against the base?
+- Command: `.venv/bin/python tools/bench_analysis/phases.py` (about 1 min; writes `results/experiments/phases/phases.json`, `phases.md`); `.venv/bin/python tools/bench_analysis/phases.py --probes`.
+- Seeds: 40 seeds (develop) and 20 (reference), 6 rotations; seed values not recorded in note. Intervals: 95% bootstrap over seeds.
+- Result: develop gain per match (BB): P1 264 [246, 282]; steal 47 [33, 61]; atlas_all 273 [238, 303]. Steal at 3 players +41 [23, 62]. Reference P1 -95 [-127, -69]. Base heads-up 33.4 BB/100 [22.3, 44.7]. Probe raise_bet -78 [-89, -66] total.
+- Decision: short-handed play gets its own bench and rungs; house tables are near saturation for fold-equity plays. Note: `docs/season2/notes/bench-phase-decomposition.md`
+
+## E038. How do busts happen, who collects busted chips, and is a calling rule worth building? (15 Dec 2026)
+
+- Question: what shape do real busts have, which habits collect busted chips, and would an all-in calling rule gain?
+- Command: `cd season2-handoff; for q in q1 q2 q3; do nice .venv/bin/python -m tools.real_analysis.bust_$q; done`
+- Seeds: not recorded in note (intervals by matches for Q1 and Q3, by bots for Q2).
+- Result: 409 busts: 58% after the flop, 50% by calling, 39% had lost half their stack in the prior 20 hands. Calling all-ins vs collected chips rho +0.42 [+0.08, +0.71] (33 bots, association only). Calling rule +1.0 BB/100 (-4.3 to +6.4), 26 calls removed, 119 decisions in 26 matches.
+- Decision: calling rule KILLED (+1.0, interval includes zero); bust shapes kept as description. Note: `docs/season2/notes/real-data-busts-and-collectors.md`
+
+## E039. Should an exactly optimal pay-to-learn rule replace the current rule? (15 Dec 2026)
+
+- Question: does an exactly optimal rule for paying to learn from re-raise tries beat the current hand-made rule, against a bar fixed before the runs?
+- Command: `.venv/bin/python tools/oppmodel/learn_data.py`; `.venv/bin/python tools/oppmodel/learn_eval.py check | main | robust | sens` (1 process, 35 s).
+- Seeds: 20260615 for the simulation check (200,000 runs); other seeds not recorded in note. Interval: not recorded in note.
+- Result: at horizon n = 20, the optimal rule closes 6.2% of the gap to the oracle on real TEST bots (bar 15%) and loses 0.01 BB more than the current rule at p = 0 (bar: no more than the current rule).
+- Decision: KILLED (closes 6% of the gap, bar 15%); current rule stays. Note: `docs/season2/notes/pay-to-learn-rule.md`
+
+## 2026-12-15 short-handed starts (S2/docs/season2/notes/short-handed-bench.md)
+Question: do crude habits and the careful ev2 rungs pay with 2-3 players left? Commands in the note; runs `results/runs/short_*`, 10 seeds, 200 hands, all rotations; results `results/experiments/short/`. Base heads-up 38.9 [30.6, 47.8] BB/100 (gate 15-55 passed). Min re-raise +32 HU / +72.5 3h; steal_all +8 / +23; barrel negative. ev2 rungs vs crude: HU -0.7 / 0.0, 3h -5.3 / -6.5; bar (10 behind) not met.
+
+## 2026-12-16 exact simulation of the house agents (S2/docs/season2/notes/exact-simulation-ceiling.md)
+Question: how much could ev2 gain by running the develop house agents' own decision code (16 candidates) instead of estimating their fold rates? Commands in the note; results `results/experiments/exactsim/`; code `experiments/exactsim/`, `bots/variants/x_*` (NOT_FOR_SUBMISSION).
+Results: distribution pure (0 of 38,400 differ), sampled reply needs a hidden per-hand counter and seed; full hole-card sweep fits in 0.3 s (pre and postflop). Identification from public preflop actions: true candidate reaches 0.95 on 13 of 1,500 seats (median 293 decisions), false alarms 19.7% on reference_bots (bar 1%). Paired vs ev2 (develop tables, seeds 61-70, 6 rotations, 400 hands): exactq +6.63 [1.18, 11.99], exactsize +10.07 [4.10, 15.68] (oracle identity), liveid +0.17 [0.00, 0.49].
+Decision: stage 2 gate closed, step 5 not run; verdict line "not a different league" not triggered by the point estimate (+10.07), liveid shows no usable gain. Nothing ships.
+
+## 2026-12-16 ghost field v1 (S2/docs/season2/notes/ghost-field-v1.md)
+Question: do ghost stand-ins built from logged behaviour reproduce the real field (V1 habits, V2 cards, V3 anchor with skantbot8 in the 28 real matches)? Commands in the note; results `results/experiments/ghostfield/`; code `tools/ghostfield/`, `pool/virtual/ghosts/`.
+Results: 158 ghosts (131 FIT, 27 TEST) cover 69.5% of real seats. V1 median 0.016, p90 0.047 (bar 0.05/0.12) PASS. V2: ghost callers too strong (+0.06 [0.04, 0.08]). V3 (168 matches, seeds 30001+): hero 21.5 vs real 19.0 BB/100 (diff +2.4 [-15.4, +19.6]), bust 32.8% vs 40.0% (-7.2 pts), both bars PASS. Controls: all-field-average ghosts 18.0, profiles without V3 matches 15.3, both also pass, so V3 does not discriminate.
+Decision: ghost_v0.json (develop_ghost_*, FIT ghosts only) built; ghosts usable for sparring, not as proof of real-field skill.
+
+## 2026-12-16 Gate 1, bars fixed before any validate match (written 02:25 UTC by the lead; results to follow in `docs/season2/notes/gate1.md`)
+Question: does the two-rung build beat skantbot8 on opponents it was never developed against?
+Candidate: `bots/variants/ev2g` (sha256 a3033ddb..., identical to `ev2`: re-raise rung v1.2, steal rung, free-check guard), counters from `ev2g_debug`. Baseline: `bots/skantbot8` (sha256 7271dc3e...). Both run from frozen copies under `results/gate1/frozen/`.
+Design: 400 hands, all six rotations, both arms on the same seeds. Three families: (1) house, the seven `validate_*` scenarios in `pool/scenarios/house_v0.json`, seeds 201-240; (2) ghosts of the 27 TEST bots, four `validate_ghost_*` scenarios built for this gate, seeds 201-224; (3) real code in the container, `validate_field`, `validate_clones`, `validate_strong_partial`, seeds 201-224. Difference = candidate minus skantbot8 in BB/100, 95% bootstrap interval over seeds; the hero is the key `hero` and seats must sum to zero. Overall = equal-weight mean of the three family differences.
+Bars:
+- G1 the overall difference has its whole interval above zero.
+- G2 no scenario is worse beyond the bar: a scenario fails if its difference is below -5 with its whole interval below zero. A scenario below -5 whose interval includes zero is run once more on 24 further seeds and judged on the pooled data by the same rule.
+- G3 the re-raise and steal counters are above zero in container matches on each real-code scenario. (The free-check guard is a safety net expected never to fire; its proof is `tests/test_free_check_guard.py` and `tests/test_failure_states.py`, and its count is reported.)
+- G4 no hero error, timeout or illegal action in any container match, and the slowest hero decision under 1.0 s.
+- G5 the hero's bust rate, pooled, is not more than 5 points above skantbot8's.
+If any bar fails: diagnose on develop only, change, and run the gate once more on new seeds; a second failure stops for Guneet. If all pass: one logged look at sealed, for confirmation only.
+
+## 2026-12-15 anchor check: skantbot8 and goku on the soft real-code field (S2/docs/season2/notes/anchor-check.md)
+Question: what do skantbot8 and goku score on the develop_field scenario built from the real-code pool, run in the container?
+Command (as run, from S2 with the docker shim first on PATH): `.venv/bin/python -m bench.scorecard --bot bots/skantbot8 --scenarios pool/scenarios/field_v0.json --only develop_field --seeds 64 --hands 400 --workers 5 --mode docker --run-id anchor_skb8`; the same with `--bot pool/staged/clarkechong_fullhouse-2026-goku_bots_bot --run-id anchor_goku`. Lineup check: `python3 -I pool/scenarios/check_field_v0.py fullhouse-2026-goku#01` gave 250 violations, all in validate scenarios, zero in develop.
+Seeds: 64 seeds, 6 rotations, 400 hands; 384 matches per hero, 0 failed, 0 bot errors.
+Result (BB/100, 95% bootstrap over seeds): skantbot8 41.9 [35.5, 48.8]; goku 36.8 [31.1, 42.6]. The note says these are not comparable with last season's real event (about +4 and +7.6), since the field is this repo's develop pool.
+Decision: not stated in note.
+
+## 2026-12-15 survival-value call rule, offline pricing (S2/docs/season2/notes/survival-rule-pricing.md)
+Question: is a survival-aware rule for calling large bets worth building, priced against the chips-only rule? Run date: not stated in note (file dated 2026-12-15 23:05).
+Command: `nice -n 10 .venv/bin/python experiments/survival/run_logged.py 21 30 3`; `.venv/bin/python experiments/survival/repro_check.py`; `nice -n 10 .venv/bin/python experiments/survival/decisions.py 3`; `.venv/bin/python experiments/survival/price.py`; also `fcurve.py` (section 1).
+Seeds: 21-30, 6 rotations, 400 hands, 720 logged matches (720 of 720 identical on re-run).
+Result: version (a), ev2 house, against the chips-only rule: +1.17 BB per 100 hero hands dealt [0.45, 2.11]; per nominal hands +0.95 [0.37, 1.68]. The note says this is under its 2 bar. Version (c) keeps 0 of (a).
+Decision: parked (coordinator). Note verdict: do not build; low priority at best.
+
+## 2026-12-16 big-pot ranges from real showdown lines (S2/docs/season2/notes/bigpot-ranges.md)
+Question: do big-pot ranges from real showdown lines (E, R) predict the bot's equity error better than its own estimate, and does more clock help? Run date: not stated in note (file written 2026-12-16 00:14).
+Command (from season2-handoff): `tools/real_analysis/bpr_*.py` scripts as listed in the note.
+Seeds: not stated in note; split by parity of match id, FIT 57 matches, TEST 53.
+Result: cut against the bot's own equity on TEST: E 19.7% [cluster 15.5, 24.5], R 21.5% [16.6, 27.3]; bar one third. More clock buys nothing (error about 0.32).
+Decision: not worth building (note verdict). The note does not say what the ranges feed. Coordinator label: killed.
+
+## 2026-12-16 exact pricing of big-pot ranges on bench decisions (S2/docs/season2/notes/bigpot-ranges.md, section "Exact pricing on bench decisions")
+Question: what are the big-pot line ranges (E) worth in chips against true opponent cards on bench decisions? Run date: not stated in note.
+Command: `bpr_bench_price.py`; output `results/real_analysis/bpr_bench_price_out.txt` (script path as named in the note; full invocation not stated).
+Seeds: 10 seeds (values not stated in note); data `survival/decisions.jsonl`.
+Result (BB/100 hero hands dealt): ev2 house, E minus actual +0.39 [-0.52, 1.22]; base house +1.42 [0.20, 2.80]; ev2 reference +10.14 [4.99, 17.62] (note: reference gains are not the tested case). Oracle minus actual on ev2 house +2.92. F was not priced (no bench frequency tapes).
+Decision: confirmed not worth building; on ev2 house E is +0.39, below 1.5, interval spanning zero (note's fixed reading). The note does not say what it feeds. Coordinator label: killed.
+
+## 2026-12-16 failure folds: search for a common crash trigger (S2/docs/season2/notes/failure-folds.md)
+Question: what states make bots fold when checking is free, and does our bot have a common trigger?
+Command: `tools/real_analysis/fail_signatures.py`, `fail_features.py`, `fail_engine.py`, `fail_own.py 4000` (run with `.venv/bin/python -I`); `tests/test_failure_states.py` (11 passed, 3 xfailed).
+Seeds: not stated in note. Data: 106 matches, 52,383 clean hands, 248,963 decisions, 282 bots.
+Result: 1,333 free-check folds, 5.35 per 1,000 decisions; flop lift 4.97 [4.02, 6.05] (1.83 given a free-check spot); pooled with dead seats 4.22 [2.76, 5.43]; no all-in feature above 0.5% of folds. Ours: IveyBot 4 in 3,478 free spots, skantbot8 0 in 3,066. IveyBot's cause not found in the code. Own-bot replays (ev2 and base) gave 0 illegal replies and 0 exceptions.
+Decision: no common trigger (note's fixed answer). Latent bug noted, fix not applied: preflop heads-up branches can fold with a free check (ev2 bundle lines 4966-5035, xfail test).
+
+## 2026-12-16 failure folds: free-check guard (S2/docs/season2/notes/failure-folds.md, section "Free-check guard")
+Question: does the free-check guard (`s9/features.py:58`) change any reply when the same build runs with it off?
+Command: tests `tests/test_free_check_guard.py`, `tests/test_failure_states.py`, `tests/test_s9_base.py`, `tests/test_contract.py`, `tests/test_live_model.py`, `tests/test_ev_engine.py`; bundle `ev2g`; the run commands for the replay comparison are not stated in note.
+Seeds: not stated in note.
+Result: 0 of 10,405 replies differ between `ev2g` and the same build with the guard off. Test results: test_free_check_guard 10 passed; test_failure_states 13 passed, 2 xfailed; test_s9_base 15 passed; test_contract 17 passed; test_live_model 21 passed; test_ev_engine 27 passed, 1 failed (test_defenders_behave, order-dependent). Interval: not stated in note.
+Decision: not stated in note (the guard is a safety net; the flag `guard_free_check` defaults to on, counter `guard.free_check`).
+
+## 2026-12-16 ghost field v1: our builds on ghost tables (S2/docs/season2/notes/ghost-field-v1.md, section "Our builds on ghost tables")
+Question: do the ev2 builds gain against ghost stand-ins of the real field (part 1), and do ghosts reproduce real fold rates (part 3)? Run date: not stated in note.
+Command: `results/experiments/ghostfield/builds/run_all.sh`; `builds_analyze`; `part3_compare` (module names as in the note).
+Seeds: part 1 seeds 1-20, part 2 seeds 1-10; 400 hands, 6 rotations. Intervals: bootstrap over seeds.
+Result (BB/100, build minus base, pooled [95%]): ev2 +40.4 [34.6, 46.2]; ev2_steal +19.8 [16.2, 23.8]; ev2_r12 +24.1 [19.1, 29.3]; ev2_sp +40.2 [33.6, 47.1]. Part 2: atlas_reraise +24.5 [18.6, 30.4]; steal_all +16.0; float -5.6 [-11.1, -0.6]. Part 3: fold to re-raise, ghost 71.8% vs real 78.1% (all bots).
+Decision: the note's fixed reading: ev2 gains against real habits as modelled by ghosts; the preflop rungs are the more trustworthy part; postflop value and bluffs are understated (ghost callers too strong). Coordinator-level decision not stated in note.
+
+## 2026-12-16 anchor provenance: where the +4.17 and +19.0 figures come from (S2/docs/season2/notes/anchor-provenance.md)
+Question: where do the skantbot8 "+4" and the logged "+19.0" figures come from, and do they match?
+Command: read-only lookup of the cited lines in `docs/season2/season1-results.md`, `opponent-pool.md`, `notes/ghost-field-v1.md`, `notes/real-data-analysis.md` and `data/real_s1/our_bots_by_match.csv`.
+Seeds: not applicable (lookup). Interval: "+4" carries a rough estimate of about plus or minus 4 (not a confidence interval); +19.0 is 19.0 [3.6, 34.1] from the logs (28 matches).
+Result: +4.17 is in the combined Q1+Q2+Phase 1 table (117 matches, hands per match not stated); "+4" in the anchor check is a target from opponent-pool.md, not a result. +19.0 is the logs' figure over 28 matches; the notes count 27 bot-matches and 25 distinct match ids in the CSV, and their averages do not reproduce from that CSV. Goku's "+7.6" is worded as finals-only, which contradicts its combined table row (7.57).
+Decision: not stated in note (the note records that the notes' method is not verified).
+
+## 2026-12-16 bundle rebuild incident (as reported by the worker, 16 Dec, 00:18)
+Question: did a test fixture change the ev2 bot builds that a benchmark was using?
+Result (as reported by the worker, 16 Dec): a test fixture rebuilt `bots/variants/ev2*` in place during a benchmark. Verification replayed 30 stored matches for each of `ev2_debug`, `ev2_steal_debug` and `ev2_r12_debug`: identical per-hand results, 90 of 90. Fixtures in `tests/test_ev_engine.py` and `tests/test_s9_base.py` now build into temporary folders. Manifest: `bots/variants/MANIFEST.sha256`.
+Command, seeds, interval: not stated in note (source is the lead's message; no note file).
+Decision: not stated in note.
+
+
+## 2026-12-16 Sealed look after Gate 1: plan and reading fixed before any sealed match is scored (written 2026-12-16 04:01 UTC by the lead)
+Condition: runs only if an independent recomputation of the Gate 1 table agrees with it (`results/gate1/independent_check.txt`).
+Question: does the Gate 1 result hold on the opponents nobody has looked at?
+Candidate and baseline: the same frozen bundles as Gate 1 (`results/gate1/frozen/`), `ev2g_debug` against `skantbot8`, 400 hands, all six rotations, both arms on the same seeds.
+Scenarios: (1) house, `sealed_one_station` and `sealed_one_trapper` in `pool/scenarios/house_v0.json`, seeds 301-340, subprocess; (2) real code in the container, one scenario `sealed_field` built from the six bots of the sealed split (five of the six at each table), seeds 301-324.
+Reading: "confirms" if the equal-weight mean of the two family differences has its whole 95% interval above zero and no scenario is below -5 with its whole interval below zero. Otherwise "does not confirm".
+What it can change: nothing in the bot. Whatever it shows, no feature, flag or number is altered because of it; a "does not confirm" is reported to Guneet and lowers confidence, no more. This is the one look; every run is logged in `SEALED_LOG.md` when it starts.
+
+
+
+## 2026-12-16 Gate 1 result (bars in the earlier entry of the same date)
+Question: does ev2g beat skantbot8 on validate under G1 to G5?
+Command: `tools/gate1/chain_main.sh`; `.venv/bin/python -m tools.gate1.gate_table`.
+Seeds: house 40; ghost 24; container 24 (201-224); 400 hands, 6 rotations.
+Result (ev2g minus skantbot8, BB/100 [95%]): house +55.1 [+51.1, +59.2]; ghost +32.2 [+29.0, +35.6]; container +35.5 [+27.9, +43.5]; overall +40.9 [+37.9, +44.1].
+G1 PASS (+40.9 [+37.9, +44.1]). G2 PASS (worst validate_ghost_loose +28.0 [+22.0, +34.2]). G3 PASS (counters above zero in all container scenarios). G4 PASS (432 matches, 0 hero errors, 0 timeouts). G5 PASS (bust 0.243 vs 0.469).
+Twins 84/84, 48/48, 36/36; sandbox 24/24 identical.
+Deviations: container lineups from `results/experiments/realcode/field_gate1_v0.json`; 8 container failures re-run; runs deleted by another job and redone from backups.
+Independent recomputation agrees: `results/gate1/independent_check.txt`.
+Decision: Gate 1 passed.
+
+## 2026-12-16 Sealed look 1 result (plan in the earlier entry of the same date)
+Question: does ev2g still beat skantbot8 on the sealed opponents?
+Command: `tools/gate1/chain_sealed.sh`; `PYTHONPATH=. .venv/bin/python -m tools.gate1.sealed_table`.
+Seeds: house 301-340 (40); container 301-324 (24); 400 hands, 6 rotations.
+Result (ev2g minus skantbot8, BB/100 [95%]): sealed_one_station +36.8 [+28.4, +44.9]; sealed_one_trapper +59.3 [+50.6, +67.2]; sealed_field +30.0 [+19.6, +40.4]. Family rows: house +48.0 [+42.3, +53.5]; container +30.0 [+19.5, +40.5]. Overall +39.0 [+32.8, +45.2].
+Bust rates (skantbot8 vs ev2g): house 0.392 vs 0.198; container 0.535 vs 0.361.
+Reading, as the note words it: "confirms".
+`SEALED_LOG.md` lines: 2026-12-16 04:03:07Z, 04:06:27Z, 04:22:28Z, 04:31:28Z.
+Deviations: `bench/scorecard.py --unseal` runs only seeds 1..N, so house runs used `tools/gate1/run_sealed.py`; sealed_field lineups from `results/experiments/realcode/field_sealed_v0.json`.
+Decision: confirms; nothing in the bot changed because of it.
+
+## 2026-12-16 Real-code bench, Batches A and B (real-code-bench.md; Batch C still running, not logged)
+Question: do anchors reproduce on the tough table, and do ev2 and its rungs beat the base?
+Command: `results/experiments/realcode/rc.py NAME BOT SCENARIO SEEDS`, mode `docker-pool`, `pool/scenarios/field_v0.json`.
+Seeds: anchors and Batch B 1-24; ev2 also 1-48; 400 hands. Run date not stated.
+Anchors on TOUGH: skantbot8 +8.3 [+0.3, +16.9]; goku -0.7 [-5.7, +4.7].
+ev2 minus base SOFT +23.5 [+11.9, +34.1] (24), +28.8 [+19.4, +38.0] (48). TOUGH +41.4 [+28.5, +54.2] (24), +50.1 [+41.8, +58.2] (48).
+ev2_steal SOFT +16.6 [+3.6, +29.1], TOUGH +7.1 [-0.1, +14.6]. ev2_r12 SOFT +6.8 [-2.9, +15.6], TOUGH +46.3 [+34.5, +58.0] (24 seeds).
+Verdicts (48-seed rows): B1 PASS (SOFT, bar +5); B2 PASS (TOUGH, bar -3); B3 PASS (single rungs above -5).
+Twins: 72 of 72 identical.
+Bundle rebuild: `bots/variants/ev2*` rebuilt in place at 00:18:41 by another worker's fixture; rebuilt twins reproduced stored matches 30 of 30 each.
+Decision: not stated in note.
+
+
+
+## 2026-12-16 Mirror test (mirror-test.md)
+Question: which habits beat five copies of ev2g (A), and do rungs hold at seven tables (B)?
+Command: `results/experiments/mirror/run_all.sh`; `analyze.py`. Run date not stated.
+Seeds: 1-20 (A, B), 1-5 (re-run); control -18.9 [-20.9, -16.7].
+Part A top five (diff [95%], bust, fold): atlas_reraise +31.4 [27.1, 35.9], 0.158, 0.943 (HOLE); fourbet +27.7 [20.5, 34.8], 0.442, 0.940 (HOLE); ev2g_debug +15.5 [11.1, 19.6], 0.408 (HOLE); defender_raise +13.9 [3.9, 24.2], 0.867 (HOLE); squeeze +8.3 [4.7, 12.5], 0.517, 0.963.
+Part A bottom three: steal_all -6.1 [-8.3, -4.1]; steal -6.0 [-8.2, -4.0]; bb_defend -0.9 [-3.3, 1.7].
+Part B: all seven tables hold up (none below -5 with interval wholly below zero); ev2g +15.5 [11.1, 19.6] there.
+Part C: six of us bust 0.408 vs control 0.558.
+Deviations: control firings use ev2g_debug as stand-in; defender_raise has no firing counter.
+Decision: two holes (folds 94% to a re-raise; steal does not stop); fixes in `ev-engine-v3.md`.

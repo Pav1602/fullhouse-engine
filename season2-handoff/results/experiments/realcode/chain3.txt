@@ -1,0 +1,8 @@
+eq_orig_field bots/skantbot8 develop_ghost_field 1-3 --scen-file pool/scenarios/ghost_v0.json --mode subprocess --only 1:0,2:1,3:2
+eq_sc_field bots/skantbot8 develop_ghost_field 1-3 --scen-file results/experiments/realcode/ghost_sc_v0.json --only 1:0,2:1,3:2
+eq_orig_loose bots/skantbot8 develop_ghost_loose 1-3 --scen-file pool/scenarios/ghost_v0.json --mode subprocess --only 1:3,2:4,3:5
+eq_sc_loose bots/skantbot8 develop_ghost_loose 1-3 --scen-file results/experiments/realcode/ghost_sc_v0.json --only 1:3,2:4,3:5
+eq_orig_tight bots/skantbot8 develop_ghost_tight 1-3 --scen-file pool/scenarios/ghost_v0.json --mode subprocess --only 1:0,2:1,3:2
+eq_sc_tight bots/skantbot8 develop_ghost_tight 1-3 --scen-file results/experiments/realcode/ghost_sc_v0.json --only 1:0,2:1,3:2
+eq_orig_aggressive bots/skantbot8 develop_ghost_aggressive 1-3 --scen-file pool/scenarios/ghost_v0.json --mode subprocess --only 1:3,2:4,3:5
+eq_sc_aggressive bots/skantbot8 develop_ghost_aggressive 1-3 --scen-file results/experiments/realcode/ghost_sc_v0.json --only 1:3,2:4,3:5

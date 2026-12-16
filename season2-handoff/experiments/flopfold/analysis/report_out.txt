@@ -1,0 +1,161 @@
+## data: flop facing-bet decisions 5095, turn 2416, river 1216; matches 240; hero errors 0
+branches (flop): {'decide_postflop_1908': 576, 'decide_postflop_1930': 4405, 'decide_postflop_1905': 114}
+min variance_term over flop decisions: 7.88e-07 (branches 1915/1928 need variance_term <= 0)
+
+## fold rate per 100 hands alive (flop facing bet)
+|table|decisions|folds|hands|fold/100|call/100|raise/100|
+|neutral|1173|1016|11336|9.0|1.2|0.2|
+|tight|1048|912|13608|6.7|0.7|0.2|
+|loose|1214|1051|12497|8.4|1.1|0.2|
+|aggressive|1422|1249|11418|10.9|1.3|0.2|
+|ref|238|177|15147|1.2|0.3|0.1|
+|ALL|5095|4405|64006|6.9|0.9|0.2|
+
+### flop bias, all facing-bet decisions (est - true equity vs bettor's real hand)
+|group|n|mean est-true|se|
+|ALL|5095|-0.068|0.003|
+
+### flop bias, folded decisions only
+|group|n|mean est-true|se|
+|folds|4405|-0.085|0.003|
+
+### by bet size (fraction of pot before bet)
+|group|n|mean est-true|se|
+|0.45-0.8|4466|-0.065|0.003|
+|0.8-1.2|251|-0.012|0.019|
+|<0.45|258|-0.170|0.017|
+|>1.2|120|-0.083|0.028|
+
+### by opponent type
+|group|n|mean est-true|se|
+|aggressive|1422|-0.107|0.006|
+|loose|1214|-0.059|0.007|
+|neutral|1173|-0.044|0.006|
+|ref|238|-0.238|0.020|
+|tight|1048|-0.015|0.006|
+
+### by our hand class
+|group|n|mean est-true|se|
+|ace_high|439|-0.137|0.013|
+|draw|823|-0.039|0.006|
+|mid_bottom_pair|1053|-0.052|0.009|
+|nothing|2271|-0.075|0.004|
+|overpair|55|-0.064|0.044|
+|top_pair|305|-0.088|0.020|
+|two_pair_plus|149|+0.012|0.021|
+
+### by range tier used
+|group|n|mean est-true|se|
+|None|56|+0.217|0.038|
+|medium|3478|-0.075|0.004|
+|none|824|-0.005|0.008|
+|strong|737|-0.130|0.009|
+
+### by base range source
+|group|n|mean est-true|se|
+|3bet_generic|694|-0.020|0.008|
+|3bettor|145|+0.066|0.019|
+|bb_sb_defend|835|-0.126|0.009|
+|called_our_3bet|56|+0.217|0.038|
+|limp|149|-0.248|0.027|
+|rfi|3212|-0.066|0.004|
+|rfi_fallback|4|-0.001|0.029|
+
+### calibration: bot estimate bucket -> mean true equity vs bettor (flop, all)
+|est|n|mean est|mean true|
+|0.00-0.05|541|0.027|0.151|
+|0.05-0.15|1899|0.099|0.201|
+|0.15-0.25|1068|0.191|0.276|
+|0.25-0.35|659|0.296|0.337|
+|0.35-0.45|433|0.396|0.396|
+|0.45-0.60|268|0.505|0.454|
+|0.60-1.01|227|0.772|0.698|
+
+mean over 5095 flop decisions: bot est 0.213 | vs un-narrowed base range 0.353 | vs random hand 0.472 | true vs bettor hand 0.281 | true vs all live 0.266
+
+### range classes: assumed (bot v_range) | un-narrowed base | actual bettor hand (flop, %)
+|type|set|class|two_pair_plus|overpair|top_pair|mid_bottom_pair|draw|ace_high|nothing|
+|neutral|assumed|1173|20|17|25|18|5|13|2|
+|neutral|base(un-narrowed)|1173|7|7|15|21|15|17|19|
+|neutral|actual|1173|18|11|29|8|24|5|5|
+|tight|assumed|1048|19|17|23|19|7|13|2|
+|tight|base(un-narrowed)|1048|7|8|15|21|15|17|17|
+|tight|actual|1048|18|17|30|5|20|5|5|
+|loose|assumed|1214|20|16|28|18|5|12|2|
+|loose|base(un-narrowed)|1214|7|6|14|20|15|16|22|
+|loose|actual|1214|22|9|24|6|30|3|6|
+|aggressive|assumed|1422|19|17|26|18|5|13|2|
+|aggressive|base(un-narrowed)|1422|7|8|15|20|15|16|19|
+|aggressive|actual|1422|14|7|22|6|33|8|10|
+|ref|assumed|238|37|10|21|15|5|7|5|
+|ref|base(un-narrowed)|238|7|3|11|32|13|15|18|
+|ref|actual|238|5|10|9|26|13|6|32|
+|ALL|assumed|5095|20|16|25|18|6|12|2|
+|ALL|base(un-narrowed)|5095|7|7|14|21|15|16|19|
+|ALL|actual|5095|17|11|25|7|27|5|8|
+
+### pricing (a): EV of calling every flop fold, true equity vs all live hands, ignoring later streets
+|type|folds|mean EV/fold (chips)|BB/100 [95% CI, match bootstrap]|BB/100 only +EV folds (oracle bound)|
+|neutral|1016|-141|-7.5 [-9.3, -5.7]|4.08|
+|tight|912|-161|-7.7 [-9.3, -6.1]|2.53|
+|loose|1051|-105|-5.8 [-7.4, -4.1]|5.90|
+|aggressive|1249|-58|-3.7 [-5.5, -2.0]|8.31|
+|ref|177|295|2.7 [-0.1, 5.9]|5.73|
+|ALL|4405|-96|-4.4 [-5.4, -3.3]|5.31|
+
+### cause: re-run the decision rule offline (flop, facing bet, 5095 decisions)
+rule reproduces logged decision except 0 of 5095
+|rule|fold/100 hands|extra calls vs logged|EV of those extra calls, chips each|BB/100 (extra calls only)|share of extra calls with EV>0|
+|logged rule|6.9|0|0|0.00|0%|
+|A: estimate vs un-narrowed base range|5.0|1231|91|1.16|45%|
+|B: required = pot odds only (no 0.10 buffer, no cold-start .013, no variance)|5.9|641|103|0.69|47%|
+|A+B|3.5|2196|27|0.62|40%|
+|C: oracle estimate (true eq vs bettor hand), logged thresholds|5.9|921|494|4.74|90%|
+|D: oracle estimate + pot odds only|5.3|1238|378|4.88|91%|
+|E: vs random hand, logged thresholds|3.0|2489|-0|-0.01|36%|
+|F: estimate vs un-narrowed + half the buffer|4.3|1663|58|1.00|42%|
+
+folds: estimate below POT ODDS (3764, 85%), estimate between pot odds and required (641, 15%); mean est 0.157, pot odds 0.285, required 0.400; estimate <0.05: 12%
+
+### turn and river (facing a bet)
+|street|table|decisions|fold%|folds/100 hands|bias est-true (vs bettor)|mean EV blanket call, chips|
+|flop|ALL|5095|86|6.9|-0.068 (n=5095)|-96|
+|turn|ALL|2416|83|3.1|-0.082 (n=2416)|-81|
+|river|ALL|1216|77|1.5|-0.044 (n=1216)|-590|
+
+### turn bias by hand class
+|group|n|mean est-true|se|
+|ace_high|133|-0.156|0.028|
+|draw|574|-0.089|0.009|
+|mid_bottom_pair|630|-0.116|0.015|
+|nothing|652|-0.100|0.008|
+|overpair|26|+0.035|0.090|
+|top_pair|174|+0.012|0.031|
+|two_pair_plus|227|+0.046|0.023|
+
+### river bias by hand class
+|group|n|mean est-true|se|
+|ace_high|84|-0.139|0.040|
+|mid_bottom_pair|420|-0.081|0.022|
+|nothing|438|-0.058|0.011|
+|overpair|11|-0.222|0.150|
+|top_pair|77|+0.206|0.054|
+|two_pair_plus|186|+0.023|0.033|
+
+### replay flopfold_main:callflop minus base: hero chips per hand (= BB/100), same seeds/seats/decks
+|type|matches|diff BB/100 [95% CI match bootstrap]|diff BB/100 [95% CI (table,seed) clusters]|matches diverging|first divergence hand (median)|
+|neutral|48|-5.1 [-18.8, 9.4]|-5.1 [-19.5, 12.6]|46|4.0|
+|tight|48|-19.3 [-29.6, -9.8]|-19.3 [-33.8, -7.2]|47|4|
+|loose|48|-0.5 [-20.1, 19.0]|-0.5 [-20.3, 23.6]|48|6.0|
+|aggressive|48|-10.7 [-23.3, 0.6]|-10.7 [-25.8, 3.7]|48|4.0|
+|ref|48|-4.9 [-10.4, 1.0]|-4.9 [-9.4, 0.8]|42|7.0|
+|ALL|240|-8.1 [-13.9, -2.3]|-8.1 [-14.9, -1.0]|231|4|
+
+### replay flopfold_nonarrow:nonarrow minus base: hero chips per hand (= BB/100), same seeds/seats/decks
+|type|matches|diff BB/100 [95% CI match bootstrap]|diff BB/100 [95% CI (table,seed) clusters]|matches diverging|first divergence hand (median)|
+|neutral|48|-5.5 [-15.9, 4.6]|-5.5 [-15.9, 4.2]|45|29|
+|tight|48|-11.2 [-20.5, -2.9]|-11.2 [-19.3, -3.1]|45|28|
+|loose|48|2.7 [-13.0, 17.6]|2.7 [-9.6, 15.1]|45|27|
+|aggressive|48|-6.1 [-17.8, 4.5]|-6.1 [-18.1, 5.6]|46|27.0|
+|ref|48|2.4 [-5.1, 11.8]|2.4 [-2.2, 7.1]|34|10.0|
+|ALL|240|-3.5 [-8.6, 1.3]|-3.5 [-8.4, 1.2]|215|23|

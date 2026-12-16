@@ -1,0 +1,529 @@
+{
+ "engine_commit": "15d3d8052643f26ddf1ea2ee842856919321b183",
+ "source": {
+  "matches": [
+   {
+    "match": 0,
+    "recorder_seat_arg_index": 0,
+    "seed": 20260601,
+    "hands": 300,
+    "secs": 3.8,
+    "bot_errors": {}
+   },
+   {
+    "match": 1,
+    "recorder_seat_arg_index": 1,
+    "seed": 20260602,
+    "hands": 300,
+    "secs": 5.3,
+    "bot_errors": {}
+   },
+   {
+    "match": 2,
+    "recorder_seat_arg_index": 2,
+    "seed": 20260603,
+    "hands": 300,
+    "secs": 2.8,
+    "bot_errors": {}
+   },
+   {
+    "match": 3,
+    "recorder_seat_arg_index": 3,
+    "seed": 20260604,
+    "hands": 300,
+    "secs": 4.0,
+    "bot_errors": {}
+   },
+   {
+    "match": 4,
+    "recorder_seat_arg_index": 4,
+    "seed": 20260605,
+    "hands": 300,
+    "secs": 7.4,
+    "bot_errors": {}
+   },
+   {
+    "match": 5,
+    "recorder_seat_arg_index": 5,
+    "seed": 20260606,
+    "hands": 300,
+    "secs": 3.3,
+    "bot_errors": {}
+   },
+   {
+    "match": 6,
+    "recorder_seat_arg_index": 0,
+    "seed": 20260607,
+    "hands": 300,
+    "secs": 7.7,
+    "bot_errors": {}
+   },
+   {
+    "match": 7,
+    "recorder_seat_arg_index": 1,
+    "seed": 20260608,
+    "hands": 300,
+    "secs": 4.4,
+    "bot_errors": {}
+   },
+   {
+    "match": 8,
+    "recorder_seat_arg_index": 2,
+    "seed": 20260609,
+    "hands": 300,
+    "secs": 2.7,
+    "bot_errors": {}
+   },
+   {
+    "match": 9,
+    "recorder_seat_arg_index": 3,
+    "seed": 20260610,
+    "hands": 300,
+    "secs": 2.4,
+    "bot_errors": {}
+   },
+   {
+    "match": 10,
+    "recorder_seat_arg_index": 4,
+    "seed": 20260611,
+    "hands": 300,
+    "secs": 8.0,
+    "bot_errors": {}
+   },
+   {
+    "match": 11,
+    "recorder_seat_arg_index": 5,
+    "seed": 20260612,
+    "hands": 300,
+    "secs": 6.6,
+    "bot_errors": {}
+   }
+  ],
+  "total_hands": 3600,
+  "n_messages": 4869,
+  "mode": "subprocess (USE_DOCKER unset), engine_2027"
+ },
+ "message_types": {
+  "action_request": {
+   "count": 4857,
+   "keys": {
+    "action_log": {
+     "types": [
+      "list"
+     ],
+     "count": 4857,
+     "parent_count": 4857,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "action_log[]": {
+     "types": [
+      "object"
+     ],
+     "count": 41088,
+     "ever_null": false
+    },
+    "action_log[].action": {
+     "types": [
+      "str"
+     ],
+     "count": 41088,
+     "parent_count": 41088,
+     "ever_absent": false,
+     "ever_null": false,
+     "enum": [
+      "all_in",
+      "big_blind",
+      "call",
+      "check",
+      "fold",
+      "raise",
+      "small_blind"
+     ]
+    },
+    "action_log[].amount": {
+     "types": [
+      "int"
+     ],
+     "count": 41088,
+     "parent_count": 41088,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "action_log[].seat": {
+     "types": [
+      "int"
+     ],
+     "count": 41088,
+     "parent_count": 41088,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "amount_owed": {
+     "types": [
+      "int"
+     ],
+     "count": 4857,
+     "parent_count": 4857,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "big_blind": {
+     "types": [
+      "int"
+     ],
+     "count": 4857,
+     "parent_count": 4857,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "can_check": {
+     "types": [
+      "bool"
+     ],
+     "count": 4857,
+     "parent_count": 4857,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "can_raise": {
+     "types": [
+      "bool"
+     ],
+     "count": 4857,
+     "parent_count": 4857,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "community_cards": {
+     "types": [
+      "list"
+     ],
+     "count": 4857,
+     "parent_count": 4857,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "community_cards[]": {
+     "types": [
+      "str"
+     ],
+     "count": 12473,
+     "ever_null": false,
+     "n_distinct_str": 52
+    },
+    "current_bet": {
+     "types": [
+      "int"
+     ],
+     "count": 4857,
+     "parent_count": 4857,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "hand_id": {
+     "types": [
+      "str"
+     ],
+     "count": 4857,
+     "parent_count": 4857,
+     "ever_absent": false,
+     "ever_null": false,
+     "n_distinct_str": ">=60"
+    },
+    "match_action_log": {
+     "types": [
+      "list"
+     ],
+     "count": 4857,
+     "parent_count": 4857,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "match_action_log[]": {
+     "types": [
+      "object"
+     ],
+     "count": 919753,
+     "ever_null": false
+    },
+    "match_action_log[].action": {
+     "types": [
+      "str"
+     ],
+     "count": 919753,
+     "parent_count": 919753,
+     "ever_absent": false,
+     "ever_null": false,
+     "enum": [
+      "all_in",
+      "call",
+      "check",
+      "fold",
+      "raise"
+     ]
+    },
+    "match_action_log[].amount": {
+     "types": [
+      "int"
+     ],
+     "count": 919753,
+     "parent_count": 919753,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "match_action_log[].bot_id": {
+     "types": [
+      "str"
+     ],
+     "count": 919753,
+     "parent_count": 919753,
+     "ever_absent": false,
+     "ever_null": false,
+     "enum": [
+      "aggressor",
+      "mathematician",
+      "recorder_bot",
+      "ref_bot_2",
+      "shark",
+      "template"
+     ]
+    },
+    "match_action_log[].hand_num": {
+     "types": [
+      "int"
+     ],
+     "count": 919753,
+     "parent_count": 919753,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "match_action_log[].seat": {
+     "types": [
+      "int"
+     ],
+     "count": 919753,
+     "parent_count": 919753,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "min_raise_to": {
+     "types": [
+      "int"
+     ],
+     "count": 4857,
+     "parent_count": 4857,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "players": {
+     "types": [
+      "list"
+     ],
+     "count": 4857,
+     "parent_count": 4857,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "players[]": {
+     "types": [
+      "object"
+     ],
+     "count": 24661,
+     "ever_null": false
+    },
+    "players[].bet_this_street": {
+     "types": [
+      "int"
+     ],
+     "count": 24661,
+     "parent_count": 24661,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "players[].bot_id": {
+     "types": [
+      "str"
+     ],
+     "count": 24661,
+     "parent_count": 24661,
+     "ever_absent": false,
+     "ever_null": false,
+     "enum": [
+      "aggressor",
+      "mathematician",
+      "recorder_bot",
+      "ref_bot_2",
+      "shark",
+      "template"
+     ]
+    },
+    "players[].hole_cards": {
+     "types": [
+      "null"
+     ],
+     "count": 24661,
+     "parent_count": 24661,
+     "ever_absent": false,
+     "ever_null": true
+    },
+    "players[].is_all_in": {
+     "types": [
+      "bool"
+     ],
+     "count": 24661,
+     "parent_count": 24661,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "players[].is_folded": {
+     "types": [
+      "bool"
+     ],
+     "count": 24661,
+     "parent_count": 24661,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "players[].seat": {
+     "types": [
+      "int"
+     ],
+     "count": 24661,
+     "parent_count": 24661,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "players[].stack": {
+     "types": [
+      "int"
+     ],
+     "count": 24661,
+     "parent_count": 24661,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "players[].state": {
+     "types": [
+      "str"
+     ],
+     "count": 24661,
+     "parent_count": 24661,
+     "ever_absent": false,
+     "ever_null": false,
+     "enum": [
+      "active",
+      "all_in",
+      "folded"
+     ]
+    },
+    "pot": {
+     "types": [
+      "int"
+     ],
+     "count": 4857,
+     "parent_count": 4857,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "seat_to_act": {
+     "types": [
+      "int"
+     ],
+     "count": 4857,
+     "parent_count": 4857,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "small_blind": {
+     "types": [
+      "int"
+     ],
+     "count": 4857,
+     "parent_count": 4857,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "street": {
+     "types": [
+      "str"
+     ],
+     "count": 4857,
+     "parent_count": 4857,
+     "ever_absent": false,
+     "ever_null": false,
+     "enum": [
+      "flop",
+      "preflop",
+      "river",
+      "turn"
+     ]
+    },
+    "type": {
+     "types": [
+      "str"
+     ],
+     "count": 4857,
+     "parent_count": 4857,
+     "ever_absent": false,
+     "ever_null": false,
+     "enum": [
+      "action_request"
+     ]
+    },
+    "your_bet_this_street": {
+     "types": [
+      "int"
+     ],
+     "count": 4857,
+     "parent_count": 4857,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "your_cards": {
+     "types": [
+      "list"
+     ],
+     "count": 4857,
+     "parent_count": 4857,
+     "ever_absent": false,
+     "ever_null": false
+    },
+    "your_cards[]": {
+     "types": [
+      "str"
+     ],
+     "count": 9714,
+     "ever_null": false,
+     "n_distinct_str": 52
+    },
+    "your_stack": {
+     "types": [
+      "int"
+     ],
+     "count": 4857,
+     "parent_count": 4857,
+     "ever_absent": false,
+     "ever_null": false
+    }
+   }
+  },
+  "warmup": {
+   "count": 12,
+   "keys": {
+    "type": {
+     "types": [
+      "str"
+     ],
+     "count": 12,
+     "parent_count": 12,
+     "ever_absent": false,
+     "ever_null": false,
+     "enum": [
+      "warmup"
+     ]
+    }
+   }
+  }
+ }
+}

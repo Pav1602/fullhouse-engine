@@ -1,0 +1,197 @@
+"""ev_reraise: turn some preflop FOLDS into the minimum re-raise when the opponent model says the opener folds often enough.
+
+Build flag `ev_reraise=on` (needs `--live-model`; `ev_reraise=off` bundles the code but never acts). See docs/season2/notes/ev-engine-v1.md.
+
+Trigger (all must hold): preflop; exactly one opponent has raised, nobody has called or raised again, the hero has
+not acted (s9.keymap.preflop_geometry); the base decision is FOLD; the opener has chips behind; the hero can re-raise.
+Action: the minimum legal re-raise (all-in when the minimum is the whole stack). After that the base plays on.
+
+Guard (one, from the probe data): hold back when the opener started the hand with less than GUARD_BB big blinds.
+In probe P1 (149,182 minimum re-raises) the net per attempt by the opener's starting stack was about 0 or negative
+below 5 BB (fold rate 0 to 1%) and +164 chips from 6 BB; the opener is then committed or all-in and cannot fold.
+
+Rule: fire iff p_fold >= break-even. p_fold = the opener's fold probability in situation `pf_own_vs_rr1|<regime>`
+from the live model, shrinkage to the population only (counts + the "unknown" type's pseudo-counts, total 4, no type
+mixture, no table pooling). Break-even for the hero's hand group (Chen deciles of the 169 classes, 1 = best tenth) and
+position comes from the probe table (s9/ev_tables.py), rescaled to the actual sizes:
+    W    = pot - hero's bet this street              chips won when the opener folds
+    cost = re-raise-to - hero's bet this street      chips put in
+    V_fold = table V_fold * W / ref_win,  V_cont = table V_continue * cost / ref_cost   (ref_* = probe means of the cell)
+    break-even = -V_cont / (V_fold - V_cont)        (0 when V_cont >= 0)
+With W and cost equal to the probe's means this returns the table value.
+
+Debug counters (`ev.*`, only in debug builds): opp, fired, held_rule, held_guard, each also `.lt5` / `.ge5` (model had
+fewer than 5 observations of that opener in that situation, or 5+), `ev.no_model` (model unavailable, counted as held_rule),
+`ev.opp.<hand bucket>` and `ev.fired.<hand bucket>` (h1_50, h51_300, h301_400, h401p), `ev.p_milli`, `ev.be_milli` (per opportunity
+with a model answer), `ev.fired.p_milli`, `ev.fired.be_milli`.
+"""
+from s9.features import feature, _int, _chen, _VALUE_CHECKS as _EV_VALUE_CHECKS
+from s9.counters import fired as _ev_fired
+from s9.keymap import preflop_geometry as _ev_geometry, answer_keys as _ev_answer_keys
+from s9.ev_tables import EV_TABLE as _EV_TABLE
+try:
+    from s9.live import LIVE as _EV_LIVE
+except ImportError:
+    _EV_LIVE = None
+
+GUARD_BB = 6            # opener's starting stack in big blinds below which the re-raise is held back (probe P1 data)
+_EV_PRIOR_KEY = "unknown"
+_EV_HAND_BUCKETS = ((50, "h1_50"), (300, "h51_300"), (400, "h301_400"))
+_EV_GROUPS = None
+
+
+def _check_ev(value):
+    if str(value) not in ("on", "off"):
+        raise ValueError("ev_reraise value must be on or off, got %r" % value)
+
+
+_EV_VALUE_CHECKS["ev_reraise"] = _check_ev
+
+
+def _ev_group_table():
+    """(high rank, low rank, suited) -> group 1..10: ten equal slices (by combos) of the 169 classes ordered by Chen score."""
+    global _EV_GROUPS
+    if _EV_GROUPS is None:
+        cls = []
+        for r1 in range(13):
+            for r2 in range(r1 + 1):
+                if r1 == r2:
+                    cls.append((_chen(r1, r2, False), r1, r2, False, 6))
+                else:
+                    cls.append((_chen(r1, r2, True), r1, r2, True, 4))
+                    cls.append((_chen(r1, r2, False), r1, r2, False, 12))
+        cls.sort(key=lambda c: (-c[0], -c[1], -c[2], not c[3]))
+        g, acc = {}, 0
+        for sc, r1, r2, s, n in cls:
+            g[(r1, r2, s)] = min(9, int(acc / 132.6)) + 1
+            acc += n
+        _EV_GROUPS = g
+    return _EV_GROUPS
+
+
+def _ev_hand_group(cards):
+    rk = "23456789TJQKA"
+    a, b = rk.index(cards[0][0]), rk.index(cards[1][0])
+    s = cards[0][1] == cards[1][1]
+    if a < b:
+        a, b = b, a
+    return _ev_group_table()[(a, b, s and a != b)]
+
+
+def _ev_position(state):
+    """Hero position name as in the probe analysis: button, small_blind, big_blind, cutoff (last before the button), earlier."""
+    log = state.get("action_log") or []
+    players = sorted((state.get("players") or []), key=lambda p: p.get("seat"))
+    ring = [p.get("seat") for p in players if p.get("state") != "busted"]
+    n, me = len(ring), state.get("seat_to_act")
+    if n < 2 or me not in ring or len(log) < 2 or log[0].get("action") != "small_blind":
+        return None
+    sb = log[0].get("seat")
+    if n == 2:
+        return "small_blind" if me == sb else "big_blind"
+    rel = (ring.index(me) - ring.index(sb) + 1) % n
+    if rel == 0:
+        return "button"
+    if rel == 1:
+        return "small_blind"
+    if rel == 2:
+        return "big_blind"
+    return "cutoff" if rel == n - 1 else "earlier"
+
+
+def _ev_break_even(group, pos, win, cost):
+    """Break-even fold probability, rescaled to the actual win and cost; None when the table has no usable cell."""
+    c = _EV_TABLE.get((group, pos))
+    if c is None:
+        return None
+    _n, vf, vc, ref_win, ref_cost, _tbe = c
+    if vc >= 0:
+        return 0.0
+    if win <= 0 or cost <= 0 or ref_win <= 0 or ref_cost <= 0:
+        return None
+    vf_now, vc_now = vf * win / ref_win, vc * cost / ref_cost
+    if vf_now <= 0:
+        return None
+    return min(1.0, -vc_now / (vf_now - vc_now))
+
+
+def _ev_p_fold(bot_id, key):
+    """(p_fold, n_obs) from counts + the population prior only, or None. Reads the live model's counts (read-only)."""
+    L = _EV_LIVE
+    if L is None or L.predict(bot_id, key) is None:        # off / unhealthy / unknown key
+        return None
+    m = L.model
+    i = m.kidx[key]
+    K = int(m.nout[i])
+    st = m.state.get(bot_id)
+    cnt = [float(x) for x in st["n"][i, :K]] if st else [0.0] * K
+    a = [float(x) for x in m.alpha[i, :K, m.names.index(_EV_PRIOR_KEY)]]
+    tot = sum(cnt) + sum(a)
+    return (cnt[0] + a[0]) / tot, int(round(sum(cnt)))
+
+
+def _ev_hand_bucket(state):
+    try:
+        h = int(str(state.get("hand_id")).rsplit("_h", 1)[1])
+    except Exception:
+        return None
+    for hi, name in _EV_HAND_BUCKETS:
+        if h < hi:
+            return name
+    return "h401p"
+
+
+def _ev_count(name, lt5, n=1):
+    _ev_fired(name, n)
+    _ev_fired(name + (".lt5" if lt5 else ".ge5"), n)
+
+
+@feature("ev_reraise")
+def _ev_reraise(state, ctx, base, param):
+    if str(param) != "on" or not isinstance(base, dict) or base.get("action") != "fold":
+        return None
+    g = _ev_geometry(state)
+    if g is None:
+        return None
+    opener = g["opener"]
+    stack, bet, owed = _int(state.get("your_stack")), _int(state.get("your_bet_this_street")), _int(state.get("amount_owed"))
+    mn = _int(state.get("min_raise_to"))
+    mx = stack + bet
+    if owed <= 0 or stack <= owed or mx < mn or opener.get("is_all_in") or _int(opener.get("stack")) <= 0:
+        return None                                  # nothing to re-raise, or the opener cannot answer: not an opportunity
+    pos = _ev_position(state)
+    cards = state.get("your_cards") or []
+    keys = _ev_answer_keys(state, "reraise_vs_opener")
+    if pos is None or len(cards) != 2 or not keys:
+        return None
+    bot_id, key = keys[0]
+    pn = _ev_p_fold(bot_id, key)
+    lt5 = pn is None or pn[1] < 5
+    hb = _ev_hand_bucket(state)
+    _ev_count("ev.opp", lt5)
+    if hb:
+        _ev_fired("ev.opp." + hb)
+    bb = _int(state.get("big_blind"), 100) or 100
+    if _int(opener.get("stack")) + _int(opener.get("bet_this_street")) < GUARD_BB * bb:
+        _ev_count("ev.held_guard", lt5)
+        return None
+    if pn is None:
+        _ev_fired("ev.no_model")
+        _ev_count("ev.held_rule", lt5)
+        return None
+    amt = mn if mn < mx else mx
+    be = _ev_break_even(_ev_hand_group(cards), pos, _int(state.get("pot")) - bet, amt - bet)
+    p = pn[0]
+    _ev_fired("ev.p_milli", int(round(1000 * p)))
+    if be is None or p < be:
+        _ev_count("ev.held_rule", lt5)
+        return None
+    _ev_fired("ev.be_milli", int(round(1000 * be)))
+    _ev_count("ev.fired", lt5)
+    if hb:
+        _ev_fired("ev.fired." + hb)
+    _ev_fired("ev.fired.p_milli", int(round(1000 * p)))
+    _ev_fired("ev.fired.be_milli", int(round(1000 * be)))
+    if amt >= mx:
+        return {"action": "all_in"}
+    return {"action": "raise", "amount": int(amt)}

@@ -1,0 +1,32 @@
+s=0 control level 23.6 bust 32.1%
+  ev2g  +40.8 [+34.1, +48.8] level 64.5 bust 17.9% failed 0
+      reraise fired 10210 windows [14.12, 13.35, 11.88] ghost_fold 0.759 net 199
+      steal fired 17088 windows [16.51, 23.48, 23.63] ghost_fold 0.807 net 74
+  steal +14.5 [+7.5, +22.2] level 38.1 bust 29.2% failed 0
+      steal fired 16868 windows [17.0, 24.08, 24.56] ghost_fold 0.812 net 73
+  r12   +23.0 [+16.5, +30.3] level 46.6 bust 19.2% failed 0
+      reraise fired 10319 windows [14.19, 12.67, 11.55] ghost_fold 0.745 net 198
+s=1 control level 21.7 bust 37.9%
+  ev2g  +12.3 [+1.8, +22.5] level 33.9 bust 36.2% failed 0
+      reraise fired 6478 windows [10.41, 9.48, 8.38] ghost_fold 0.636 net 90
+      steal fired 10489 windows [12.99, 16.67, 15.7] ghost_fold 0.665 net 43
+  steal +4.1 [-3.2, +11.7] level 25.7 bust 34.6% failed 0
+      steal fired 11156 windows [13.17, 16.78, 16.11] ghost_fold 0.668 net 41
+  r12   +9.3 [+2.3, +16.2] level 31.0 bust 35.8% failed 0
+      reraise fired 6744 windows [10.14, 9.55, 8.98] ghost_fold 0.637 net 115
+s=2 control level 14.7 bust 43.8%
+  ev2g  +13.7 [+8.0, +19.5] level 28.4 bust 35.0% failed 0
+      reraise fired 2746 windows [6.12, 3.62, 2.24] ghost_fold 0.475 net 56
+      steal fired 7427 windows [10.9, 11.75, 8.95] ghost_fold 0.521 net 45
+  steal +8.3 [+1.4, +15.6] level 23.0 bust 40.8% failed 0
+      steal fired 7152 windows [10.89, 11.59, 9.01] ghost_fold 0.522 net 39
+  r12   +5.8 [+2.8, +8.8] level 20.5 bust 40.0% failed 0
+      reraise fired 2749 windows [5.76, 3.89, 2.61] ghost_fold 0.493 net 56
+s=3 control level 20.7 bust 41.7%
+  ev2g  +6.7 [-1.0, +14.3] level 27.4 bust 41.2% failed 0
+      reraise fired 1075 windows [3.16, 1.36, 0.6] ghost_fold 0.319 net -66
+      steal fired 3953 windows [9.2, 6.63, 3.22] ghost_fold 0.403 net 54
+  steal +11.0 [+6.4, +16.1] level 31.7 bust 35.0% failed 0
+      steal fired 4187 windows [8.8, 6.33, 3.61] ghost_fold 0.398 net 62
+  r12   +0.7 [-3.8, +5.1] level 21.4 bust 42.9% failed 0
+      reraise fired 1197 windows [3.25, 1.67, 0.62] ghost_fold 0.324 net -57

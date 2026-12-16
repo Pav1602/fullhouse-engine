@@ -1,0 +1,22 @@
+
+### conf_min_ind  (seeds 41-60)  screen/bars PASS, mean of unit differences 17.22
+| unit | diff [95%] | bar | ok |
+|---|---|---|---|
+| mirror_ev2g | 45.3 [40.8, 50.0] | >= +5, lower > 0 | yes |
+| mirror_fourbet | 6.5 [4.3, 8.8] | >= -2 | yes |
+| defender_call | 0.0 [0.0, 0.0] | >= -2 | yes |
+| defender_raise | 0.0 [0.0, 0.0] | >= -2 | yes |
+| ghost4 | 2.2 [0.7, 3.7] | >= -2 | yes |
+| house5ref | 0.6 [-0.4, 1.7] | >= -2 | yes |
+| crude_reraisers | 65.9 [59.2, 72.1] | >= +5, lower > 0 | yes |
+
+rung three firings per 100 hero hands by hundred-hand band, and X's fold rate when it fired
+| unit | 1-100 | 101-200 | 201-300 | 301-400 | firings | X folded | base fold/call at trigger |
+|---|---|---|---|---|---|---|---|
+| mirror_ev2g | 3.18 | 5.16 | 6.17 | 6.66 | 2431 | 0.975 | trig 3753: {"fold": 3431, "call": 118, "raise": 202} |
+| mirror_fourbet | 0.42 | 1.06 | 1.48 | 1.62 | 309 | 0.867 | trig 487: {"fold": 452, "call": 10, "raise": 20} |
+| defender_call | 0.00 | 0.00 | 0.00 | nan | 49 | 0.000 | trig 1486: {"fold": 1415, "call": 22, "raise": 42} |
+| defender_raise | 0.00 | 0.00 | 0.00 | nan | 68 | 0.000 | trig 1568: {"fold": 1483, "call": 17, "raise": 50} |
+| ghost4 | 0.12 | 0.31 | 0.38 | 0.57 | 675 | 0.680 | trig 5035: {"fold": 4821, "call": 85, "raise": 127} |
+| house5ref | 0.17 | 0.28 | 0.31 | 0.32 | 845 | 0.503 | trig 8318: {"fold": 7939, "call": 144, "raise": 216} |
+| crude_reraisers | 7.63 | 10.52 | 12.82 | 15.23 | 5470 | 0.988 | trig 7467: {"fold": 6759, "call": 272, "raise": 430} |

@@ -1,0 +1,15 @@
+#!/bin/bash
+# docker -> rootless podman shim. See README.md. Deviations from official flags: "--user 1000:1000" becomes "--user 0:0"
+# (only one uid is mappable without newuidmap; container root == unprivileged host uid 1000), and --no-new-privileges -> --security-opt no-new-privileges.
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export PATH="$HERE/bin:/home/linuxbrew/.linuxbrew/bin:$PATH"
+export CONTAINERS_STORAGE_CONF="$HERE/conf/storage.conf"
+[ -n "$FH_DOCKER_LOG" ] && echo "docker $*" >> "$FH_DOCKER_LOG"
+args=(); skip=0
+for a in "$@"; do
+  if [ $skip = 1 ]; then skip=0; continue; fi
+  if [ "$a" = "--user" ]; then skip=1; args+=(--user 0:0); continue; fi
+  if [ "$a" = "--no-new-privileges" ]; then args+=(--security-opt no-new-privileges); continue; fi
+  args+=("$a")
+done
+exec podman "${args[@]}"

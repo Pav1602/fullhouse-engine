@@ -1,0 +1,5 @@
+prior Beta(0.7374, 0.6159) mean 0.545
+recursion vs brute-force tree (2 cells, n<=4, 9 starting states): max abs diff 2.842e-14
+N=20: V(a0,b0,20)=1663.5987 chips ; exact prior-integral of forward evaluation of C = 1663.5987
+simulation 200000 runs seed 20260615: mean gain 1661.1253 +- 5.9050 chips (V = 1663.5987)
+6.3s

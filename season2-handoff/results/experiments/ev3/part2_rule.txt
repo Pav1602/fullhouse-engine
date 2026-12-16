@@ -1,0 +1,8 @@
+Written 2026-12-16T04:30:33Z BEFORE any rung-three arm was run (queue: meas_rec, meas_probe_min are the measurement arms; the four selection arms come after them).
+Selection rule among ev3_rr_{min,x22}_{ind,str} on seeds 21-30 (hero id "hero", 400 hands, six rotations, same decks as the baseline arm):
+ unit = one of: develop_mirror_ev2g, develop_mirror_atlas_reraise, develop_mirror_atlas_fourbet, develop_mirror_defender_call, develop_mirror_defender_raise, ghost4 pooled, house5ref pooled (house develop tables + reference_bots).
+ screen = point estimate (build minus the Part 1 baseline) >= +5 at develop_mirror_ev2g AND at develop_mirror_atlas_reraise, and >= -2 at each of the other five units.
+ among builds that pass the screen: pick the one with the largest mean of the seven unit differences; ties: the smaller size (min) then the structural-free start (ind).
+ no build passes the screen: report that no combination meets R1 and R2 and stop (no confirmation run, no new dials).
+ confirmation: the chosen build vs the same baseline on seeds 41-60 at the same seven units, bars R1 (+5 each at the two mirror tables, whole 95% interval above 0) and R2 (>= -2, point estimate).
+Selected ev3_rr_min_ind: passes screen, mean 16.55 vs x22_ind 16.34 (min_str, x22_str fail on defenders). 2026-12-16T08:11:23Z

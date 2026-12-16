@@ -1,0 +1,2208 @@
+[
+ {
+  "bot_id": "01fafe57-b2d3-4ac8-a6e4-a6b101d2a20d",
+  "dir": "pool/virtual/ghosts/bots/g_01fafe57",
+  "names": [
+   "BlazingNinja"
+  ],
+  "hands_all": 624,
+  "hands_fit": 125,
+  "showdowns_fit": 4,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "047bba10-4f44-442f-9a38-cc539155016d",
+  "dir": "pool/virtual/ghosts/bots/g_047bba10",
+  "names": [
+   "Tumble-Weed-Dutch-v2"
+  ],
+  "hands_all": 504,
+  "hands_fit": 504,
+  "showdowns_fit": 36,
+  "beta": 0.05,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "051ceb2a-c1c3-48aa-8454-e83fc0830a9c",
+  "dir": "pool/virtual/ghosts/bots/g_051ceb2a",
+  "names": [
+   "Son of Paul"
+  ],
+  "hands_all": 312,
+  "hands_fit": 0,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "0594747f-6e10-400d-abdd-3b9cdd36fd84",
+  "dir": "pool/virtual/ghosts/bots/g_0594747f",
+  "names": [
+   "Foldilocks"
+  ],
+  "hands_all": 479,
+  "hands_fit": 479,
+  "showdowns_fit": 41,
+  "beta": 0.3,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "073df85d-9ee8-4db2-aa30-21382ccc3ae7",
+  "dir": "pool/virtual/ghosts/bots/g_073df85d",
+  "names": [
+   "huhhhh"
+  ],
+  "hands_all": 400,
+  "hands_fit": 400,
+  "showdowns_fit": 39,
+  "beta": 0.3,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "0ae4502f-9a31-4f59-8b91-f3b2c8d2ee44",
+  "dir": "pool/virtual/ghosts/bots/g_0ae4502f",
+  "names": [
+   "bot"
+  ],
+  "hands_all": 378,
+  "hands_fit": 378,
+  "showdowns_fit": 34,
+  "beta": 0.1,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "0c24979a-6f1a-42d2-8c3a-894c7d99732c",
+  "dir": "pool/virtual/ghosts/bots/g_0c24979a",
+  "names": [
+   "Overfitted"
+  ],
+  "hands_all": 800,
+  "hands_fit": 800,
+  "showdowns_fit": 69,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "10ff46ed-4567-4299-a6f2-9d90d9272a45",
+  "dir": "pool/virtual/ghosts/bots/g_10ff46ed",
+  "names": [
+   "BussBot-v3"
+  ],
+  "hands_all": 416,
+  "hands_fit": 416,
+  "showdowns_fit": 20,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "1335ca2f-c347-40b8-82a0-07721962f78a",
+  "dir": "pool/virtual/ghosts/bots/g_1335ca2f",
+  "names": [
+   "G-Forge"
+  ],
+  "hands_all": 499,
+  "hands_fit": 99,
+  "showdowns_fit": 3,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "137ec27a-6904-4d0f-b8c1-ef31e145335b",
+  "dir": "pool/virtual/ghosts/bots/g_137ec27a",
+  "names": [
+   "Evo-twenty"
+  ],
+  "hands_all": 2329,
+  "hands_fit": 1882,
+  "showdowns_fit": 461,
+  "beta": 0.05,
+  "tau": 0.08,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "15c606b0-2219-484d-a9a5-9fc401592fb1",
+  "dir": "pool/virtual/ghosts/bots/g_15c606b0",
+  "names": [],
+  "hands_all": 800,
+  "hands_fit": 0,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "161f0a65-6d74-47a1-8b3b-4baf600c00d9",
+  "dir": "pool/virtual/ghosts/bots/g_161f0a65",
+  "names": [
+   "ClankerBot"
+  ],
+  "hands_all": 957,
+  "hands_fit": 957,
+  "showdowns_fit": 77,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "1a086486-9a59-4ed9-89af-1383ba17737c",
+  "dir": "pool/virtual/ghosts/bots/g_1a086486",
+  "names": [
+   "AniBot"
+  ],
+  "hands_all": 800,
+  "hands_fit": 800,
+  "showdowns_fit": 11,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "1c01075c-657e-47c8-871c-3641a5792a32",
+  "dir": "pool/virtual/ghosts/bots/g_1c01075c",
+  "names": [
+   "rookie-v1"
+  ],
+  "hands_all": 948,
+  "hands_fit": 148,
+  "showdowns_fit": 3,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "1c0abfd8-c355-471b-8c7b-e5e75800ce04",
+  "dir": "pool/virtual/ghosts/bots/g_1c0abfd8",
+  "names": [
+   "Thorp"
+  ],
+  "hands_all": 800,
+  "hands_fit": 800,
+  "showdowns_fit": 12,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "1d7b9ac9-b2e5-4c8f-9c56-0bdfa9be3c00",
+  "dir": "pool/virtual/ghosts/bots/g_1d7b9ac9",
+  "names": [
+   "Pritch Poker"
+  ],
+  "hands_all": 860,
+  "hands_fit": 860,
+  "showdowns_fit": 3,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "1edbf8cc-4554-4098-8575-0e6f0d1a9e8d",
+  "dir": "pool/virtual/ghosts/bots/g_1edbf8cc",
+  "names": [
+   "ApexPredator"
+  ],
+  "hands_all": 421,
+  "hands_fit": 400,
+  "showdowns_fit": 7,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "1f9ab68c-33f6-42f7-9cf1-de50d6964c8c",
+  "dir": "pool/virtual/ghosts/bots/g_1f9ab68c",
+  "names": [
+   "CHI"
+  ],
+  "hands_all": 1200,
+  "hands_fit": 1200,
+  "showdowns_fit": 40,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "207c8e64-9727-43cb-ab7e-bff2ff83b927",
+  "dir": "pool/virtual/ghosts/bots/g_207c8e64",
+  "names": [
+   "speagle_1_12"
+  ],
+  "hands_all": 800,
+  "hands_fit": 800,
+  "showdowns_fit": 81,
+  "beta": 0.05,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "233a32bc-33bd-42bf-b5dd-57cdd7a4e8c1",
+  "dir": "pool/virtual/ghosts/bots/g_233a32bc",
+  "names": [
+   "Eigen"
+  ],
+  "hands_all": 748,
+  "hands_fit": 748,
+  "showdowns_fit": 75,
+  "beta": 0.3,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "2442df46-11fe-45cd-a722-bf38eef8c04a",
+  "dir": "pool/virtual/ghosts/bots/g_2442df46",
+  "names": [
+   "SigmaRunner"
+  ],
+  "hands_all": 1217,
+  "hands_fit": 1217,
+  "showdowns_fit": 9,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "254c2faf-394e-4ac7-a7fe-797e75f86a47",
+  "dir": "pool/virtual/ghosts/bots/g_254c2faf",
+  "names": [
+   "Joker"
+  ],
+  "hands_all": 400,
+  "hands_fit": 400,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "255488fa-b9d8-40e1-84e9-0c9b81dc3e28",
+  "dir": "pool/virtual/ghosts/bots/g_255488fa",
+  "names": [
+   "sam_bot_lfg_2"
+  ],
+  "hands_all": 800,
+  "hands_fit": 0,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "25721e03-bd3e-41af-bbc3-06e1637adca5",
+  "dir": "pool/virtual/ghosts/bots/g_25721e03",
+  "names": [
+   "DiodeIon"
+  ],
+  "hands_all": 1432,
+  "hands_fit": 800,
+  "showdowns_fit": 77,
+  "beta": 0.0,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "25e72dc3-b085-4be8-a844-dceadfdcbe79",
+  "dir": "pool/virtual/ghosts/bots/g_25e72dc3",
+  "names": [
+   "bot"
+  ],
+  "hands_all": 400,
+  "hands_fit": 400,
+  "showdowns_fit": 1,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "26f01311-4ab3-4126-967f-a38a5e59a538",
+  "dir": "pool/virtual/ghosts/bots/g_26f01311",
+  "names": [
+   "StrawHat"
+  ],
+  "hands_all": 363,
+  "hands_fit": 363,
+  "showdowns_fit": 1,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "2794ce07-8373-4900-8065-67984203e4e4",
+  "dir": "pool/virtual/ghosts/bots/g_2794ce07",
+  "names": [
+   "Seelie"
+  ],
+  "hands_all": 468,
+  "hands_fit": 468,
+  "showdowns_fit": 14,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "2914e55e-30fc-417a-9604-e6f7e0713439",
+  "dir": "pool/virtual/ghosts/bots/g_2914e55e",
+  "names": [
+   "Kobayashi Maru"
+  ],
+  "hands_all": 752,
+  "hands_fit": 752,
+  "showdowns_fit": 1,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "29fe7fa0-0abf-43d1-a24f-063ccce57fa9",
+  "dir": "pool/virtual/ghosts/bots/g_29fe7fa0",
+  "names": [
+   "SuperTrooper"
+  ],
+  "hands_all": 1900,
+  "hands_fit": 1100,
+  "showdowns_fit": 26,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "2a48080d-dd2f-49cf-9d91-21a866e4de98",
+  "dir": "pool/virtual/ghosts/bots/g_2a48080d",
+  "names": [
+   "PokeyDokey v3.3"
+  ],
+  "hands_all": 351,
+  "hands_fit": 351,
+  "showdowns_fit": 3,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "2a6ee2ef-b476-4d68-8199-3245a1227dab",
+  "dir": "pool/virtual/ghosts/bots/g_2a6ee2ef",
+  "names": [
+   "Fold Equity"
+  ],
+  "hands_all": 1661,
+  "hands_fit": 1200,
+  "showdowns_fit": 79,
+  "beta": 0.0,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "2b9693d5-8d28-4edd-83e7-a165b23032ec",
+  "dir": "pool/virtual/ghosts/bots/g_2b9693d5",
+  "names": [
+   "jew"
+  ],
+  "hands_all": 358,
+  "hands_fit": 0,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "2ce77231-8889-461d-a9e0-23705ac3cbc3",
+  "dir": "pool/virtual/ghosts/bots/g_2ce77231",
+  "names": [
+   "BATNEEC"
+  ],
+  "hands_all": 861,
+  "hands_fit": 400,
+  "showdowns_fit": 16,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "2d192d1e-f248-4ea2-a2e2-4b14b485d099",
+  "dir": "pool/virtual/ghosts/bots/g_2d192d1e",
+  "names": [
+   "NutPeddler1"
+  ],
+  "hands_all": 400,
+  "hands_fit": 400,
+  "showdowns_fit": 25,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "2d4b7dc4-ec90-453c-be54-8c97f8789d23",
+  "dir": "pool/virtual/ghosts/bots/g_2d4b7dc4",
+  "names": [
+   "TheCrystalline"
+  ],
+  "hands_all": 1458,
+  "hands_fit": 1100,
+  "showdowns_fit": 26,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "2f5c5096-ed95-446e-a100-032a306f815e",
+  "dir": "pool/virtual/ghosts/bots/g_2f5c5096",
+  "names": [
+   "NecessarySkew"
+  ],
+  "hands_all": 1266,
+  "hands_fit": 1266,
+  "showdowns_fit": 47,
+  "beta": 0.2,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "2fbd9f36-a44b-4323-9e86-7e7804105245",
+  "dir": "pool/virtual/ghosts/bots/g_2fbd9f36",
+  "names": [
+   "NecessarySkew"
+  ],
+  "hands_all": 318,
+  "hands_fit": 0,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "31668dca-33a0-44d9-961d-a2ed231cdbb0",
+  "dir": "pool/virtual/ghosts/bots/g_31668dca",
+  "names": [
+   "50CentRaise"
+  ],
+  "hands_all": 787,
+  "hands_fit": 475,
+  "showdowns_fit": 25,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "33127409-5f21-4227-9305-4eb7a466cfd3",
+  "dir": "pool/virtual/ghosts/bots/g_33127409",
+  "names": [
+   "gems_VC2"
+  ],
+  "hands_all": 820,
+  "hands_fit": 820,
+  "showdowns_fit": 98,
+  "beta": 0.0,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "393cf32d-c834-49f9-b543-be2986350581",
+  "dir": "pool/virtual/ghosts/bots/g_393cf32d",
+  "names": [
+   "Akula"
+  ],
+  "hands_all": 800,
+  "hands_fit": 800,
+  "showdowns_fit": 13,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "3cc68b58-f2a1-4aad-ab7b-81a44795d377",
+  "dir": "pool/virtual/ghosts/bots/g_3cc68b58",
+  "names": [
+   "IoloBot"
+  ],
+  "hands_all": 560,
+  "hands_fit": 560,
+  "showdowns_fit": 109,
+  "beta": 0.1,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "3ed6004d-a999-408e-a37c-3bbcda563682",
+  "dir": "pool/virtual/ghosts/bots/g_3ed6004d",
+  "names": [
+   "Lomaan"
+  ],
+  "hands_all": 440,
+  "hands_fit": 400,
+  "showdowns_fit": 16,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "40f4d36a-39cc-4706-a612-8efba2c3fba7",
+  "dir": "pool/virtual/ghosts/bots/g_40f4d36a",
+  "names": [
+   "Toothless"
+  ],
+  "hands_all": 400,
+  "hands_fit": 400,
+  "showdowns_fit": 16,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "41aadb51-31ea-4a16-8bff-2cd540afc7ae",
+  "dir": "pool/virtual/ghosts/bots/g_41aadb51",
+  "names": [
+   "ds726"
+  ],
+  "hands_all": 400,
+  "hands_fit": 400,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "44a1bfe6-d895-4ba6-87da-3074af1e8ac6",
+  "dir": "pool/virtual/ghosts/bots/g_44a1bfe6",
+  "names": [
+   "Jeffrey_Chang"
+  ],
+  "hands_all": 407,
+  "hands_fit": 407,
+  "showdowns_fit": 12,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "4562f46a-25f8-46bd-9f26-a6f679342036",
+  "dir": "pool/virtual/ghosts/bots/g_4562f46a",
+  "names": [
+   "Undervalued"
+  ],
+  "hands_all": 1837,
+  "hands_fit": 800,
+  "showdowns_fit": 83,
+  "beta": 0.0,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "482ea98c-cdfb-4132-b772-9e78c90a257b",
+  "dir": "pool/virtual/ghosts/bots/g_482ea98c",
+  "names": [
+   "Elendil"
+  ],
+  "hands_all": 444,
+  "hands_fit": 400,
+  "showdowns_fit": 18,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "497a024c-49e6-4338-969f-e0055f7e4647",
+  "dir": "pool/virtual/ghosts/bots/g_497a024c",
+  "names": [
+   "TheBaldPigeon"
+  ],
+  "hands_all": 1128,
+  "hands_fit": 748,
+  "showdowns_fit": 3,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "498bc9e1-d432-4817-9275-465df6a80581",
+  "dir": "pool/virtual/ghosts/bots/g_498bc9e1",
+  "names": [
+   "FerdaBot"
+  ],
+  "hands_all": 400,
+  "hands_fit": 0,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "4a9b04c3-ee55-4f15-b4ce-eef97278baca",
+  "dir": "pool/virtual/ghosts/bots/g_4a9b04c3",
+  "names": [
+   "MaximumVibes"
+  ],
+  "hands_all": 1120,
+  "hands_fit": 1120,
+  "showdowns_fit": 64,
+  "beta": 0.05,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "4cc38fbd-87b9-4fad-9f67-67119a5ef252",
+  "dir": "pool/virtual/ghosts/bots/g_4cc38fbd",
+  "names": [
+   "Range-Aware Equitist"
+  ],
+  "hands_all": 471,
+  "hands_fit": 471,
+  "showdowns_fit": 29,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "4dd040d0-983d-42e3-87e3-d2c3abd004eb",
+  "dir": "pool/virtual/ghosts/bots/g_4dd040d0",
+  "names": [
+   "YcL"
+  ],
+  "hands_all": 1200,
+  "hands_fit": 400,
+  "showdowns_fit": 61,
+  "beta": 0.05,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "4e8b1d94-3bcf-4341-bc74-861949a3fafb",
+  "dir": "pool/virtual/ghosts/bots/g_4e8b1d94",
+  "names": [
+   "Obot"
+  ],
+  "hands_all": 338,
+  "hands_fit": 338,
+  "showdowns_fit": 117,
+  "beta": 0.0,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "4fbd61ae-c90e-40b4-8577-cf92119b3bc6",
+  "dir": "pool/virtual/ghosts/bots/g_4fbd61ae",
+  "names": [
+   "SharpeRatioed"
+  ],
+  "hands_all": 362,
+  "hands_fit": 362,
+  "showdowns_fit": 10,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "525695fd-6fc0-47de-8904-e519b5e6fa93",
+  "dir": "pool/virtual/ghosts/bots/g_525695fd",
+  "names": [
+   "TheHouse"
+  ],
+  "hands_all": 751,
+  "hands_fit": 751,
+  "showdowns_fit": 7,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "5a46ad84-1683-44d9-a1af-938d70086414",
+  "dir": "pool/virtual/ghosts/bots/g_5a46ad84",
+  "names": [
+   "I'mDeffoCappin"
+  ],
+  "hands_all": 1373,
+  "hands_fit": 703,
+  "showdowns_fit": 12,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "5e3f9062-843d-45c6-b915-20d981eab551",
+  "dir": "pool/virtual/ghosts/bots/g_5e3f9062",
+  "names": [
+   "TheGong"
+  ],
+  "hands_all": 1003,
+  "hands_fit": 921,
+  "showdowns_fit": 47,
+  "beta": 0.05,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "5e836b37-7289-4906-91cb-94523f7fc6c4",
+  "dir": "pool/virtual/ghosts/bots/g_5e836b37",
+  "names": [
+   "Nyx"
+  ],
+  "hands_all": 788,
+  "hands_fit": 788,
+  "showdowns_fit": 2,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "5f3cdba6-903c-493a-88be-bf76296ba308",
+  "dir": "pool/virtual/ghosts/bots/g_5f3cdba6",
+  "names": [
+   "Super2Trooper"
+  ],
+  "hands_all": 800,
+  "hands_fit": 0,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "60d802b4-fbcb-4fb4-94e0-4455fc8f798a",
+  "dir": "pool/virtual/ghosts/bots/g_60d802b4",
+  "names": [
+   "all_the_love"
+  ],
+  "hands_all": 3544,
+  "hands_fit": 2479,
+  "showdowns_fit": 124,
+  "beta": 0.2,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "618d29b3-a84c-4106-9bf4-bbf98cb9f74f",
+  "dir": "pool/virtual/ghosts/bots/g_618d29b3",
+  "names": [
+   "Conservative Equitist"
+  ],
+  "hands_all": 788,
+  "hands_fit": 377,
+  "showdowns_fit": 45,
+  "beta": 0.05,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "62c6a84f-e315-44f7-9be5-6f46678f8e67",
+  "dir": "pool/virtual/ghosts/bots/g_62c6a84f",
+  "names": [
+   "Bot1"
+  ],
+  "hands_all": 1307,
+  "hands_fit": 1298,
+  "showdowns_fit": 38,
+  "beta": 0.0,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "62eab0cc-45c6-4d9b-a7e6-13f6d8fefee3",
+  "dir": "pool/virtual/ghosts/bots/g_62eab0cc",
+  "names": [
+   "BottomDestroyer"
+  ],
+  "hands_all": 933,
+  "hands_fit": 594,
+  "showdowns_fit": 2,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "67667b00-8bcc-4ecc-ad58-b79ca746172e",
+  "dir": "pool/virtual/ghosts/bots/g_67667b00",
+  "names": [
+   "Breaker"
+  ],
+  "hands_all": 2006,
+  "hands_fit": 884,
+  "showdowns_fit": 20,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "68e83adb-4c78-44d8-9398-ec572e1a59e6",
+  "dir": "pool/virtual/ghosts/bots/g_68e83adb",
+  "names": [
+   "pokerjokersmoker"
+  ],
+  "hands_all": 348,
+  "hands_fit": 0,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "69bbaa22-b4d5-497e-8b97-6813e34aefc1",
+  "dir": "pool/virtual/ghosts/bots/g_69bbaa22",
+  "names": [
+   "ABluff"
+  ],
+  "hands_all": 587,
+  "hands_fit": 0,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "6c30940b-7d82-4fec-90c1-80ea5df1bf9e",
+  "dir": "pool/virtual/ghosts/bots/g_6c30940b",
+  "names": [
+   "elprofesoriqo"
+  ],
+  "hands_all": 339,
+  "hands_fit": 339,
+  "showdowns_fit": 68,
+  "beta": 0.05,
+  "tau": 0.25,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "6f1cb0db-a079-4114-90c9-4b8b6806f526",
+  "dir": "pool/virtual/ghosts/bots/g_6f1cb0db",
+  "names": [
+   "CcDemo"
+  ],
+  "hands_all": 424,
+  "hands_fit": 400,
+  "showdowns_fit": 17,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "73b5f367-f80a-47cf-9dbe-c48a2b3ebc24",
+  "dir": "pool/virtual/ghosts/bots/g_73b5f367",
+  "names": [
+   "Yunfei_8"
+  ],
+  "hands_all": 7563,
+  "hands_fit": 4243,
+  "showdowns_fit": 176,
+  "beta": 0.1,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "76105018-10a6-402c-89ce-465fc7dbe087",
+  "dir": "pool/virtual/ghosts/bots/g_76105018",
+  "names": [
+   "vermouth"
+  ],
+  "hands_all": 334,
+  "hands_fit": 334,
+  "showdowns_fit": 13,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "7804cc02-c147-46f4-9dc1-1d96f7eaf8a4",
+  "dir": "pool/virtual/ghosts/bots/g_7804cc02",
+  "names": [
+   "rrbot"
+  ],
+  "hands_all": 744,
+  "hands_fit": 744,
+  "showdowns_fit": 171,
+  "beta": 0.0,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "7bfaf8df-5f49-4710-9357-d8562840aa5e",
+  "dir": "pool/virtual/ghosts/bots/g_7bfaf8df",
+  "names": [
+   "thefish"
+  ],
+  "hands_all": 400,
+  "hands_fit": 400,
+  "showdowns_fit": 19,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "7e2eaab0-d133-4c37-8f50-674e13ef18c1",
+  "dir": "pool/virtual/ghosts/bots/g_7e2eaab0",
+  "names": [
+   "pot_odds_pro-v1"
+  ],
+  "hands_all": 560,
+  "hands_fit": 560,
+  "showdowns_fit": 52,
+  "beta": 0.0,
+  "tau": 0.7,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "7e37facf-065c-467e-b081-31e236536de9",
+  "dir": "pool/virtual/ghosts/bots/g_7e37facf",
+  "names": [
+   "NegativeEV"
+  ],
+  "hands_all": 400,
+  "hands_fit": 400,
+  "showdowns_fit": 8,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "7e454b18-412c-48f2-880e-761d1d39e72e",
+  "dir": "pool/virtual/ghosts/bots/g_7e454b18",
+  "names": [
+   "Pocket Ayyaz"
+  ],
+  "hands_all": 800,
+  "hands_fit": 0,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "7eab77c4-f583-4362-aaa1-0839d7a1edf0",
+  "dir": "pool/virtual/ghosts/bots/g_7eab77c4",
+  "names": [
+   "The Wanginator"
+  ],
+  "hands_all": 1289,
+  "hands_fit": 1289,
+  "showdowns_fit": 82,
+  "beta": 0.15,
+  "tau": 0.08,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "7febc2f6-7f02-4e8f-82f7-77002e1bd587",
+  "dir": "pool/virtual/ghosts/bots/g_7febc2f6",
+  "names": [
+   "Freelo"
+  ],
+  "hands_all": 382,
+  "hands_fit": 382,
+  "showdowns_fit": 16,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "804e52e9-f791-4976-bcf2-c5bc38b4b33e",
+  "dir": "pool/virtual/ghosts/bots/g_804e52e9",
+  "names": [
+   "sundubu"
+  ],
+  "hands_all": 350,
+  "hands_fit": 350,
+  "showdowns_fit": 2,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "83029b6e-75da-4233-9e77-3679b292eb25",
+  "dir": "pool/virtual/ghosts/bots/g_83029b6e",
+  "names": [
+   "Flush"
+  ],
+  "hands_all": 1392,
+  "hands_fit": 0,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "83b1c48a-cc29-4779-90e4-8401b6cde268",
+  "dir": "pool/virtual/ghosts/bots/g_83b1c48a",
+  "names": [
+   "mathematician-v1"
+  ],
+  "hands_all": 800,
+  "hands_fit": 0,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "85f9c84b-9164-4860-8631-a69b7494175c",
+  "dir": "pool/virtual/ghosts/bots/g_85f9c84b",
+  "names": [
+   "Nyx"
+  ],
+  "hands_all": 728,
+  "hands_fit": 728,
+  "showdowns_fit": 39,
+  "beta": 0.3,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "877c21d3-b05e-4256-8e5d-a640d1992885",
+  "dir": "pool/virtual/ghosts/bots/g_877c21d3",
+  "names": [
+   "twader"
+  ],
+  "hands_all": 604,
+  "hands_fit": 560,
+  "showdowns_fit": 115,
+  "beta": 0.05,
+  "tau": 0.25,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "87898a02-2630-4d3c-a959-ee9ff69688ce",
+  "dir": "pool/virtual/ghosts/bots/g_87898a02",
+  "names": [
+   "v16ship2"
+  ],
+  "hands_all": 582,
+  "hands_fit": 466,
+  "showdowns_fit": 21,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "88ca3641-1388-420f-8b5b-9c2e3fca2669",
+  "dir": "pool/virtual/ghosts/bots/g_88ca3641",
+  "names": [
+   "Lyra"
+  ],
+  "hands_all": 469,
+  "hands_fit": 469,
+  "showdowns_fit": 2,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "88d2e80b-0f7d-46a9-b232-94d9f81ce35c",
+  "dir": "pool/virtual/ghosts/bots/g_88d2e80b",
+  "names": [
+   "WizardStack"
+  ],
+  "hands_all": 900,
+  "hands_fit": 900,
+  "showdowns_fit": 80,
+  "beta": 0.1,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "894b8a37-6692-4158-a1a5-1e3a0c88e927",
+  "dir": "pool/virtual/ghosts/bots/g_894b8a37",
+  "names": [
+   "switchface"
+  ],
+  "hands_all": 3185,
+  "hands_fit": 2322,
+  "showdowns_fit": 215,
+  "beta": 0.3,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "89f8b4dc-2b68-4fad-a8af-c6bd4791b054",
+  "dir": "pool/virtual/ghosts/bots/g_89f8b4dc",
+  "names": [
+   "MXY1"
+  ],
+  "hands_all": 909,
+  "hands_fit": 709,
+  "showdowns_fit": 14,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "8a319cba-1654-4ade-9b48-dbfc24004996",
+  "dir": "pool/virtual/ghosts/bots/g_8a319cba",
+  "names": [
+   "PhoonTooMuchForPoker"
+  ],
+  "hands_all": 479,
+  "hands_fit": 479,
+  "showdowns_fit": 32,
+  "beta": 0.0,
+  "tau": 0.25,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "8bef25d0-abe5-4808-abf5-f29a79b3cbc5",
+  "dir": "pool/virtual/ghosts/bots/g_8bef25d0",
+  "names": [
+   "VADETbot"
+  ],
+  "hands_all": 800,
+  "hands_fit": 800,
+  "showdowns_fit": 4,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "8d6cbd6b-8862-42f2-88b9-625754a736e3",
+  "dir": "pool/virtual/ghosts/bots/g_8d6cbd6b",
+  "names": [
+   "Meridian"
+  ],
+  "hands_all": 665,
+  "hands_fit": 411,
+  "showdowns_fit": 32,
+  "beta": 0.0,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "8e1f4336-c306-4377-93af-ea847e6861f7",
+  "dir": "pool/virtual/ghosts/bots/g_8e1f4336",
+  "names": [
+   "BluffedMyWayHere"
+  ],
+  "hands_all": 1107,
+  "hands_fit": 1004,
+  "showdowns_fit": 88,
+  "beta": 0.05,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "8fe2675a-c5b5-4068-93d4-409bffa481b8",
+  "dir": "pool/virtual/ghosts/bots/g_8fe2675a",
+  "names": [
+   "japjot"
+  ],
+  "hands_all": 558,
+  "hands_fit": 558,
+  "showdowns_fit": 31,
+  "beta": 0.2,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "94ebaec6-6d13-4375-9285-627439e40d31",
+  "dir": "pool/virtual/ghosts/bots/g_94ebaec6",
+  "names": [
+   "Jeremy 2.0"
+  ],
+  "hands_all": 757,
+  "hands_fit": 638,
+  "showdowns_fit": 26,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "95c73c54-9e4d-4706-af0d-df4f17ec75a2",
+  "dir": "pool/virtual/ghosts/bots/g_95c73c54",
+  "names": [
+   "Evo-Kid"
+  ],
+  "hands_all": 1011,
+  "hands_fit": 776,
+  "showdowns_fit": 68,
+  "beta": 0.05,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "9704b989-ba9f-418f-af4b-d1d3f8ef862b",
+  "dir": "pool/virtual/ghosts/bots/g_9704b989",
+  "names": [
+   "72offsuitallin"
+  ],
+  "hands_all": 400,
+  "hands_fit": 400,
+  "showdowns_fit": 1,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "9943fed9-5eda-4156-8820-1a5e35250b21",
+  "dir": "pool/virtual/ghosts/bots/g_9943fed9",
+  "names": [
+   "SevenDeuces"
+  ],
+  "hands_all": 2162,
+  "hands_fit": 1227,
+  "showdowns_fit": 66,
+  "beta": 0.05,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "99cbd6b7-afad-4a11-a840-ee303b7c0f46",
+  "dir": "pool/virtual/ghosts/bots/g_99cbd6b7",
+  "names": [
+   "Bevs"
+  ],
+  "hands_all": 400,
+  "hands_fit": 400,
+  "showdowns_fit": 19,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "9b25acb9-db8a-4801-a006-f9faa279854f",
+  "dir": "pool/virtual/ghosts/bots/g_9b25acb9",
+  "names": [],
+  "hands_all": 800,
+  "hands_fit": 800,
+  "showdowns_fit": 5,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "9df5a5c2-b90e-4be8-a75d-82bd6d766276",
+  "dir": "pool/virtual/ghosts/bots/g_9df5a5c2",
+  "names": [
+   "show_some_love"
+  ],
+  "hands_all": 802,
+  "hands_fit": 800,
+  "showdowns_fit": 25,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "9e02c128-ce36-49b4-8073-1bf15d74fffc",
+  "dir": "pool/virtual/ghosts/bots/g_9e02c128",
+  "names": [
+   "slop3"
+  ],
+  "hands_all": 362,
+  "hands_fit": 0,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "9f8f666f-d2df-405d-9c0b-480c5ab6325a",
+  "dir": "pool/virtual/ghosts/bots/g_9f8f666f",
+  "names": [
+   "Gentle Lion"
+  ],
+  "hands_all": 1238,
+  "hands_fit": 1238,
+  "showdowns_fit": 56,
+  "beta": 0.3,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "a0bf5efe-e2d9-4350-a3b5-343fe8356aad",
+  "dir": "pool/virtual/ghosts/bots/g_a0bf5efe",
+  "names": [
+   "TheUnOrthodox"
+  ],
+  "hands_all": 1351,
+  "hands_fit": 1351,
+  "showdowns_fit": 36,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "a0dca67f-ea1d-485f-aff7-f57d1b1e5857",
+  "dir": "pool/virtual/ghosts/bots/g_a0dca67f",
+  "names": [
+   "Equity"
+  ],
+  "hands_all": 1217,
+  "hands_fit": 1217,
+  "showdowns_fit": 13,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "a1466aea-4958-4e20-8e5f-b7eb0ddc6f4f",
+  "dir": "pool/virtual/ghosts/bots/g_a1466aea",
+  "names": [
+   "QueenB"
+  ],
+  "hands_all": 800,
+  "hands_fit": 800,
+  "showdowns_fit": 25,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "a4f8b40b-fa79-4422-ae0f-7b20c75f6664",
+  "dir": "pool/virtual/ghosts/bots/g_a4f8b40b",
+  "names": [
+   "ManLike"
+  ],
+  "hands_all": 1214,
+  "hands_fit": 726,
+  "showdowns_fit": 2,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "a636d362-fbdc-4376-a9d8-8ce3cc44183d",
+  "dir": "pool/virtual/ghosts/bots/g_a636d362",
+  "names": [
+   "Lyra"
+  ],
+  "hands_all": 334,
+  "hands_fit": 334,
+  "showdowns_fit": 16,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "a87903d5-2db5-4de0-aaaa-a20013b96d63",
+  "dir": "pool/virtual/ghosts/bots/g_a87903d5",
+  "names": [
+   "bot"
+  ],
+  "hands_all": 364,
+  "hands_fit": 256,
+  "showdowns_fit": 10,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "a93f47b0-3193-4d0a-86de-e7ce304386bf",
+  "dir": "pool/virtual/ghosts/bots/g_a93f47b0",
+  "names": [
+   "PleaseWorkINeedThis"
+  ],
+  "hands_all": 1235,
+  "hands_fit": 1235,
+  "showdowns_fit": 73,
+  "beta": 0.0,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "ad0c2856-9921-4a56-a33d-8aa1ae1df54b",
+  "dir": "pool/virtual/ghosts/bots/g_ad0c2856",
+  "names": [
+   "R1.1"
+  ],
+  "hands_all": 800,
+  "hands_fit": 0,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "ad93bffe-36dc-452a-a276-55ca5c8ffd88",
+  "dir": "pool/virtual/ghosts/bots/g_ad93bffe",
+  "names": [
+   "street_rules"
+  ],
+  "hands_all": 354,
+  "hands_fit": 0,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "afb2caa6-d98f-4b60-82e6-03fe1d431d44",
+  "dir": "pool/virtual/ghosts/bots/g_afb2caa6",
+  "names": [
+   "Quad Erat Demonstrandum"
+  ],
+  "hands_all": 2363,
+  "hands_fit": 1963,
+  "showdowns_fit": 136,
+  "beta": 0.05,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "b2358694-7846-41d1-9e45-df8feb88eabc",
+  "dir": "pool/virtual/ghosts/bots/g_b2358694",
+  "names": [
+   "Inefficiency"
+  ],
+  "hands_all": 464,
+  "hands_fit": 464,
+  "showdowns_fit": 31,
+  "beta": 0.2,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "b2418224-2311-435a-b9f4-62a52faa5b37",
+  "dir": "pool/virtual/ghosts/bots/g_b2418224",
+  "names": [
+   "speagle_1_13_1"
+  ],
+  "hands_all": 1200,
+  "hands_fit": 1200,
+  "showdowns_fit": 25,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "b40d1f84-7df9-4b83-800a-ac78a07681b8",
+  "dir": "pool/virtual/ghosts/bots/g_b40d1f84",
+  "names": [
+   "nv5p"
+  ],
+  "hands_all": 687,
+  "hands_fit": 400,
+  "showdowns_fit": 13,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "b584d527-1be1-4467-97da-957d7972ad6e",
+  "dir": "pool/virtual/ghosts/bots/g_b584d527",
+  "names": [
+   "pokes"
+  ],
+  "hands_all": 504,
+  "hands_fit": 504,
+  "showdowns_fit": 19,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "b673e41e-d0a5-4060-aa76-a2e10b471e71",
+  "dir": "pool/virtual/ghosts/bots/g_b673e41e",
+  "names": [
+   "LastResortv5"
+  ],
+  "hands_all": 631,
+  "hands_fit": 631,
+  "showdowns_fit": 53,
+  "beta": 0.2,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "b7d68bff-c778-4d82-9c0b-a816588b778a",
+  "dir": "pool/virtual/ghosts/bots/g_b7d68bff",
+  "names": [
+   "EigenJoker"
+  ],
+  "hands_all": 1414,
+  "hands_fit": 1188,
+  "showdowns_fit": 75,
+  "beta": 0.15,
+  "tau": 0.4,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "b831355f-5ced-4807-a8bb-e466cf90c5ee",
+  "dir": "pool/virtual/ghosts/bots/g_b831355f",
+  "names": [],
+  "hands_all": 389,
+  "hands_fit": 389,
+  "showdowns_fit": 12,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "b9520bf7-1771-4687-8375-4b8ba2669865",
+  "dir": "pool/virtual/ghosts/bots/g_b9520bf7",
+  "names": [
+   "WLOG"
+  ],
+  "hands_all": 684,
+  "hands_fit": 476,
+  "showdowns_fit": 20,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "b98c80f9-6425-4815-b588-f7d4f889732f",
+  "dir": "pool/virtual/ghosts/bots/g_b98c80f9",
+  "names": [
+   "b23a"
+  ],
+  "hands_all": 772,
+  "hands_fit": 372,
+  "showdowns_fit": 9,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "ba8dba94-e946-4e3a-9b2a-24d625d7ad88",
+  "dir": "pool/virtual/ghosts/bots/g_ba8dba94",
+  "names": [
+   "i_m_drama_queen"
+  ],
+  "hands_all": 333,
+  "hands_fit": 333,
+  "showdowns_fit": 15,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "baa298e6-be13-4053-9e1c-5f869a1a5a9c",
+  "dir": "pool/virtual/ghosts/bots/g_baa298e6",
+  "names": [
+   "Jaames"
+  ],
+  "hands_all": 461,
+  "hands_fit": 461,
+  "showdowns_fit": 118,
+  "beta": 0.0,
+  "tau": 0.4,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "bf396bf4-4c7c-4ef0-b088-361684343a79",
+  "dir": "pool/virtual/ghosts/bots/g_bf396bf4",
+  "names": [
+   "gto"
+  ],
+  "hands_all": 1294,
+  "hands_fit": 1294,
+  "showdowns_fit": 52,
+  "beta": 0.3,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "bfe28ae0-62c0-4baa-bc75-737e7b6b1301",
+  "dir": "pool/virtual/ghosts/bots/g_bfe28ae0",
+  "names": [
+   "V5_qualifier"
+  ],
+  "hands_all": 842,
+  "hands_fit": 842,
+  "showdowns_fit": 71,
+  "beta": 0.05,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "c0cf34af-df43-4b9b-b155-01d827e6166c",
+  "dir": "pool/virtual/ghosts/bots/g_c0cf34af",
+  "names": [
+   "Darwinian_Alpha"
+  ],
+  "hands_all": 1686,
+  "hands_fit": 1421,
+  "showdowns_fit": 58,
+  "beta": 0.2,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "c313e7a1-a962-43ad-8555-ca9d355063c6",
+  "dir": "pool/virtual/ghosts/bots/g_c313e7a1",
+  "names": [
+   "make_no_mistakes"
+  ],
+  "hands_all": 6708,
+  "hands_fit": 5220,
+  "showdowns_fit": 440,
+  "beta": 0.05,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "c3825ee5-54a1-4989-a65b-51093e2b5126",
+  "dir": "pool/virtual/ghosts/bots/g_c3825ee5",
+  "names": [
+   "Worm Snatcher"
+  ],
+  "hands_all": 610,
+  "hands_fit": 610,
+  "showdowns_fit": 59,
+  "beta": 0.0,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "c38c0ac4-cbb5-46d7-8286-fa8c8163b483",
+  "dir": "pool/virtual/ghosts/bots/g_c38c0ac4",
+  "names": [
+   "Khan\u2019t Fold"
+  ],
+  "hands_all": 527,
+  "hands_fit": 527,
+  "showdowns_fit": 42,
+  "beta": 0.3,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "c4a7cb0f-fa59-4ea1-8f93-f29d454c4700",
+  "dir": "pool/virtual/ghosts/bots/g_c4a7cb0f",
+  "names": [
+   "XYZ-V4"
+  ],
+  "hands_all": 608,
+  "hands_fit": 608,
+  "showdowns_fit": 36,
+  "beta": 0.1,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "c6224a63-56e5-457e-81c1-58be4f750667",
+  "dir": "pool/virtual/ghosts/bots/g_c6224a63",
+  "names": [
+   "Roar"
+  ],
+  "hands_all": 2404,
+  "hands_fit": 2404,
+  "showdowns_fit": 125,
+  "beta": 0.2,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "c767710b-6b3c-449b-b50a-9245372192b0",
+  "dir": "pool/virtual/ghosts/bots/g_c767710b",
+  "names": [
+   "SHARK"
+  ],
+  "hands_all": 484,
+  "hands_fit": 484,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "c8b50e43-0767-4a35-b459-a65199f29840",
+  "dir": "pool/virtual/ghosts/bots/g_c8b50e43",
+  "names": [
+   "SaviourBot"
+  ],
+  "hands_all": 800,
+  "hands_fit": 0,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "cb0f0df2-d87a-4d84-93fb-5dc8b2e9786e",
+  "dir": "pool/virtual/ghosts/bots/g_cb0f0df2",
+  "names": [
+   "HydraData"
+  ],
+  "hands_all": 412,
+  "hands_fit": 412,
+  "showdowns_fit": 15,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "cfe5ff59-4505-422b-85ed-da13c10335f9",
+  "dir": "pool/virtual/ghosts/bots/g_cfe5ff59",
+  "names": [
+   "poker? I barely know her"
+  ],
+  "hands_all": 800,
+  "hands_fit": 800,
+  "showdowns_fit": 31,
+  "beta": 0.05,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "d6097760-c142-4a7a-a60e-cab9f7f43319",
+  "dir": "pool/virtual/ghosts/bots/g_d6097760",
+  "names": [
+   "CallMeMaybe"
+  ],
+  "hands_all": 950,
+  "hands_fit": 354,
+  "showdowns_fit": 41,
+  "beta": 0.1,
+  "tau": 0.25,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "d77169ce-b5a1-470b-93d6-16e4e0a6765b",
+  "dir": "pool/virtual/ghosts/bots/g_d77169ce",
+  "names": [
+   "PotBot"
+  ],
+  "hands_all": 940,
+  "hands_fit": 800,
+  "showdowns_fit": 13,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "d8b7760d-b4df-4627-97fa-08e9ab2f2a20",
+  "dir": "pool/virtual/ghosts/bots/g_d8b7760d",
+  "names": [
+   "Kairos"
+  ],
+  "hands_all": 447,
+  "hands_fit": 0,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "dac841b2-3ed5-4816-adaa-2326f501c7d1",
+  "dir": "pool/virtual/ghosts/bots/g_dac841b2",
+  "names": [
+   "VicOwens"
+  ],
+  "hands_all": 800,
+  "hands_fit": 800,
+  "showdowns_fit": 52,
+  "beta": 0.1,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "dbffa91e-bbdd-4249-8fa6-fcaf069b8cc5",
+  "dir": "pool/virtual/ghosts/bots/g_dbffa91e",
+  "names": [
+   "Melon Husk"
+  ],
+  "hands_all": 390,
+  "hands_fit": 143,
+  "showdowns_fit": 2,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "dcabde87-9739-46ec-bc90-1edf2c792372",
+  "dir": "pool/virtual/ghosts/bots/g_dcabde87",
+  "names": [
+   "TheQuantBot"
+  ],
+  "hands_all": 1016,
+  "hands_fit": 1016,
+  "showdowns_fit": 93,
+  "beta": 0.1,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "dd0f64ae-0b15-4f99-8938-bcce8b2b85ef",
+  "dir": "pool/virtual/ghosts/bots/g_dd0f64ae",
+  "names": [
+   "talan"
+  ],
+  "hands_all": 1200,
+  "hands_fit": 1200,
+  "showdowns_fit": 25,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "dd8d363c-21c0-4530-a1c4-7f0390267859",
+  "dir": "pool/virtual/ghosts/bots/g_dd8d363c",
+  "names": [
+   "APEX"
+  ],
+  "hands_all": 326,
+  "hands_fit": 326,
+  "showdowns_fit": 28,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "df371747-6265-4a35-8de0-da2b6b8bbe87",
+  "dir": "pool/virtual/ghosts/bots/g_df371747",
+  "names": [
+   "Minginator mark 3"
+  ],
+  "hands_all": 550,
+  "hands_fit": 550,
+  "showdowns_fit": 35,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "e6c321ed-8108-4086-9cd9-e9229672698e",
+  "dir": "pool/virtual/ghosts/bots/g_e6c321ed",
+  "names": [
+   "Black Scythe"
+  ],
+  "hands_all": 1597,
+  "hands_fit": 872,
+  "showdowns_fit": 132,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "e6c4e128-4f6c-4896-a0dd-1d9484b14115",
+  "dir": "pool/virtual/ghosts/bots/g_e6c4e128",
+  "names": [
+   "shark-v1"
+  ],
+  "hands_all": 2959,
+  "hands_fit": 1791,
+  "showdowns_fit": 48,
+  "beta": 0.45,
+  "tau": 0.25,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "e8e7b407-ad04-4cce-9a6f-862244bac52d",
+  "dir": "pool/virtual/ghosts/bots/g_e8e7b407",
+  "names": [
+   "Worm"
+  ],
+  "hands_all": 302,
+  "hands_fit": 0,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "e90498a8-992f-4661-9f52-df2ee43eb793",
+  "dir": "pool/virtual/ghosts/bots/g_e90498a8",
+  "names": [
+   "+ev"
+  ],
+  "hands_all": 1987,
+  "hands_fit": 1647,
+  "showdowns_fit": 140,
+  "beta": 0.0,
+  "tau": 0.25,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "e9b9e43a-40f6-4079-bb19-9db7251c868c",
+  "dir": "pool/virtual/ghosts/bots/g_e9b9e43a",
+  "names": [
+   "BussBot"
+  ],
+  "hands_all": 1985,
+  "hands_fit": 452,
+  "showdowns_fit": 27,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "eb0c9c15-25f8-443b-a14b-1e7ebc181285",
+  "dir": "pool/virtual/ghosts/bots/g_eb0c9c15",
+  "names": [
+   "FOLDEMORT"
+  ],
+  "hands_all": 399,
+  "hands_fit": 0,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "f5fad2f0-7a14-4234-a72e-9feecec61ea2",
+  "dir": "pool/virtual/ghosts/bots/g_f5fad2f0",
+  "names": [
+   "BigFish"
+  ],
+  "hands_all": 704,
+  "hands_fit": 400,
+  "showdowns_fit": 10,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "f6203ef3-1220-47c0-9b60-c6df70cbc783",
+  "dir": "pool/virtual/ghosts/bots/g_f6203ef3",
+  "names": [
+   "BOTv2"
+  ],
+  "hands_all": 321,
+  "hands_fit": 321,
+  "showdowns_fit": 6,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "f643c49a-4058-4f27-9187-d3aaa3f3eb93",
+  "dir": "pool/virtual/ghosts/bots/g_f643c49a",
+  "names": [
+   "The anti-Claude"
+  ],
+  "hands_all": 876,
+  "hands_fit": 380,
+  "showdowns_fit": 9,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "f7977c61-1e9e-404f-acc4-d22bff24c536",
+  "dir": "pool/virtual/ghosts/bots/g_f7977c61",
+  "names": [
+   "NutPeddler"
+  ],
+  "hands_all": 1078,
+  "hands_fit": 351,
+  "showdowns_fit": 1,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "fit"
+ },
+ {
+  "bot_id": "fa8ff3f0-3b06-4447-bf05-5598adfff318",
+  "dir": "pool/virtual/ghosts/bots/g_fa8ff3f0",
+  "names": [
+   "GrandSlam"
+  ],
+  "hands_all": 10629,
+  "hands_fit": 7264,
+  "showdowns_fit": 609,
+  "beta": 0.3,
+  "tau": 0.25,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "fc21cc86-798f-4925-8340-bcc1f4b454da",
+  "dir": "pool/virtual/ghosts/bots/g_fc21cc86",
+  "names": [
+   "CM"
+  ],
+  "hands_all": 362,
+  "hands_fit": 0,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "fddd0d17-3d97-406e-a7d3-a35a8a6875e9",
+  "dir": "pool/virtual/ghosts/bots/g_fddd0d17",
+  "names": [
+   "cheeselord5"
+  ],
+  "hands_all": 1202,
+  "hands_fit": 1200,
+  "showdowns_fit": 45,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "own",
+  "group": "fit"
+ },
+ {
+  "bot_id": "febbd23e-4a8b-4cde-bb2b-9e473d81b7ad",
+  "dir": "pool/virtual/ghosts/bots/g_febbd23e",
+  "names": [
+   "sseafish"
+  ],
+  "hands_all": 411,
+  "hands_fit": 0,
+  "showdowns_fit": 0,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ },
+ {
+  "bot_id": "ffae508c-d5f4-47f8-a3ea-73bb0ea11cd0",
+  "dir": "pool/virtual/ghosts/bots/g_ffae508c",
+  "names": [
+   "codex_iterated_abstract_pressure"
+  ],
+  "hands_all": 334,
+  "hands_fit": 56,
+  "showdowns_fit": 1,
+  "beta": 0.15,
+  "tau": 0.15,
+  "beta_src": "field",
+  "group": "test"
+ }
+]

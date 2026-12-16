@@ -1,0 +1,21 @@
+sealed_skb8 results/gate1/frozen/skantbot8 sealed_field 301-324 --scen-file results/experiments/realcode/field_sealed_v0.json --unseal Gate_1_sealed_look,_one_run,_plan_in_EXPERIMENTS.md --run-id sealed_skb8_sealed_field
+sealed_ev2g results/gate1/frozen/ev2g_debug sealed_field 301-324 --scen-file results/experiments/realcode/field_sealed_v0.json --unseal Gate_1_sealed_look,_one_run,_plan_in_EXPERIMENTS.md --run-id sealed_ev2g_sealed_field
+A4_skb8 bots/skantbot8 develop_ghost_aggressive 1-10 --scen-file pool/scenarios/ghost_v0.json
+A4_goku pool/staged/clarkechong_fullhouse-2026-goku_bots_bot develop_ghost_field 1-10 --scen-file pool/scenarios/ghost_v0.json
+A4_goku pool/staged/clarkechong_fullhouse-2026-goku_bots_bot develop_ghost_loose 1-10 --scen-file pool/scenarios/ghost_v0.json
+A4_goku pool/staged/clarkechong_fullhouse-2026-goku_bots_bot develop_ghost_tight 1-10 --scen-file pool/scenarios/ghost_v0.json
+A4_goku pool/staged/clarkechong_fullhouse-2026-goku_bots_bot develop_ghost_aggressive 1-10 --scen-file pool/scenarios/ghost_v0.json
+c_float results/experiments/realcode/frozen/atlas_float_debug develop_strong 1-12
+c_value_big results/experiments/realcode/frozen/atlas_value_big_debug develop_strong 1-12
+c_cbet_small results/experiments/realcode/frozen/atlas_cbet_small_debug develop_strong 1-12
+c_stab results/experiments/realcode/frozen/atlas_stab_debug develop_strong 1-12
+c_cbet_big results/experiments/realcode/frozen/atlas_cbet_big_debug develop_strong 1-12
+c_barrel results/experiments/realcode/frozen/atlas_barrel_debug develop_strong 1-12
+c_raise_bet results/experiments/realcode/frozen/atlas_raise_bet_debug develop_strong 1-12
+c_squeeze results/experiments/realcode/frozen/atlas_squeeze_debug develop_strong 1-12
+c_fourbet results/experiments/realcode/frozen/atlas_fourbet_debug develop_strong 1-12
+c_isolate results/experiments/realcode/frozen/atlas_isolate_debug develop_strong 1-12
+c_steal results/experiments/realcode/frozen/atlas_steal_debug develop_strong 1-12
+c_steal_all results/experiments/realcode/frozen/atlas_steal_all_debug develop_strong 1-12
+c_reraise results/experiments/realcode/frozen/atlas_reraise_debug develop_strong 1-12
+c_bb_defend results/experiments/realcode/frozen/atlas_bb_defend_debug develop_strong 1-12

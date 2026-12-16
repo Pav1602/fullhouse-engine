@@ -1,0 +1,81 @@
+# Real-code bench 2: rung three and squeeze variants against real entries, in containers
+
+Run from `S2` with `pool/qual/bin` and `sandbox_local` first on PATH (container shim), `rc.py` (copied from `results/experiments/realcode/`, unchanged) with `--workers 4 --run-id rc2_<arm>_<scenario>`, driver `results/experiments/realcode2/run_all.sh` (log `run_all.log`, `run_all2.log`), report `report2.py` (-> `report2.md`, `report2.json`). Scenarios `develop_strong` (TOUGH) and `develop_field` (SOFT) of `pool/scenarios/field_v0.json`; seeds 49-72, six rotations, 400 hands, docker-pool, same seeds in every arm; hero key `hero`; seats asserted to sum to zero. Intervals: 95% bootstrap over seeds (rotations averaged within a seed). Raw: `results/runs/rc2_*/matches.jsonl`, gzip copies in `results/experiments/realcode2/rc2_*/`.
+
+Bundles (sha256 of `bot.py`, `SHA256.txt`; none edited):
+- control `results/gate1/frozen/ev2g_debug` 1663ce06beb2e5755ef0cecd6d56288de7df3b49cb381e7b1c4ae940617eb271
+- rung three `results/experiments/ev3/frozen/ev3_rr_min_ind_debug` b8b47fde862d0022dd61631be868206eb93dd1f4ebee6de74a73d64229e8c563
+- ev4_sq `.../ev4_sq_debug` b72d0534493739356d269f80b04d0f97b508fac6de48854b9b555f8f168290d0
+- ev4_sqk `.../ev4_sqk_debug` 28e18fa86551c18bb85de079dc10fd739bb721f6ced9b610b9e11aa4591f530b (present when reached; run on both tables)
+
+Did not go as specified: the other job's load rose to 30-45 during the first rung-three TOUGH attempt (6 workers); I killed my own processes by PID and re-ran that arm with 4 workers (resume, same specs; 7 matches already done were kept; the rest re-run). Later arms: start gated on 1-minute load below 19; the load still read 20-30 at the end of some arms (other job). Final: 8 runs x 144 matches, 0 failed, 0 matches with any `bot_errors` entry at any seat, 0 counters missing. Counters: re-raise `ev.fired`, steal `evs.fired`, re-raise back `ev4.fired`, squeeze `sq.fired`; fold rates from the probe rows (`bench/evcollect.py`). "Players" in the squeeze split = hero plus live opponents at the decision; net = whole-hand chips.
+
+## TOUGH (develop_strong), seeds 49-72, 6 rotations, 400 hands
+
+| arm | level BB/100 [95%] | bust | seeds complete | matches (failed) | matches with any bot_errors | errors by bot | hero errors / timeouts | hero worst decision (host) |
+|---|---|---|---|---|---|---|---|---|
+| control | +54.4 [+38.5, +69.7] | 0.375 | 24 | 144 (0) | 0 | - | 0 / 0 | 0.074 s |
+| rung three | +57.7 [+42.6, +72.6] | 0.361 | 24 | 144 (0) | 0 | - | 0 / 0 | 0.048 s |
+| ev4_sq | +59.7 [+44.2, +74.4] | 0.347 | 24 | 144 (0) | 0 | - | 0 / 0 | 0.040 s |
+| ev4_sqk | +59.6 [+44.1, +75.1] | 0.347 | 24 | 144 (0) | 0 | - | 0 / 0 | 0.038 s |
+
+| difference | BB/100 [95% over seeds] | seeds |
+|---|---|---|
+| rung three - control | +3.3 [+0.7, +6.1] | 24 |
+| ev4_sq - rung three | +2.0 [-10.0, +14.8] | 24 |
+| ev4_sqk - rung three | +2.0 [-9.1, +13.5] | 24 |
+| ev4_sq - control | +5.3 [-7.1, +18.4] | 24 |
+| ev4_sqk - control | +5.3 [-6.4, +17.5] | 24 |
+
+Counters per 100 hero hands and opponent fold rate when fired (re-raise: opener folds; steal: responders' first answers fold / all fold; re-raise back: re-raised opponent folds; squeeze: responders fold / all fold):
+
+| arm | hero hands | re-raise /100 (fold) | steal /100 (resp fold / all fold) | re-raise back /100 (fold) | squeeze /100 (resp fold / all fold) | counter-missing matches |
+|---|---|---|---|---|---|---|
+| control | 35838 | 27.46 (81%) | 11.87 (68% / 52%) | 0.00 (-) | 0.00 (- / -) | 0 |
+| rung three | 35742 | 27.97 (81%) | 12.00 (68% / 52%) | 0.33 (88%) | 0.00 (- / -) | 0 |
+| ev4_sq | 36280 | 27.46 (81%) | 12.13 (69% / 54%) | 0.32 (84%) | 1.86 (80% / 55%) | 0 |
+| ev4_sqk | 35750 | 27.60 (81%) | 11.86 (69% / 53%) | 0.31 (85%) | 1.59 (79% / 55%) | 0 |
+
+Squeeze firings and mean whole-hand net chips per firing, by players still in the hand at the squeeze (hero + live opponents):
+
+| arm | total (net) | 2 players | 3 players | 4 players | 5 players | 6 players |
+|---|---|---|---|---|---|---|
+| sq | 674 (+277) | 0 | 390 (+479) | 192 (-35) | 66 (+9) | 26 (+219) |
+| sqk | 570 (+316) | 0 | 390 (+414) | 143 (+184) | 33 (+85) | 4 (-2688) |
+
+## SOFT (develop_field), seeds 49-72, 6 rotations, 400 hands
+
+| arm | level BB/100 [95%] | bust | seeds complete | matches (failed) | matches with any bot_errors | errors by bot | hero errors / timeouts | hero worst decision (host) |
+|---|---|---|---|---|---|---|---|---|
+| control | +65.4 [+53.8, +76.8] | 0.229 | 24 | 144 (0) | 0 | - | 0 / 0 | 0.039 s |
+| rung three | +64.0 [+52.6, +74.7] | 0.243 | 24 | 144 (0) | 0 | - | 0 / 0 | 0.044 s |
+| ev4_sq | +66.0 [+53.7, +77.5] | 0.236 | 24 | 144 (0) | 0 | - | 0 / 0 | 0.041 s |
+| ev4_sqk | +62.8 [+51.4, +73.2] | 0.250 | 24 | 144 (0) | 0 | - | 0 / 0 | 0.043 s |
+
+| difference | BB/100 [95% over seeds] | seeds |
+|---|---|---|
+| rung three - control | -1.5 [-4.8, +1.1] | 24 |
+| ev4_sq - rung three | +2.0 [-3.3, +9.1] | 24 |
+| ev4_sqk - rung three | -1.1 [-6.2, +4.3] | 24 |
+| ev4_sq - control | +0.6 [-6.2, +8.3] | 24 |
+| ev4_sqk - control | -2.6 [-10.1, +4.0] | 24 |
+
+Counters per 100 hero hands and opponent fold rate when fired (re-raise: opener folds; steal: responders' first answers fold / all fold; re-raise back: re-raised opponent folds; squeeze: responders fold / all fold):
+
+| arm | hero hands | re-raise /100 (fold) | steal /100 (resp fold / all fold) | re-raise back /100 (fold) | squeeze /100 (resp fold / all fold) | counter-missing matches |
+|---|---|---|---|---|---|---|
+| control | 42949 | 8.22 (77%) | 26.60 (82% / 73%) | 0.00 (-) | 0.00 (- / -) | 0 |
+| rung three | 42563 | 8.10 (77%) | 27.06 (82% / 74%) | 0.18 (64%) | 0.00 (- / -) | 0 |
+| ev4_sq | 42645 | 7.48 (75%) | 27.48 (82% / 74%) | 0.18 (56%) | 0.45 (77% / 46%) | 0 |
+| ev4_sqk | 42616 | 7.50 (75%) | 27.94 (83% / 74%) | 0.18 (57%) | 0.38 (75% / 47%) | 0 |
+
+Squeeze firings and mean whole-hand net chips per firing, by players still in the hand at the squeeze (hero + live opponents):
+
+| arm | total (net) | 2 players | 3 players | 4 players | 5 players | 6 players |
+|---|---|---|---|---|---|---|
+| sq | 190 (+175) | 0 | 93 (+31) | 70 (-86) | 22 (+1388) | 5 (+1194) |
+| sqk | 161 (+55) | 0 | 95 (-123) | 59 (+5) | 7 (+2886) | 0 |
+
+T1 (rung three - control >= -3 on TOUGH and on SOFT, point estimates): PASS  [TOUGH +3.3 [+0.7, +6.1], SOFT -1.5 [-4.8, +1.1]]
+T2 sq (TOUGH diff vs rung three >= +3 with lower end > 0, SOFT >= -3): FAIL  [TOUGH +2.0 [-10.0, +14.8], SOFT +2.0 [-3.3, +9.1]]
+T2 sqk (TOUGH diff vs rung three >= +3 with lower end > 0, SOFT >= -3): FAIL  [TOUGH +2.0 [-9.1, +13.5], SOFT -1.1 [-6.2, +4.3]]

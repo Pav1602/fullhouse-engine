@@ -1,0 +1,10 @@
+difference new - ev2g: 0.0 [0.0, 0.0]   level ev2g 10.0 -> new 10.0  bust 0.767 -> 0.767
+bar: difference >= -3: PASS
+rung three firings per 100 hero hands by band: 0.00 (0/5693) | 0.00 (0/564) | nan (0/0) | nan (0/0)
+bar: 301-400 under a fifth of 1-100: nan vs 0.00 -> FAIL
+Traceback (most recent call last):
+  File "/home/gsgill/Projects/Poker-bot/fullhouse-engine/season2-handoff/results/experiments/ev3/analyze_part3b.py", line 14, in <module>
+    print("firings", len(fired), "net per firing (hand net) %.1f   relative to folding (net + bet) %.1f" % (statistics.fmean(p["net"] for _, p in fired), statistics.fmean(p["net"] + p["bet"] for _, p in fired)))
+  File "/home/gsgill/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/statistics.py", line 358, in fmean
+    raise StatisticsError('fmean requires at least one data point') from None
+statistics.StatisticsError: fmean requires at least one data point

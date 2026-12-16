@@ -1,0 +1,7 @@
+hands 100 dur 0.28
+aggressor      0 -10000 [] 0
+mathematician  10600 600 [] 0
+ref_bot_2      9750 -250 [] 0
+shark          9950 -50 [] 0
+template       9650 -350 [] 0
+shark2         20050 10050 [] 0
