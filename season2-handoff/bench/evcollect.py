@@ -27,6 +27,28 @@ def install(match_module=None):
         reply = orig(self, game_state)
         try:
             d = reply.get("_dbg") if isinstance(reply, dict) else None
+            if d and d.get("def3.trig"):                        # ev_def3: every trigger (our open re-raised once, base any), whatever the rule decided (kind "def3"); rung three's own row is still written below
+                row = {"kind": "def3", "hand_id": game_state.get("hand_id"), "bot": self.bot_id, "base": next((k[len("def3.base."):] for k in d if k.startswith("def3.base.")), None),
+                       "fired": bool(d.get("def3.fired")), "case": "A" if d.get("def3.caseA") else ("B2" if d.get("def3.caseB2") else ("B" if d.get("def3.caseB") else ("C" if d.get("def3.caseC") else None))),
+                       "hero_acts": sum(1 for a in (game_state.get("action_log") or []) if a.get("seat") == game_state.get("seat_to_act") and a.get("action") not in ("small_blind", "big_blind")),
+                       "our": (reply.get("amount") if reply.get("action") == "raise" else reply.get("action")),
+                       "pot": game_state.get("pot"), "owed": game_state.get("amount_owed"), "bet": game_state.get("your_bet_this_street"),
+                       "hero_stack": game_state.get("your_stack"), "cards": list(game_state.get("your_cards") or []),
+                       "dx": {k: v for k, v in d.items() if k.startswith("def3.")}}
+                try:
+                    from s9.keymap import rr4_geometry as g3
+                    gg = g3(game_state)
+                    if gg:
+                        row["x"] = gg["x"].get("bot_id")
+                    else:
+                        from s9.ev_def3 import _d3c_geometry as gc3
+                        yy = gc3(game_state)
+                        if yy:
+                            row["x"] = yy.get("bot_id")
+                except Exception:
+                    pass
+                with lock:
+                    recs.append(row)
             if d and d.get("evs.first_in"):                      # ev_steal: a first-in decision (kind "steal"), whatever the base did
                 base = next((k[len("evs.base."):] for k in d if k.startswith("evs.base.")), None)
                 row = {"kind": "steal", "hand_id": game_state.get("hand_id"), "bot": self.bot_id, "base": base,
@@ -157,7 +179,7 @@ def _summarize_decisions(res, recs):
         prev = res["hands"][i - 1]["final_stacks"].get(hero, 10000) if i else 10000
         row["net"] = h["final_stacks"].get(hero, 0) - prev
         row["saw_flop"] = any(e["type"] == "street_start" and e["street"] == "flop" for e in h["events"])
-        if f.get("kind") in ("rr4sq", "hold"):
+        if f.get("kind") in ("rr4sq", "hold", "def3"):
             sd = [e for e in h["events"] if e["type"] == "showdown"]
             if sd and f.get("x") in (sd[0].get("revealed") or {}):
                 row["x_cards"] = sd[0]["revealed"][f["x"]]
@@ -165,9 +187,10 @@ def _summarize_decisions(res, recs):
             if f["our"] not in ("fold", "call", "check"):      # the hero re-raised back / shoved: first answer of each player still in (until the hero acts again)
                 pre = [e for e in h["events"] if e["type"] == "action" and e["street"] == "preflop"]
                 ks = [j for j, e in enumerate(pre) if e["bot_id"] == hero]
-                if len(ks) >= 2:
+                ia = f.get("hero_acts", 1)
+                if len(ks) > ia:
                     first = {}
-                    for e in pre[ks[1] + 1:]:
+                    for e in pre[ks[ia] + 1:]:
                         if e["bot_id"] == hero:
                             break
                         first.setdefault(e["bot_id"], e["action"])

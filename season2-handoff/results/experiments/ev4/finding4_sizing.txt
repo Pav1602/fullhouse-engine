@@ -1,0 +1,75 @@
+Part A. Does the call share among continues predict the stored per-chip value of the continue branch? (fit rows of rung one; units with 30 or more continue rows; each unit predicted from the others)
+
+HOUSE (P1, seeds 1-40): 24237 continue rows, call share 0.447; per chip: all continues -0.808, called -0.717, raised -0.881
+  by table :   5 units, call share from 0.35 to 0.51; RMS error of k: two outcomes 0.111, three outcomes 0.115; correlation of call share with stored k -0.33
+      develop_mixed                      rows  5157  call share 0.44  stored k -0.693  two-outcome -0.837  three-outcome -0.839
+      develop_one_aggressive             rows  5130  call share 0.35  stored k -0.792  two-outcome -0.812  three-outcome -0.830
+      develop_one_loose                  rows  4862  call share 0.46  stored k -0.833  two-outcome -0.801  three-outcome -0.799
+      develop_one_neutral                rows  4794  call share 0.51  stored k -0.772  two-outcome -0.817  three-outcome -0.805
+      develop_one_tight                  rows  4294  call share 0.49  stored k -0.973  two-outcome -0.772  three-outcome -0.760
+  by type  :   8 units, call share from 0.35 to 0.52; RMS error of k: two outcomes 0.155, three outcomes 0.160; correlation of call share with stored k -0.26
+      aggressive-e0                      rows  2053  call share 0.35  stored k -0.846  two-outcome -0.804  three-outcome -0.821
+      aggressive-e1                      rows  5313  call share 0.35  stored k -0.753  two-outcome -0.823  three-outcome -0.843
+      loose-e0                           rows  2216  call share 0.52  stored k -0.747  two-outcome -0.813  three-outcome -0.800
+      loose-e1                           rows  3867  call share 0.44  stored k -0.805  two-outcome -0.808  three-outcome -0.810
+      neutral-e0                         rows  1042  call share 0.52  stored k -1.329  two-outcome -0.785  three-outcome -0.769
+      neutral-e1                         rows  3752  call share 0.51  stored k -0.634  two-outcome -0.842  three-outcome -0.837
+      tight-e0                           rows  1575  call share 0.49  stored k -0.967  two-outcome -0.797  three-outcome -0.789
+      tight-e1                           rows  4419  call share 0.49  stored k -0.875  two-outcome -0.792  three-outcome -0.783
+  by opener:  20 units, call share from 0.35 to 0.54; RMS error of k: two outcomes 0.197, three outcomes 0.199; correlation of call share with stored k +0.04
+
+REFERENCE (R1, seeds 1-20): 1179 continue rows, call share 0.200; per chip: all continues -0.715, called 0.152, raised -0.946
+  by table : 1 unit(s) with 30 or more continue rows: no test
+  by type  :   3 units, call share from 0.00 to 0.31; RMS error of k: two outcomes 0.308, three outcomes nan; correlation of call share with stored k +0.95
+      aggressor                          rows   767  call share 0.31  stored k -0.609  two-outcome -0.932  three-outcome +nan
+      shark                              rows   279  call share 0.00  stored k -0.959  two-outcome -0.636  three-outcome -0.941
+      template                           rows   133  call share 0.00  stored k -0.852  two-outcome -0.703  three-outcome -0.957
+  by opener:   3 units, call share from 0.00 to 0.31; RMS error of k: two outcomes 0.308, three outcomes nan; correlation of call share with stored k +0.95
+      aggressor                          rows   767  call share 0.31  stored k -0.609  two-outcome -0.932  three-outcome +nan
+      shark                              rows   279  call share 0.00  stored k -0.959  two-outcome -0.636  three-outcome -0.941
+      template                           rows   133  call share 0.00  stored k -0.852  two-outcome -0.703  three-outcome -0.957
+
+across the two populations (24237 + 1179 continue rows): call share 0.447 against 0.200, per chip -0.808 against -0.715
+   predicting each population from the OTHER: house stored -0.808, from reference's two values and house's call share -0.455, from reference's one value -0.715;
+                                              reference stored -0.715, from house's two values and reference's call share -0.848, from house's one value -0.808
+   break-even fold rate of a typical spot (button, W 400, cost 400): all-call opponent 0.255, all-raise opponent 0.525, house mix 0.494, reference mix 0.464, v13's 50/50 value 0.480
+
+STEAL rung, house: 20218 continue rows, call share 0.663; chips: all continues -95, called -23, re-raised -237
+      mixed                  rows  3915  call share 0.66  stored value     -90  two-outcome     -95  three-outcome     -97
+      one_aggressive         rows  3886  call share 0.61  stored value    -132  two-outcome     -85  three-outcome    -100
+      one_loose              rows  3794  call share 0.66  stored value     -67  two-outcome     -97  three-outcome    -100
+      one_neutral            rows  4549  call share 0.70  stored value     -92  two-outcome     -96  three-outcome     -86
+      one_tight              rows  4074  call share 0.68  stored value     -93  two-outcome    -102  three-outcome     -94
+  by table: 5 units, call share from 0.61 to 0.70; RMS error in chips: two outcomes 25, three outcomes 20
+
+STEAL rung, reference: 1744 continue rows, call share 0.260; chips: all continues -186, called -63, re-raised -228
+  one table: no test
+
+STEAL rung, each population predicted from the OTHER, by the hero's seat (chips; fold value of the table for the bar: results/experiments/ev2/steal_tables3_diag.json is not read, V_fold taken as +150, +100 in the small blind):
+      SB   house     rows  4310  call share 0.82  stored    +4  from the other's one value  -166  from its two values  -362   bar: stored 0.00, one value 0.62, two values 0.78; all callers 0.81, all re-raisers 0.49
+      SB   reference rows   209  call share 0.22  stored  -166  from the other's one value    +4  from its two values  -102   bar: stored 0.62, one value 0.00, two values 0.50; all callers 0.00, all re-raisers 0.58
+      BTN  house     rows  4283  call share 0.71  stored  -107  from the other's one value  -244  from its two values  -238   bar: stored 0.42, one value 0.62, two values 0.61; all callers 0.61, all re-raisers 0.62
+      BTN  reference rows   208  call share 0.24  stored  -244  from the other's one value  -107  from its two values  -202   bar: stored 0.62, one value 0.42, two values 0.57; all callers 0.24, all re-raisers 0.62
+      CO   house     rows  5301  call share 0.62  stored  -129  from the other's one value  -185  from its two values   -80   bar: stored 0.46, one value 0.55, two values 0.35; all callers 0.00, all re-raisers 0.62
+      CO   reference rows   361  call share 0.24  stored  -185  from the other's one value  -129  from its two values  -204   bar: stored 0.55, one value 0.46, two values 0.58; all callers 0.27, all re-raisers 0.62
+      HJ   house     rows  4059  call share 0.57  stored  -148  from the other's one value  -148  from its two values   -10   bar: stored 0.50, one value 0.50, two values 0.06; all callers 0.00, all re-raisers 0.62
+      HJ   reference rows   493  call share 0.24  stored  -148  from the other's one value  -148  from its two values  -206   bar: stored 0.50, one value 0.50, two values 0.58; all callers 0.32, all re-raisers 0.62
+      UTG  house     rows  2265  call share 0.54  stored   -86  from the other's one value  -208  from its two values  -184   bar: stored 0.37, one value 0.58, two values 0.55; all callers 0.46, all re-raisers 0.62
+      UTG  reference rows   473  call share 0.33  stored  -208  from the other's one value   -86  from its two values  -151   bar: stored 0.58, one value 0.37, two values 0.50; all callers 0.00, all re-raisers 0.62
+  RMS error in chips over these cells: two outcomes 112, three outcomes 187
+
+Part B. Replay in chips (arm B of ev11 rec_dev / rec_ref, seeds 1-10; tables in sample). Prior call share among continues c0 = 0.324
+  HOUSE (five develop tables), hero hands 102557
+     v13                              fires per 100 hands 27.97   BB/100 against never firing +61.85
+     v13 three outcomes               fires per 100 hands 28.79   BB/100 against never firing +63.31
+     v13, true fold rate known        fires per 100 hands 31.81   BB/100 against never firing +67.93
+     three outcomes, true mix known   fires per 100 hands 31.83   BB/100 against never firing +67.91
+     three outcomes minus v13: +1.45 BB/100; decisions that differ per 100 hands: three fires, v13 holds 1.25, v13 fires, three holds 0.43
+  REFERENCE bots, hero hands 12800
+     v13                              fires per 100 hands  0.95   BB/100 against never firing  -8.29
+     v13 three outcomes               fires per 100 hands  1.00   BB/100 against never firing -10.08
+     v13, true fold rate known        fires per 100 hands  0.00   BB/100 against never firing  +0.00
+     three outcomes, true mix known   fires per 100 hands  0.00   BB/100 against never firing  +0.00
+     three outcomes minus v13: -1.79 BB/100; decisions that differ per 100 hands: three fires, v13 holds 0.09, v13 fires, three holds 0.04
+
+Sizing: three outcomes minus v13, learning as it plays: house +1.45, reference -1.79 BB/100; with every opener's true frequencies known from the first hand (three outcomes minus two): house -0.02, reference +0.00.

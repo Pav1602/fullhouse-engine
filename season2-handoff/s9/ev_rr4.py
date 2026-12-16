@@ -26,7 +26,7 @@ and start, with corrected values:
 
 Debug counters (`ev4.*`): trig, base.<action>, held_guard, no_model, no_values, held_rule(.fold/.call), fired(.fold/.call), fired.prior / fired.obs, fired.p_milli, fired.n_obs, fired.allin, p_milli, r_milli.
 """
-from s9.features import feature, _int, _VALUE_CHECKS as _EV4_VALUE_CHECKS
+from s9.features import feature, _int, _VALUE_CHECKS as _EV4_VALUE_CHECKS, FLAGS as _EV4_FLAGS
 from s9.counters import fired as _ev4_fired
 from s9.keymap import rr4_geometry as _ev4_geometry
 from s9.ev_engine import _ev_hand_group as _ev4_group, GUARD_BB as _EV4_GUARD, _ev_ref as _ev4_ref
@@ -50,6 +50,9 @@ X22 = 2.2
 R_PRIOR_C = 5.0            # prior weight of the re-raise frequency (the steal rung's population prior weight)
 _EV4_OBS = {}              # opponent bot id -> [folds, answers] to a re-raise that followed its own re-raise (from consumed hands)
 _EV4_SEEN = set()
+_EV4_OBS2 = {}             # opponent bot id -> [raises, answers] at the same node (its re-raise raised back), for ev_def3 case C
+_EV4_CALLING = [False]         # ev_def3 (s9/ev_def3.py) calls this rung itself and compares its priced value with its own; with that flag on and no call from it, this rung stays silent
+_EV4_LAST = [None]            # chips (relative to the base action) of the last decision that fired, for ev_def3
 _EV4_SIZES = ("min", "x22")
 _EV4_STARTS = ("ind", "str")
 
@@ -97,6 +100,9 @@ def _ev4_ingest(L):
                 rec_b = _EV4_OBS.setdefault(bot, [0, 0])
                 rec_b[1] += 1
                 rec_b[0] += act == "fold"
+                r2_b = _EV4_OBS2.setdefault(bot, [0, 0])
+                r2_b[1] += 1
+                r2_b[0] += act == "raise"
             if act == "raise":
                 n_raises += 1
                 own[bot] = n_raises
@@ -164,6 +170,9 @@ def _ev_rr4(state, ctx, base, param):
     mode = str(param)
     if mode == "off" or not isinstance(base, dict):
         return None
+    if str(_EV4_FLAGS.get("ev_def3")) in ("v1", "v2") and not _EV4_CALLING[0]:
+        return None
+    _EV4_LAST[0] = None
     L = _EV4_LIVE
     if L is not None and L._ok():
         _ev4_ingest(L)                                 # every decision: the tracker drops old hands, so each finished hand is counted as soon as the model has consumed it
@@ -259,6 +268,7 @@ def _ev_rr4(state, ctx, base, param):
     tag = ba
     _ev4_fired("ev4.p_milli", int(round(1000 * q)))
     fire = q * vf + (1.0 - q) * vc > thr
+    _EV4_LAST[0] = q * vf + (1.0 - q) * vc - thr
     if start == "ind" and n == 0 and vc < thr < vf:
         fire = False                                  # no answer seen: exactly indifferent, hold
     if corr and start == "ind" and v_old is not None:  # what the old values decide with the same record (counters only)

@@ -9,3 +9,4 @@ SQ_POP = {
 SQ_X0 = 0.0483              # 138 squeezes at 2855 squeeze opportunities
 SQ_C0 = 0.0193              # SQ_X0 x 8 continues of 20 answers to one raise over the squeeze (0.400)
 SQ_CALLER_FOLD0 = 0.7397    # 108 folds of 146 answers of a caller of the first raise to raises over its call
+SQ_R = 17.8                 # total of the Beta prior over players' squeeze shares (Kleinman moment estimate, 155 bots with 3 or more opportunities)

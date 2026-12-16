@@ -29,6 +29,9 @@ def scenarios():
     return out
 
 
+CAP = 2                                           # matches in parallel, no load gate (coordinator rule)
+
+
 def wait_load(limit=24, log=sys.stderr):
     while float(open("/proc/loadavg").read().split()[0]) >= limit:
         print("load %s >= %d, waiting" % (open("/proc/loadavg").read().split()[0], limit), file=log, flush=True)
@@ -72,15 +75,26 @@ def main():
                                        match_id="e3_%s_s%d_r%d" % (n, seed, rot),
                                        tag={"table": n, "seed": seed, "rot": rot, "hero": "hero", "arm": a.arm}))
     recs = []
+    excluded = 0
     for i in range(0, len(specs), a.chunk):
-        wait_load()
-        recs += run_specs(specs[i:i + a.chunk], run_id="ev3_" + a.arm, workers=min(a.workers, 3), mode="subprocess", progress=False)
+        part = run_specs(specs[i:i + a.chunk], run_id="ev3_" + a.arm, workers=min(a.workers, CAP), mode="subprocess", progress=False)
+        for attempt in range(1, 4):                       # a match in which any seat had a time-out or an error is excluded and re-run (fresh run dir: the resume file would reuse it)
+            badi = [j for j, r in enumerate(part) if r["status"] != "ok" or any(r.get("bot_errors", {}).values())]
+            if not badi:
+                break
+            excluded += len(badi)
+            print("excluded %d matches (time-out or error), re-run %d: %s" % (len(badi), attempt, [part[j]["spec"]["match_id"] for j in badi][:4]), flush=True)
+            redo = run_specs([specs[i + j] for j in badi], run_id="ev3_%s_retry%d_c%d" % (a.arm, attempt, i // a.chunk), workers=min(a.workers, CAP), mode="subprocess", progress=False, resume=False)
+            for j, r in zip(badi, redo):
+                part[j] = r
+        recs += part
         print("chunk", i // a.chunk + 1, "of", -(-len(specs) // a.chunk), time.strftime("%H:%M:%S"), flush=True)
     bad = [r for r in recs if r["status"] != "ok"]
     out = S2 / "results/experiments/ev3/runs"; out.mkdir(parents=True, exist_ok=True)
     with gzip.open(out / (a.arm + ".jsonl.gz"), "wt") as f:
         for r in recs:
             f.write(json.dumps(r) + "\n")
+    json.dump({"arm": a.arm, "excluded_and_rerun": excluded, "still_bad_after_3_reruns": len([r for r in recs if r["status"] != "ok" or any(r.get("bot_errors", {}).values())])}, open(out / (a.arm + ".excluded.json"), "w"))
     print("DONE", a.arm, len(recs), "failed", len(bad), [(r["spec"]["match_id"], r.get("detail")) for r in bad][:3])
 
 

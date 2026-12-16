@@ -1,0 +1,17 @@
+arms ['f7_ev7'] firings 371 cases {'B': 360, 'A': 11}
+
+by depth (our total chips at the decision / 100; Y's stack is not in the row, so this is the hero's depth)
+| band | firings | Y folded | called with showdown | realised win share | predicted e (same rows) | gap |
+|---|---|---|---|---|---|---|
+| <=40 BB | 47 | 27 | 10 | 0.300 | 0.389 | -0.089 |
+| 40-100 BB | 140 | 115 | 15 | 0.467 | 0.468 | -0.002 |
+| >100 BB | 184 | 132 | 39 | 0.397 | 0.516 | -0.119 |
+
+by observations behind x (answers of Y at the key)
+| band | firings | Y folded | called with showdown | realised win share | predicted e (same rows) | gap |
+|---|---|---|---|---|---|---|
+| <6 | 134 | 97 | 30 | 0.500 | 0.481 | +0.019 |
+| 6-15 | 115 | 87 | 18 | 0.250 | 0.508 | -0.258 |
+| >15 | 122 | 90 | 16 | 0.375 | 0.467 | -0.092 |
+
+pooled: called with showdown 64, realised 0.398, predicted 0.485

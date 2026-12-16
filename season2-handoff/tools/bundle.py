@@ -17,6 +17,7 @@ Flags (recorded in the header together with a sha256 of the body):
   --live-model    live opponent model: bundles tracker, obs, oppmodel, live and the types file (s9data/types_v0.json,
                   embedded as the string TYPES_JSON) and turns on the `#@live` blocks of main.py. Default builds
                   are byte-identical to what they were before this option existed.
+  --eqcal-table P with eq_cal=...: bundle the table module P instead of s9/eq_cal_tables.py (experiment builds)
   --with-tracker  include s9/tracker.py if present (default: left out; the anchor build is
                   the legacy base alone, and the tracker currently fails the contract check)
 Output is deterministic: no timestamps, sorted traversal.
@@ -147,7 +148,7 @@ def _types_source():
     return "TYPES_JSON = %r\n" % text
 
 
-def build(debug=False, old_seeding=False, tracker=False, flags=None, live_model=False):
+def build(debug=False, old_seeding=False, tracker=False, flags=None, live_model=False, eqcal_table=None):
     names = sorted(p.stem for p in PKG.glob("*.py") if p.stem != "__init__")
     keep = set(CORE_MODULES) | (set(LIVE_MODULES) if live_model else set())
     if flags:       # atlas probes (s9/probes_atlas.py) are bundled only when one of their flags is on
@@ -169,7 +170,7 @@ def build(debug=False, old_seeding=False, tracker=False, flags=None, live_model=
             from s9 import pushfold as _pf
         finally:
             sys.path.remove(str(S2))
-    if flags and any(f in flags for f in ("ev_reraise", "ev_steal", "ev_sp", "ev_rr4", "ev_squeeze", "ev_rr4_sq", "ev_hold", "ev_stab", "ev_cbet", "ev_lvkeys")):     # EV engine (s9/ev_engine.py, ev_steal.py, ev_sp.py): bundled only with its flags; needs the live model
+    if flags and any(f in flags for f in ("ev_reraise", "ev_steal", "ev_sp", "ev_rr4", "ev_squeeze", "ev_rr4_sq", "ev_hold", "ev_stab", "ev_cbet", "ev_lvkeys", "ev_def3")):     # EV engine (s9/ev_engine.py, ev_steal.py, ev_sp.py): bundled only with its flags; needs the live model
         if not live_model:
             raise BundleError("flags ev_reraise, ev_steal, ev_sp, ev_rr4 and ev_squeeze need --live-model")
         if "ev_sp" in flags and "ev_reraise" not in flags:
@@ -189,6 +190,8 @@ def build(debug=False, old_seeding=False, tracker=False, flags=None, live_model=
             keep |= {"ev_rr4", "ev_rr4_tables", "ev_rr4sq"}
         if "ev_hold" in flags:
             keep |= {"ev_hold", "ev_hold_tables", "ev_hold_tables2"}
+        if "ev_def3" in flags:
+            keep |= {"ev_def3", "ev_hold", "ev_hold_tables", "ev_hold_tables2", "ev_rr4", "ev_rr4_tables", "ev_rr4_tables2"}
         if "ev_stab" in flags or "ev_cbet" in flags:      # postflop rules (s9/ev_postflop.py): their keys and population table come with them
             keep |= {"ev_postflop", "ev_postflop_tables", "pb_keys"}
         # formula corrections (docs/season2/notes/ev-formula-audit.md, section Corrections): each table and the lv_ keys come only with the flag value that reads them
@@ -198,6 +201,8 @@ def build(debug=False, old_seeding=False, tracker=False, flags=None, live_model=
             keep |= {"ev_steal_tables3", "lv_keys", "lv_pop"}
         if str(flags.get("ev_rr4", "")).endswith(":c"):
             keep.add("ev_rr4_tables2")
+        if str(flags.get("ev_rr4_sq")) in ("v2", "v2m"):       # the squeeze keys and population figures come only with the values that read them
+            keep |= {"sq_keys", "sq_pop"}
         if "ev_lvkeys" in flags:
             if str(flags.get("ev_lvkeys")) == "on" and str(flags.get("ev_reraise")) not in ("v13", "v13p"):
                 raise BundleError("flag ev_lvkeys=on is read by ev_reraise=v13 or v13p only: give one of them")
@@ -217,12 +222,25 @@ def build(debug=False, old_seeding=False, tracker=False, flags=None, live_model=
                 from s9 import ev_rr4sq as _evrq
             if "ev_hold" in flags:
                 from s9 import ev_hold as _evhd
+            if "ev_def3" in flags:
+                from s9 import ev_def3 as _evd3
             if "ev_stab" in flags or "ev_cbet" in flags:
                 from s9 import ev_postflop as _evpf
             if "ev_lvkeys" in flags:
                 from s9 import lv_keys as _evlv
         finally:
             sys.path.remove(str(S2))
+    if flags and "eq_cal" in flags:      # calibrated equity at stack-committing decisions (s9/eq_cal.py); its table comes with it
+        if not live_model:
+            raise BundleError("flag eq_cal needs --live-model")
+        keep |= {"eq_cal", "eq_cal_tables"}
+        sys.path.insert(0, str(S2))
+        try:
+            from s9 import eq_cal as _eqc
+        finally:
+            sys.path.remove(str(S2))
+    elif eqcal_table:
+        raise BundleError("--eqcal-table needs the eq_cal flag")
     if not tracker:        # default build = the core modules only; modules other workers are developing stay out
         names = [n for n in names if n in keep]
     elif live_model:
@@ -249,7 +267,7 @@ def build(debug=False, old_seeding=False, tracker=False, flags=None, live_model=
 
     src = {}
     for n in names:
-        s = _types_source() if n == "typesdata" else (PKG / (n + ".py")).read_text(encoding="utf-8")
+        s = _types_source() if n == "typesdata" else (Path(eqcal_table) if (n == "eq_cal_tables" and eqcal_table) else PKG / (n + ".py")).read_text(encoding="utf-8")
         s = _apply_markers(s, debug, n, live_model)
         if live_model and n != "typesdata":
             # `from __future__` is only legal at the top of a file; the bundle is one file, so drop it
@@ -351,10 +369,11 @@ def main(argv=None):
     ap.add_argument("--flags", default="")
     ap.add_argument("--name", default=None)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--eqcal-table", default=None, help="a generated eq_cal table module used in place of s9/eq_cal_tables.py (experiment builds)")
     a = ap.parse_args(argv)
     try:
         flags = parse_flags(a.flags)
-        text, digest = build(a.debug, a.old_seeding, a.with_tracker, flags, a.live_model)
+        text, digest = build(a.debug, a.old_seeding, a.with_tracker, flags, a.live_model, a.eqcal_table)
     except BundleError as e:
         print("bundle error: %s" % e, file=sys.stderr)
         return 1

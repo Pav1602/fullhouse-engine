@@ -563,3 +563,92 @@ Command: `tests/test_ev_postflop.py` (P1); arms via `results/experiments/ev3/que
 Seeds: 601-620 (shifted 601-610).
 Result: P1 passes (0 of 10,405 differ). P2-P5 not finished; first set of P4 runs voided (key design changed).
 Decision: pending the queue.
+
+## 2026-12-16 ev_hold diagnosis: why ev5b lost at the crude re-raisers table (ev-engine-v3.md, D1, D3, D4)
+Question: why did `ev5b` (`ev_hold`) lose at the crude re-raisers table?
+Command: `run_arm3.py h_ev5b_crude results/experiments/ev3/frozen/ev5b_debug develop_mirror_atlas_reraise --seeds 101-120`; `analyze_d1.py` (`d1_table.txt`); D3/D4 `analyze_d34.py`.
+Seeds: 101-120.
+Result: D1, node (i) only: 10 firings, mean f 0.167, opponent fold 0.10 / call 0.90, predicted e 0.558, won 0 of 9 when called, net -10,155 per firing, -1.97 BB/100. Nodes (ii) and (iii) 0 firings. D3 (house and reference): ev5 -2.0 [-4.6, +0.7]; ev5b -1.6 [-4.1, +0.9]. D4 (ev5a): mirror ev2g +6.3 [+3.5, +9.2]; none below -2.
+Decision (coordinator): the specification was wrong (a share of the opening range read as a share of all hands); version 2 uses f times the opening share, under test as `ev6` and `ev6b`.
+Note conflict: the note's verdict says the diagnosis points to realised equity at matched firings, hold v2 was not built, and `ev6` and `ev6b` were not made.
+
+## 2026-12-16 Container test of ev5a on real entries (real-code-bench-2.md, "ev5a against ev3g")
+Question: does `ev_rr4_sq` alone (`ev5a`) cost chips against `ev3g` on real entries in containers?
+Command: `results/experiments/realcode2/ev5a/run_ev5a.sh`, `run_ev5a_twins.sh`; report `report_ev5a.py`.
+Seeds: 73-96 (fresh; 24 per arm); docker-pool, 400 hands, six rotations.
+Result (ev5a minus ev3g, BB/100 [95%]): TOUGH -2.4 [-7.1, +1.8] (ev5a +59.0, ev3g +61.3); SOFT -2.3 [-6.3, +1.5] (ev5a +67.4, ev3g +69.8). 0 failed matches; 0 bot errors.
+Bar (not below -3 on each table): PASS on both, point estimates about -2.
+Decision (coordinator): passes the bar of -3 but reads about -2 on both tables; not adopted; a version that reads the squeezer's frequency is being built.
+
+## 2026-12-16 Ghosts of the seven top finishers (real-data-finals-logs.md)
+Question: how does `ev3g` do against ghost tables built from the seven top-result bots, and how do the top bots play?
+Command: `results/ghost/finals/top7_run.py`, `top7_analyze.py`; inventory `inventory.py`, `habits.py`.
+Seeds: 501+i (21 seeds; lineup i of 21 combinations); 6 rotations; 400 hands; subprocess; 0 failed.
+Result (BB/100 [95%]): base +21.7 [+13.4, +30.4], bust 38.9%; ev3g +49.4 [+41.4, +58.0], bust 27.0%; ev3g minus base +27.7 [+17.5, +38.1]. The top bots open first about 0.49 of the time against the rest's 0.16 (p 0.001).
+Decision (coordinator): measurement only.
+
+## 2026-12-16 EV formula audit, offline re-scoring (ev-formula-audit.md)
+Question: do the rules' value tables and probabilities reproduce the stored rows they were built from?
+Command: `.venv/bin/python results/experiments/ev_audit/<name>.py` (script names per finding); offline, no sandbox run, no bot code changed.
+Seeds: stored runs (seeds 1-10 for the replay of finding 1).
+Result: rung one's formula returns 62-73% of the measured V_fold on 147,373 house rows; replay +6.2 BB/100 house, -4.5 reference. Steal: five cells have V_cont above zero, so it fires at any Q; 120 steals after hand 300 at the two mirror tables came from those cells, four lost 200 to 250 chips each time. Eight certain errors and four modelling choices are listed in the note; no interval is given for the corrections.
+Decision (coordinator): corrections built behind flags, bars C1 to C5 fixed, under test (the bars are not listed in the note).
+
+## 2026-12-16 Forecast field kit and the twelve rival bots (pool/forecast/KIT/README.md; pool/forecast/t*/DESIGN.md)
+Question: what are the twelve rival bots, and how is the forecast field split?
+Command: none; design files read. Run results: not stated in note.
+Seeds: not stated in note.
+Result: t01 theory charts, no stats; t02 adaptive, action-log ranges; t03 Gunslinger/goku rebuild, equity vs ranges; t04 counter-exploits of finalists' leaks; t05 anti-aggression by bot_id; t06 Monte Carlo EV per size; t07 survivor, Chen ranges; t08 solved push/fold and CFR+ preflop; t09 loose-aggressive c-bets; t10 tight, no bluffs; t11 chart, value betting; t12 Chen score, bluffs folders.
+Decision (coordinator): split fixed before any match: develop t01, t03, t05, t06, t08, t09, t11, t12 and one real 2027 entrant's bot; validation t02, t04, t07, t10; container runs started. (The 2027 entrant and the container start are not in the design files: not stated in note.)
+
+## 2026-12-16 Forecast field, container: our build against forecast bots (forecast-field-v1.md, Parts 1-4)
+Question: how do ev3g and ev2g do against the forecast field (Parts 2 and 4), and how do the twelve bots rank without us (Part 3)?
+Command: `results/experiments/forecast/fc.py`, `fcworker.py`, `mk_part*.py`, `fcreport.py`, `part3_report.py`; docker-pool, 400 hands.
+Seeds: Part 2 101-124 (288 matches); Part 3 201-230 (30 tables, 15 matches each); Part 4 301-324 (288 matches).
+Result: Part 2 ev3g minus ev2g -0.6 [-6.8, +6.0] (ev3g +14.4, ev2g +15.1). Part 3 top: t02 +44.8 [+21.6, +67.1] (validation bot); develop top five t09 +12.3, t08 +7.7, t03 +6.4, t01 +0.8, t06 -5.0; no interval separates ranks 2 to 11. Part 4 tough table ev3g minus ev2g +6.2 [+1.0, +11.2]. The entrant `aurelien_v2` was not qualified: 246 of 328 decisions timed out.
+Decision (coordinator): the comparison was against `ev2g`, not last season's bot, so the fixed reading is still open; skantbot8, `ev4` and `ev3sc` arms queued.
+
+## 2026-12-16 Forecast autopsy from records, sections F1 and F2 (forecast-autopsy.md)
+Question: where does ev3g lose chips and bust, and is a stack's value field-dependent (F1)? Does the re-raised open leak (F2)?
+Command: `nice -n 19 .venv/bin/python results/experiments/forecast/autopsy/autopsy.py`; stored records only, no new matches.
+Seeds: fp2 101-124 (144 matches per arm); fp4 301-324 (144 matches per arm).
+Result: re-raised opens 6.9 (fp2) and 8.7 (fp4) per 100 hero hands; hero folds 83% and 82% of them; net of re-raised opens -4.8 and -4.1 per 100 hero hands. F1 e* for s=50, hands 0-49: .37 [.19, .57] (fp2 and fp4 pooled). F2 what-if (drop opens): fp2 +1.71, fp4 -0.99, pooled +0.54 BB/100.
+Decision (coordinator): the value of a stack depends on the field, so no survival margin fitted on last season's tables; the open-then-fold leak is to be fixed in the answer to the re-raise, not by opening less.
+
+## 2026-12-16 Bust autopsy of ev3g, phase 1 (bust-autopsy-ev3g.md)
+Question: which decisions commit the stack in fatal hands, and would a cautious rule at those decisions pay?
+Command: `results/experiments/bust/` (`driver.py jobs_record.json raw 2`, `classify.py`, `analyze_cf.py`, `analyze_rules.py`).
+Seeds: deck seeds 201-206, 6 rotations; 324 matches (4 ghost and 5 house tables); 69 busts (21.3%).
+Result: 194 fatal hands; rule (a) calls with bot's own equity +1.01 [-1.63, +3.57] (fail); rule (b) raises and shoves with bot's equity +1.73 [-0.04, +3.60] (fail). With true equity as ceiling: (a) +9.76 [+6.24, +13.24]; (b) +5.47 [+2.40, +8.59]. Hindsight forced-fold upper bound: +81.6 [+57.4, +108.0] over 189 hands.
+Decision (coordinator): no rule passes with the bot's own equity estimate; phase 2 prices better estimates, with and without a survival margin.
+
+## 2026-12-16 Postflop pricing, Rules A and B (postflop-pricing.md)
+Question: does defending by bettor frequency (Rule A) or charging callers (Rule B) add chips, priced by exact counterfactual?
+Command: `pp_run.py base 301 316` (stopped at 306), `pp_extract.py 2`, `pp_rules.py`, `chain.sh`, `pp_analyze.py`; pricing only.
+Seeds: 301-306 (six seeds, six rotations, 360 matches, 117,067 hero hands); Rule B on house tables only.
+Result (BB/100 [95%]): A1 +1.64 [-0.41, +3.54] (closed); A2 +2.11 [+0.06, +4.04] (house +2.72, reference -0.30); B measured house +15.71 [10.89, 20.91], pooled not run; crude Bc house +2.76 [0.90, 4.29].
+Decision (coordinator): Rule A version 2 passes thinly and is folded into the shared equity table; Rule B parked.
+
+## 2026-12-16 Preflop solver, stages 1 and 2 (preflop-solver.md)
+Question: do the offline push-or-fold tables and the 15-30 BB game hold up, and does the bot gain from the shove-or-fold tables (`pushfold`)?
+Command: `tools/solver/` (`pfsolve.c`, `hu.py`, `pfsolve2.c`, `run_all.py`, `chart_check.py`); bot test per `bench/analysis.txt`.
+Seeds: bot test 101-120; 6 develop tables, 400 hands, subprocess.
+Result: stage 1 best-response gain PASS everywhere (worst 0.00087 to 0.00383 BB); heads-up chart check FAIL on the letter (3 of 8 cells). Bot test B minus A: P1 (three short tables pooled) -0.28 [-0.68, +0.13] FAIL; P2 PASS (point estimates -0.43 to +0.40); P3 PASS (0 errors, seats sum to zero).
+Decision (coordinator): tables sound, P1 fails, `pushfold` stays off; stage 3 on hold.
+
+## 2026-12-16 Phase profile and recount of real logs (phase-profile.md)
+Question: how do players dealt in and hero stack depth shape the results, and how often do 800-hand matches end with five busts?
+Command: `.venv/bin/python -I results/experiments/phase/a_real.py`, `a_analyze.py`; `b_phase.py`; `c_short.py`; stored records only.
+Seeds: real logs (81 files; 63 matches with six bots); bench records of ev3g.
+Result: 800-hand matches with exactly 5 busts: 38 of 53 (25 of 35 official); the "30 of 41" claim does not reproduce. Winner's profit at 2 or 3 players: 56%. Short-stack re-raises (30 BB or less) +2.58 BB per 100 hero hands total, +3.80 over folding; no cost shows.
+Decision (coordinator): the "30 of 41" claim is replaced by 38 of 53; short-stack rule parked (no measurable cost on the bench); endgame bench started (not stated in note).
+
+## 2026-12-16 Research round 6: endgame, ruin, blind and showdown (r6_endgame_ruin_blind_showdown.md)
+Question: what do web sources add on deep heads-up, survival, learning from outcomes and card-free variance reduction?
+Command: web research; no runs. Sources graded PAGE, SNIPPET or X in the note.
+Seeds: not applicable.
+Result (derived from sources): call needs equity 52.4% (5 bb/100 edge, 200 hands, 100 bb) and 58.3% (10 bb/100, 400 hands, 100 bb). A 4-response portfolio beat each single response by at least 19.9% (732.5 vs 368.7 mbb/h against matched mimics); a 13-response one did worse.
+Decision (coordinator): nothing to build from it directly.
+
+## Endgame bench (HU 300/100 BB, 3-handed 200 BB)
+Question: level of ev3g and skantbot8 in the endgame. `results/experiments/fmt2/endgame_run.py`, seeds 801-810 / 801-805 / 801-806, 1,584 matches, 0 errors. Result in `docs/season2/notes/format-robustness.md` "Endgame bench": HU 300 BB all families ev3g +57.6, skantbot8 +34.8; one opponent beats ev3g (HU 100 BB t06_equity). Measurement, no bar.

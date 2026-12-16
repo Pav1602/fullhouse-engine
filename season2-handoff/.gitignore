@@ -61,3 +61,8 @@ bench/contract/recordings_2027/
 
 # Copied system helper binaries for the rootless container
 sandbox_local/bin/
+
+# intermediate bundles and results that list our own open holes (local only)
+results/experiments/eqcal/builds/
+results/experiments/mirror_x01/
+docs/season2/notes/mirror-x01.md

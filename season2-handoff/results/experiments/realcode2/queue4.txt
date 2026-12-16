@@ -1,0 +1,4 @@
+real ev8a_dbg results/experiments/ev3/frozen/ev8a_debug
+fc ev8a results/experiments/ev3/frozen/ev8a_debug
+real ev4p_dbg results/experiments/ev3/frozen/ev4p_debug
+real ev7b_dbg results/experiments/ev3/frozen/ev7b_debug

@@ -12,8 +12,8 @@ sys.path.insert(0, str(S2))
 from bench.runner import MatchSpec, run_specs, dedupe_ids      # noqa: E402
 from bench.scenarios import lineup, load_registry              # noqa: E402
 
-FILES = ["mirror_v0", "mirror_v1", "ghost_v0", "house_v0", "ghost_shift_v0"]
-MIRROR_FIXED = {"develop_mirror_ev2g", "develop_mirror_atlas_reraise", "develop_mirror_atlas_fourbet", "develop_mirror_defender_call", "develop_mirror_defender_raise", "develop_mirror_atlas_steal_all", "develop_mirror_base_flags_off", "develop_mirror_sticky_reraiser", "develop_mirror_ev3_rr_min_ind_debug", "develop_mirror_ev3g_debug", "develop_mirror_ev5a_debug", "develop_mirror_ev5b_debug", "develop_mirror_ev6_debug", "develop_mirror_ev6b_debug"}
+FILES = ["mirror_v0", "mirror_v1", "ghost_v0", "house_v0", "ghost_shift_v0", "forecast_ev7_v0"]
+MIRROR_FIXED = {"develop_mirror_ev2g", "develop_mirror_atlas_reraise", "develop_mirror_atlas_fourbet", "develop_mirror_defender_call", "develop_mirror_defender_raise", "develop_mirror_atlas_steal_all", "develop_mirror_base_flags_off", "develop_mirror_sticky_reraiser", "develop_mirror_ev3_rr_min_ind_debug", "develop_mirror_ev3g_debug", "develop_mirror_ev5a_debug", "develop_mirror_ev5b_debug", "develop_mirror_ev6_debug", "develop_mirror_ev6b_debug", "develop_mirror_ev7_debug", "develop_mirror_ev7b_debug"}
 GROUPS = {"shift123": ["develop_shift%d_%s" % (k, n) for k in (1, 2, 3) for n in ("field", "loose", "tight", "aggressive")],
           "ghost4": ["develop_ghost_field", "develop_ghost_loose", "develop_ghost_tight", "develop_ghost_aggressive"],
           "house5ref": ["develop_one_neutral", "develop_one_tight", "develop_one_loose", "develop_one_aggressive", "develop_mixed", "reference_bots"]}
@@ -30,6 +30,8 @@ def scenarios():
 
 
 def wait_load(limit=24, log=sys.stderr):
+    if os.environ.get("ARM_NO_GATE"):          # fixed cap per worker (2 matches), no load gate
+        return
     while float(open("/proc/loadavg").read().split()[0]) >= limit:
         print("load %s >= %d, waiting" % (open("/proc/loadavg").read().split()[0], limit), file=log, flush=True)
         time.sleep(30)

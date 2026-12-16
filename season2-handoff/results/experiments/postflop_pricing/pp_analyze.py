@@ -30,7 +30,7 @@ def main():
         cache = {}
         bad = defaultdict(int)
         for m in meta:
-            if m["seed"] not in SEEDS:
+            if m["seed"] not in SEEDS or (rule in ("B", "Bc") and m["family"] != "house"):
                 continue
             if m["pass"] > 2:
                 bad["pass3_dropped"] += 1; continue
@@ -83,23 +83,27 @@ def main():
     for rule, (res, bad) in rows_all.items():
         print("\n=== %s  priced decisions %d  dropped %s  fidelity(non-forced hands identical) %d/%d" % (rule, len(res), bad, fid[rule][0], fid[rule][1]))
         print("per table family: changed per 100 hands | mean chips per changed | BB/100 [95%]")
-        for fam in ("pooled", "ghost", "house", "ref"):
+        for fam in (("house",) if rule in ("B", "Bc") else ("pooled", "ghost", "house", "ref")):
             print("  %-7s %s" % (fam, fmt(stat(res, fam, lambda r: True))))
         for name, key in (("street", lambda r: r["street"]), ("players in pot", lambda r: "2" if r["npot"] == 2 else ("3" if r["npot"] == 3 else "4+"))):
             print(" by", name, "(BB/100 contributions, denominators = all hero hands)")
             for v in sorted({key(r) for r in res}):
-                print("  %-7s " % v + " || ".join("%s %s" % (fam[:5], fmt(stat(res, fam, lambda r, v=v: key(r) == v))) for fam in ("pooled", "house")))
+                print("  %-7s " % v + " || ".join("%s %s" % (fam[:5], fmt(stat(res, fam, lambda r, v=v: key(r) == v))) for fam in (("house",) if rule in ("B", "Bc") else ("pooled", "house"))))
         if rule in ("A1", "A2"):
             print(" by bet size (share of pot), pooled / house")
             for v in ("lt50", "50_75", "ge75"):
-                print("  %-7s " % v + " || ".join("%s %s" % (fam[:5], fmt(stat(res, fam, lambda r, v=v: r["sgrp"] == v))) for fam in ("pooled", "house")))
+                print("  %-7s " % v + " || ".join("%s %s" % (fam[:5], fmt(stat(res, fam, lambda r, v=v: r["sgrp"] == v))) for fam in (("house",) if rule in ("B", "Bc") else ("pooled", "house"))))
             print(" by direction, pooled / house")
             for v in ("call", "fold"):
-                print("  base %-4s " % v + " || ".join("%s %s" % (fam[:5], fmt(stat(res, fam, lambda r, v=v: r["act"] == v))) for fam in ("pooled", "house")))
+                print("  base %-4s " % v + " || ".join("%s %s" % (fam[:5], fmt(stat(res, fam, lambda r, v=v: r["act"] == v))) for fam in (("house",) if rule in ("B", "Bc") else ("pooled", "house"))))
         else:
+            if rule == "B":
+                print(" by chosen size")
+                for v in ("pot", "p15", "allin"):
+                    print("  %-7s %s" % (v, fmt(stat(res, "house", lambda r, v=v: r["new"] == v))))
             print(" by bet vs raise, pooled / house")
             for v in (True, False):
-                print("  %-7s " % ("bet" if v else "raise") + " || ".join("%s %s" % (fam[:5], fmt(stat(res, fam, lambda r, v=v: r["is_bet"] == v))) for fam in ("pooled", "house")))
+                print("  %-7s " % ("bet" if v else "raise") + " || ".join("%s %s" % (fam[:5], fmt(stat(res, fam, lambda r, v=v: r["is_bet"] == v))) for fam in (("house",) if rule in ("B", "Bc") else ("pooled", "house"))))
 
 
 main()

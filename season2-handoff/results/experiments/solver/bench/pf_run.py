@@ -54,7 +54,10 @@ def build(variant, kind="main"):
     return specs
 
 
-def wait_load(limit=24):
+def wait_load(limit=10**9):   # load gate removed by the coordinator (cap: 2 processes, nice 19)
+    return
+
+def _old_wait_load(limit=24):
     while float(open("/proc/loadavg").read().split()[0]) >= limit:
         print("load %s >= %d, waiting" % (open("/proc/loadavg").read().split()[0], limit), flush=True)
         time.sleep(30)
@@ -107,7 +110,7 @@ def main():
     if jl.exists():
         for line in jl.read_text().splitlines():
             r = json.loads(line)
-            if r["status"] == "ok":
+            if r["status"] == "ok" and not any(r["bot_errors"].values()):
                 done[r["key"]] = r
     specs = build(a.variant, a.kind)
     todo = [s for s in specs if s.key() not in done]
@@ -115,15 +118,18 @@ def main():
     wr = rd / "work"
     for i in range(0, len(todo), a.chunk):
         wait_load()
-        with ThreadPoolExecutor(max_workers=min(a.workers, 6)) as ex:
+        with ThreadPoolExecutor(max_workers=min(a.workers, 2)) as ex:
             recs = list(ex.map(lambda s: run_one(s, wr), todo[i:i + a.chunk]))
         with open(jl, "a") as f:
             for r in recs:
+                if r["status"] == "ok" and any(r["bot_errors"].values()):       # excluded; stays in todo for a re-run on the next pass
+                    with open(rd / "excluded.jsonl", "a") as ef: ef.write(json.dumps({"key": r["key"], "errors": r["bot_errors"], "match_id": r["spec"]["match_id"], "arm": r["spec"]["tag"]["arm"]}) + "\n")
+                    continue
                 f.write(json.dumps(r) + "\n")
         print("chunk", i // a.chunk + 1, "of", -(-len(todo) // a.chunk), time.strftime("%H:%M:%S"), "bad", sum(r["status"] != "ok" for r in recs), flush=True)
     shutil.rmtree(wr, ignore_errors=True)
     allr = [json.loads(l) for l in jl.read_text().splitlines()]
-    byk = {r["key"]: r for r in allr if r["status"] == "ok"}
+    byk = {r["key"]: r for r in allr if r["status"] == "ok" and not any(r["bot_errors"].values())}
     with gzip.open(rd / "matches.jsonl.gz", "wt") as f:
         for r in byk.values():
             f.write(json.dumps(r) + "\n")

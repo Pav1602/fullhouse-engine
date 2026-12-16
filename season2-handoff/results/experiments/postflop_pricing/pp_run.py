@@ -8,7 +8,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 S2 = HERE.parents[2]
 PY = str(S2 / ".venv/bin/python")
-ENV = {**os.environ, "PYTHONHASHSEED": "0", "PYTHONPATH": str(S2)}; ENV.pop("SKANT_MATCH_ID", None)
+ENV = {**os.environ, "PP_LOG": "keep", "PYTHONHASHSEED": "0", "PYTHONPATH": str(S2)}; ENV.pop("SKANT_MATCH_ID", None)
 
 
 def load():
@@ -16,7 +16,7 @@ def load():
 
 
 def run(cmd, out):
-    while load() >= 24:
+    while False:
         time.sleep(20)
     t = subprocess.run(["nice", "-n", "19"] + cmd, cwd=str(HERE), env=ENV, capture_output=True, text=True, timeout=3600)
     if t.returncode or not Path(out).exists():
@@ -38,7 +38,7 @@ def main():
                 jobs.append(([PY, "pp_worker.py", str(sf), str(out), "base"], str(out)))
     else:
         rule, ps = sys.argv[2], sys.argv[3]
-        d = HERE / "forced" / ("%s_p%s" % (rule, ps))
+        d = HERE / os.environ.get("FORCED_DIR", "forced") / ("%s_p%s" % (rule, ps))
         (HERE / "cf" / ("%s_p%s" % (rule, ps))).mkdir(parents=True, exist_ok=True)
         for f in sorted(d.glob("*.json")):
             mid = f.stem
@@ -49,8 +49,23 @@ def main():
     jobs.sort(key=lambda j: (int(re.search(r"_s(\d+)_r", j[1]).group(1)), j[1]))   # seed-major: whatever finishes is a balanced set of seeds
     print(len(jobs), "jobs", flush=True)
     t0 = time.time()
-    with ThreadPoolExecutor(3) as ex:
-        list(ex.map(lambda j: run(*j), jobs))
+    import gzip
+    for attempt in range(3):
+        with ThreadPoolExecutor(1) as ex:
+            list(ex.map(lambda j: run(*j), jobs))
+        redo = []
+        for j in jobs:                       # a match in which any seat had an error or time-out is excluded and re-run
+            try:
+                d = json.load(gzip.open(j[1], "rt")); e = any(v for v in d["errors"].values())
+            except Exception:
+                e = True
+            if e:
+                Path(j[1]).unlink(missing_ok=True); redo.append(j)
+        with open(HERE / "logs" / "error_reruns.log", "a") as lf:
+            lf.write("%s attempt %d: %d of %d matches had an error or time-out and were re-run\n" % (sys.argv[1:], attempt, len(redo), len(jobs)))
+        jobs = redo
+        if not jobs:
+            break
     print("done %.0fs" % (time.time() - t0), flush=True)
 
 

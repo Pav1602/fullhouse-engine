@@ -75,14 +75,18 @@ def main():
         log = []
         dealer = 0
         hands_out = []
+        last_forced = max(forced) if forced else -1
         for hand_num in range(spec.hands):
+            if mode == "cf" and hand_num > last_forced:
+                break
             if mode == "cf":
                 if hand_num >= len(base["hands"]):
                     break
                 bh = base["hands"][hand_num]
                 stacks = dict(bh["start_all"])
                 e = E[hand_num - 1] if hand_num > 0 else 0
-                log = [dict(x) for x in L[max(0, e - 200):e]]
+                if os.environ.get("PP_LOG") != "keep" or hand_num == 0:
+                    log = [dict(x) for x in L[max(0, e - 200):e]]
                 alive_expected = bh["alive"]
             alive = [b for b in ids if stacks[b] > 0]
             if len(alive) < 2:

@@ -1,0 +1,211 @@
+{
+ "name": "forecast_dev_v1",
+ "split": "develop",
+ "pool": [
+  "t01_theory",
+  "t03_rebuild",
+  "t05_antiaggro",
+  "t06_equity",
+  "t08_tables",
+  "t09_pressure",
+  "t11_weekend_a",
+  "t12_weekend_b"
+ ],
+ "seeds": [
+  101,
+  102,
+  103,
+  104,
+  105,
+  106,
+  107,
+  108,
+  109,
+  110,
+  111,
+  112,
+  113,
+  114,
+  115,
+  116,
+  117,
+  118,
+  119,
+  120,
+  121,
+  122,
+  123,
+  124
+ ],
+ "rule": "Part 2 lineups and specs. Rule: for seed s, rng = random.Random(int(sha256(\"forecast_dev_v1|<s>\")[:8], 16)); lineup = rng.sample(sorted(qualified develop bots), 5) (order = seat order before the hero is inserted).",
+ "lineups": {
+  "101": [
+   "t11_weekend_a",
+   "t06_equity",
+   "t12_weekend_b",
+   "t05_antiaggro",
+   "t01_theory"
+  ],
+  "102": [
+   "t12_weekend_b",
+   "t05_antiaggro",
+   "t11_weekend_a",
+   "t08_tables",
+   "t01_theory"
+  ],
+  "103": [
+   "t05_antiaggro",
+   "t08_tables",
+   "t01_theory",
+   "t06_equity",
+   "t03_rebuild"
+  ],
+  "104": [
+   "t09_pressure",
+   "t12_weekend_b",
+   "t03_rebuild",
+   "t05_antiaggro",
+   "t08_tables"
+  ],
+  "105": [
+   "t09_pressure",
+   "t01_theory",
+   "t06_equity",
+   "t11_weekend_a",
+   "t12_weekend_b"
+  ],
+  "106": [
+   "t09_pressure",
+   "t08_tables",
+   "t05_antiaggro",
+   "t03_rebuild",
+   "t01_theory"
+  ],
+  "107": [
+   "t06_equity",
+   "t12_weekend_b",
+   "t09_pressure",
+   "t11_weekend_a",
+   "t03_rebuild"
+  ],
+  "108": [
+   "t09_pressure",
+   "t05_antiaggro",
+   "t11_weekend_a",
+   "t03_rebuild",
+   "t12_weekend_b"
+  ],
+  "109": [
+   "t06_equity",
+   "t01_theory",
+   "t03_rebuild",
+   "t12_weekend_b",
+   "t09_pressure"
+  ],
+  "110": [
+   "t08_tables",
+   "t12_weekend_b",
+   "t03_rebuild",
+   "t11_weekend_a",
+   "t05_antiaggro"
+  ],
+  "111": [
+   "t06_equity",
+   "t09_pressure",
+   "t03_rebuild",
+   "t11_weekend_a",
+   "t05_antiaggro"
+  ],
+  "112": [
+   "t09_pressure",
+   "t06_equity",
+   "t08_tables",
+   "t03_rebuild",
+   "t11_weekend_a"
+  ],
+  "113": [
+   "t09_pressure",
+   "t05_antiaggro",
+   "t11_weekend_a",
+   "t06_equity",
+   "t12_weekend_b"
+  ],
+  "114": [
+   "t01_theory",
+   "t08_tables",
+   "t11_weekend_a",
+   "t06_equity",
+   "t09_pressure"
+  ],
+  "115": [
+   "t12_weekend_b",
+   "t01_theory",
+   "t05_antiaggro",
+   "t08_tables",
+   "t03_rebuild"
+  ],
+  "116": [
+   "t03_rebuild",
+   "t06_equity",
+   "t09_pressure",
+   "t08_tables",
+   "t05_antiaggro"
+  ],
+  "117": [
+   "t08_tables",
+   "t03_rebuild",
+   "t11_weekend_a",
+   "t01_theory",
+   "t12_weekend_b"
+  ],
+  "118": [
+   "t06_equity",
+   "t03_rebuild",
+   "t01_theory",
+   "t09_pressure",
+   "t11_weekend_a"
+  ],
+  "119": [
+   "t12_weekend_b",
+   "t03_rebuild",
+   "t08_tables",
+   "t06_equity",
+   "t01_theory"
+  ],
+  "120": [
+   "t05_antiaggro",
+   "t09_pressure",
+   "t12_weekend_b",
+   "t08_tables",
+   "t01_theory"
+  ],
+  "121": [
+   "t05_antiaggro",
+   "t09_pressure",
+   "t08_tables",
+   "t12_weekend_b",
+   "t01_theory"
+  ],
+  "122": [
+   "t08_tables",
+   "t06_equity",
+   "t03_rebuild",
+   "t01_theory",
+   "t11_weekend_a"
+  ],
+  "123": [
+   "t12_weekend_b",
+   "t08_tables",
+   "t09_pressure",
+   "t03_rebuild",
+   "t06_equity"
+  ],
+  "124": [
+   "t08_tables",
+   "t12_weekend_b",
+   "t06_equity",
+   "t11_weekend_a",
+   "t09_pressure"
+  ]
+ }
+}

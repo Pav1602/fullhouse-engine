@@ -1,0 +1,19 @@
+Rule for choosing between ev4 and ev4p, written 2026-12-16 16:21:43 before any match of either build on the ghost, house, reference or mirror tables has run
+(seen so far: the shifted tables only, ev4p minus ev4 pooled -0.8 [-3.7, +2.3] BB/100 over 120 clusters).
+
+The machine runs about 20 matches a minute at the cap of 3, so only ONE of the two builds gets the house and mirror arms.
+Statistic: the paired difference ev4p minus ev4, pooled over every (table, seed) cluster of the shifted tables (120 clusters, seeds 701-710), the ghost tables (80, seeds 701-720)
+and the reference table (20, seeds 701-720), from results/experiments/ev4/analyze4.py.
+  - point estimate above zero: ev4p is the candidate; it gets the five house tables and the five mirror tables, ev4 does not;
+  - otherwise: ev4 is the candidate (the simpler rule: no pooled prior), and ev4p is reported on the shifted, ghost and reference tables only.
+Bar C3 is then read for the candidate alone, as the task says ("for the build you would ship, chosen by these same runs").
+
+Applied 2026-12-16 17:20:59, before any match of ev4 or ev4p on the house or mirror tables:
+  statistic = -0.1 [-2.2, +1.8] BB/100 over 220 clusters -> the rule's candidate is ev4.
+  By family: shifted -0.8 [-3.7, +2.3] (120), ghost -0.2 [-3.1, +2.8] (80), reference +3.7 [+0.8, +7.2] (20).
+DEVIATION, with the reason. The rule's candidate fails a C3 bar where it has been measured (ev4 minus ev3g on the reference table -4.9 [-13.5, +3.7], bar -4), and the other
+build leads it there with an interval above zero. The reason is known: the reference openers never fold to the minimum re-raise (0 folds in the 1,179 fit rows of
+results/experiments/probe_reraise/attempts_R1.csv), v13's lower bar pays for more losing probes per opener at the 0.647 prior, and v13p's prior pooled over the table's other
+openers stops them. On the other 200 clusters the two builds cannot differ systematically, so the pooled statistic was mostly noise: the rule was badly made.
+So BOTH builds get the house and mirror arms (about 1,200 more matches). Final pick, fixed now: the build that passes C3 in full if only one does; if both or neither pass,
+the one with the higher pooled paired difference against ev3g over every cluster of C2 (steps 0 to 3) and C3. Both readings are reported.

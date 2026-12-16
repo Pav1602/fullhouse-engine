@@ -65,6 +65,7 @@ from typing import Optional, Dict, List, Tuple
 from s9.budget import expired as _budget_expired
 from s9.rng import decision_random as _s9_decision_random
 from s9.features import stack_from_game_on as _sfg_on
+from s9.features import seated_count_on as _seated_on
 try:        # fmt_from_game (s9/fmt.py): bundled only with the flag; flag off or module absent = the 2026 constants and six-seat names
     from s9.fmt import blinds_bb as _fmt_blinds_bb, position_name as _fmt_position_name
 except ImportError:
@@ -1343,6 +1344,8 @@ def decide_preflop_6max(state: dict, position: str, hand: str, cfg: Config,
     log = state.get("action_log", [])
     stack_bb = state["your_stack"] / _bb(state)
     n_active = sum(1 for p in state["players"] if not p.get("is_folded"))
+    if _seated_on():        # seated_count: players dealt into the hand, not players still unfolded (heads-up branch, field widening)
+        n_active = len(state["players"])
 
     # === HEADS-UP BRANCH ===
     if n_active == 2:
@@ -1908,6 +1911,8 @@ def decide_postflop(state: dict, position: str, cfg: Config,
     else:
         eq = equity_vs_random(hole, board, n_sims=n_sims, n_opp=min(n_opp, 3), rng=rng)
     LAST_EQ[:] = [state.get("hand_id"), street, len(log), eq]      # read by s9/ev_postflop.py (the base's own showdown-equity estimate of this decision)
+    if _EQ_SUB[0] is not None:          # s9/eq_cal.py (eq_cal=sub) re-runs this decision with its calibrated equity; None in every other call
+        eq = _EQ_SUB[0]
 
     texture = board_texture(board)
     in_position = position in ("CO", "BTN")
@@ -2098,6 +2103,25 @@ def decide_postflop(state: dict, position: str, cfg: Config,
     branch_fired = 'decide_postflop_1930'
     _log_decision(state, branch_fired, locals())
     return _action_to_return
+
+
+_EQ_SUB = [None]        # equity override for rerun_postflop_with_eq only
+
+
+def rerun_postflop_with_eq(state, eq):
+    """s9/eq_cal.py (eq_cal=sub): decide_postflop again on the same request with its equity estimate replaced by `eq`. The private
+    rng gives the same stream on every call within one decision and the equity cache is emptied first, so only the equity differs.
+    LAST_EQ and the cache are restored afterwards."""
+    global _EQUITY_CACHE
+    saved_eq, saved_cache = list(LAST_EQ), _EQUITY_CACHE
+    _EQUITY_CACHE = {}
+    _EQ_SUB[0] = float(eq)
+    try:
+        return decide_postflop(state, get_position_label(state), CONFIG, get_hand_rng(state))
+    finally:
+        _EQ_SUB[0] = None
+        _EQUITY_CACHE = saved_cache
+        LAST_EQ[:] = saved_eq
 
 
 # ============================================================================

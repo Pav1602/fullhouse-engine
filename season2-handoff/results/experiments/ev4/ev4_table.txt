@@ -1,0 +1,70 @@
+matches excluded for a seat time-out or error and re-run: 0 (results/experiments/ev4/excluded.jsonl); still bad after the re-runs: 0
+
+C2  shifted ghost tables, seeds 701-710, build minus ev3g, BB/100 [95%]   (bar: step 1 at least +3 with the interval above zero)
+  ev4   step 0 (ghost tables, seeds 701-720) 3.2 [-1.6, 7.8] (80 clusters) | step 1 3.7 [-2.8, 10.4] (40 clusters) | step 2 1.9 [-4.8, 8.7] (40 clusters) | step 3 -0.7 [-6.6, 5.4] (40 clusters)
+        C2 FAIL
+  ev4p  step 0 (ghost tables, seeds 701-720) 3.0 [-1.4, 7.5] (80 clusters) | step 1 -2.1 [-8.9, 4.9] (40 clusters) | step 2 3.6 [-3.5, 10.8] (40 clusters) | step 3 1.3 [-3.8, 6.3] (40 clusters)
+        C2 FAIL
+  ev4p minus ev4, shifted tables pooled: -0.8 [-3.7, 2.3] (120 clusters)
+  choice statistic, ev4p minus ev4 over the shifted, ghost and reference tables: -0.1 [-2.2, 1.8] (220 clusters) -> candidate ev4
+        by family: ghost -0.2 [-3.1, 2.8] (80 clusters) | reference 3.7 [0.8, 7.2] (20 clusters)
+
+C3  no harm, build minus ev3g, seeds 701-720   (bars: ghost pooled, house + reference pooled, each mirror table not below -2; reference alone not below -4)
+  ev4   ghost pooled 3.2 [-1.6, 7.8] (80 clusters) | house + reference 3.1 [-0.9, 7.2] (120 clusters) | house alone 4.7 [0.3, 9.2] (100 clusters) | reference alone -4.9 [-13.5, 3.7] (20 clusters)
+        mirror ev3g_debug                  -1.0 [-6.0, 3.7] (20 clusters)
+        mirror atlas_reraise               8.9 [4.1, 13.9] (20 clusters)
+        mirror defender_call               7.5 [0.0, 15.0] (20 clusters)
+        mirror defender_raise              -1.2 [-5.0, 2.5] (20 clusters)
+        mirror sticky_reraiser             2.5 [-12.5, 15.0] (20 clusters)
+        C3 FAIL
+  ev4p  ghost pooled 3.0 [-1.4, 7.5] (80 clusters) | house + reference 3.7 [-0.3, 7.7] (120 clusters) | house alone 4.6 [0.1, 9.2] (100 clusters) | reference alone -1.2 [-9.3, 6.6] (20 clusters)
+        mirror ev3g_debug                  -2.1 [-8.6, 4.4] (20 clusters)
+        mirror atlas_reraise               9.5 [4.1, 15.4] (20 clusters)
+        mirror defender_call               10.0 [0.0, 18.8] (20 clusters)
+        mirror defender_raise              -1.2 [-5.0, 2.5] (20 clusters)
+        mirror sticky_reraiser             2.5 [-12.5, 15.0] (20 clusters)
+        C3 FAIL
+  ev4   pooled over every cluster of C2 and C3: 2.8 [0.7, 4.8] (420 clusters)
+  ev4p  pooled over every cluster of C2 and C3: 2.8 [0.7, 4.8] (420 clusters)
+  ev4p minus ev4 over the same clusters: 0.0 [-1.3, 1.3] (420 clusters); mirror tables alone 0.4 [-1.3, 2.1] (100 clusters); house alone -0.0 [-3.1, 2.9] (100 clusters)
+
+C4  steals per 100 hands in hands 301-400 at the two mirror tables of finding 3   (bars: ev4b at most half of ev3g's; ev4b minus ev3g not below -1)
+  mirror ev2g                        ev3g 3.36 (330 steals) | ev4b 1.85 (172 steals) | ratio 0.55 | ev4b minus ev3g -6.5 [-15.0, 2.0] (20 clusters) | FAIL
+        hands   1-100: ev3g 5.17, ev4b 3.83
+        hands 101-200: ev3g 3.02, ev4b 2.56
+        hands 201-300: ev3g 2.71, ev4b 2.16
+        hands 301-400: ev3g 3.36, ev4b 1.85
+  mirror atlas_reraise               ev3g 3.26 (326 steals) | ev4b 4.22 (437 steals) | ratio 1.30 | ev4b minus ev3g 8.8 [4.7, 13.1] (20 clusters) | FAIL
+        hands   1-100: ev3g 6.84, ev4b 4.93
+        hands 101-200: ev3g 3.25, ev4b 3.29
+        hands 201-300: ev3g 2.86, ev4b 3.88
+        hands 301-400: ev3g 3.26, ev4b 4.22
+  C4 FAIL
+
+C5  counters of the corrected rules, hero, per 100 hero hands (count)   and each correction alone
+  ev4   shifted   rr.v13 17.31 (35024)  rr.v13.newfire 2.30 (4656)  rr.v13.newhold 0.01 (23)  rr.lv 17.37 (35145)  st.v3 31.31 (63371)  st.v3.newfire 2.11 (4272)  st.v3.newhold 1.77 (3586)  st.v3.split 48.51 (98168)  r4.c 6.13 (12396)  r4.c.allin 0.27 (543)  r4.c.capped 0.15 (307)  r4.c.newfire 0.23 (463)  rr.fired 7.34 (14853)  st.fired 10.88 (22021)  r4.fired 0.99 (2000)
+  ev4   ghost     rr.v13 19.87 (31907)  rr.v13.newfire 2.39 (3832)  rr.v13.newhold 0.00 (7)  rr.lv 20.08 (32246)  st.v3 35.27 (56638)  st.v3.newfire 1.68 (2698)  st.v3.newhold 2.69 (4326)  st.v3.split 58.24 (93531)  r4.c 2.85 (4571)  r4.c.allin 0.23 (369)  r4.c.capped 0.20 (327)  r4.c.newfire 0.05 (76)  rr.fired 15.26 (24501)  st.fired 18.16 (29168)  r4.fired 0.47 (759)
+  ev4   house     rr.v13 32.15 (63487)  rr.v13.newfire 2.08 (4107)  rr.lv 32.22 (63616)  st.v3 33.48 (66107)  st.v3.newfire 1.60 (3156)  st.v3.newhold 3.62 (7156)  st.v3.split 57.18 (112902)  r4.c 3.35 (6622)  r4.c.allin 0.20 (395)  r4.c.capped 0.19 (368)  r4.c.newfire 0.07 (133)  rr.fired 30.24 (59709)  st.fired 18.89 (37303)  r4.fired 0.40 (791)
+  ev4   reference rr.v13 8.11 (2146)  rr.v13.newfire 0.70 (184)  rr.lv 8.11 (2146)  st.v3 49.42 (13083)  st.v3.newfire 1.62 (429)  st.v3.newhold 4.70 (1243)  st.v3.split 83.42 (22084)  r4.c 2.78 (736)  r4.c.allin 0.56 (148)  r4.c.capped 0.26 (68)  r4.c.newfire 0.17 (45)  rr.fired 0.85 (226)  st.fired 33.24 (8800)  r4.fired 0.17 (45)
+  ev4   mirrors   rr.v13 17.33 (16999)  rr.v13.newfire 1.07 (1054)  rr.v13.newhold 0.02 (17)  rr.lv 17.42 (17086)  st.v3 31.89 (31286)  st.v3.newfire 1.68 (1648)  st.v3.newhold 1.86 (1821)  st.v3.split 54.57 (53536)  r4.c 15.42 (15125)  r4.c.allin 0.85 (833)  r4.c.capped 0.34 (333)  r4.c.newfire 0.27 (268)  rr.fired 8.42 (8257)  st.fired 3.20 (3136)  r4.fired 7.89 (7737)
+        C5 counters PASS
+  ev4p  shifted   rr.v13 17.26 (35886)  rr.v13.newfire 1.95 (4050)  rr.v13.newhold 0.02 (34)  rr.lv 17.31 (36003)  rr.pool 17.26 (35886)  rr.pool.obs 16.85 (35035)  st.v3 30.55 (63529)  st.v3.newfire 2.06 (4287)  st.v3.newhold 1.71 (3549)  st.v3.split 47.08 (97911)  r4.c 6.29 (13084)  r4.c.allin 0.26 (549)  r4.c.capped 0.15 (305)  r4.c.newfire 0.24 (500)  rr.fired 6.12 (12733)  st.fired 10.48 (21794)  r4.fired 1.05 (2193)
+  ev4p  ghost     rr.v13 20.30 (32720)  rr.v13.newfire 2.41 (3892)  rr.v13.newhold 0.01 (10)  rr.lv 20.53 (33093)  rr.pool 20.30 (32720)  rr.pool.obs 19.74 (31821)  st.v3 35.50 (57229)  st.v3.newfire 1.75 (2815)  st.v3.newhold 2.66 (4283)  st.v3.split 58.77 (94741)  r4.c 2.79 (4500)  r4.c.allin 0.23 (373)  r4.c.capped 0.21 (337)  r4.c.newfire 0.04 (66)  rr.fired 15.62 (25180)  st.fired 18.34 (29563)  r4.fired 0.41 (669)
+  ev4p  house     rr.v13 32.10 (63533)  rr.v13.newfire 1.74 (3448)  rr.v13.newhold 0.00 (2)  rr.lv 32.16 (63652)  rr.pool 32.10 (63533)  rr.pool.obs 31.74 (62826)  st.v3 33.56 (66413)  st.v3.newfire 1.64 (3248)  st.v3.newhold 3.61 (7145)  st.v3.split 57.34 (113490)  r4.c 3.39 (6701)  r4.c.allin 0.22 (434)  r4.c.capped 0.21 (413)  r4.c.newfire 0.06 (125)  rr.fired 30.55 (60464)  st.fired 19.04 (37693)  r4.fired 0.38 (753)
+  ev4p  reference rr.v13 8.11 (2210)  rr.v13.newfire 0.44 (121)  rr.lv 8.12 (2211)  rr.pool 8.11 (2210)  rr.pool.obs 2.74 (747)  st.v3 48.70 (13267)  st.v3.newfire 1.34 (366)  st.v3.newhold 4.29 (1169)  st.v3.split 82.11 (22368)  r4.c 2.84 (774)  r4.c.allin 0.57 (155)  r4.c.capped 0.26 (72)  r4.c.newfire 0.17 (47)  rr.fired 0.51 (140)  st.fired 32.77 (8926)  r4.fired 0.17 (47)
+  ev4p  mirrors   rr.v13 17.22 (16787)  rr.v13.newfire 0.98 (954)  rr.v13.newhold 0.02 (22)  rr.lv 17.30 (16866)  rr.pool 17.22 (16787)  rr.pool.obs 11.97 (11676)  st.v3 31.97 (31174)  st.v3.newfire 1.72 (1677)  st.v3.newhold 1.90 (1852)  st.v3.split 54.82 (53457)  r4.c 15.52 (15131)  r4.c.allin 0.90 (878)  r4.c.capped 0.37 (365)  r4.c.newfire 0.28 (269)  rr.fired 8.47 (8257)  st.fired 3.28 (3199)  r4.fired 7.88 (7688)
+        C5 counters PASS
+  each correction alone, minus ev3g (house and ghost tables seeds 701-710, reference table seeds 701-720):
+  ev4a  ev_reraise=v13     house pending | reference pending | ghost pending
+  ev4b  ev_steal=v3        house pending | reference pending | ghost pending
+  ev4c  ev_rr4=min:ind:c   house pending | reference pending | ghost pending
+
+Squeezed-pot rule (ev_rr4_sq): ev5a2 = v2 (the engine's weight), ev5a2m = v2m (the measured prior total); seeds 701-720, shifted tables 701-710
+  ev5a2  H1 crude squeezer minus base hero: against five ev3g pending -> against five ev5a2 pending   (bar: at most +10)  pending
+         minus ev3g: ghost pooled 0.6 [-0.6, 1.9] (80 clusters) | house + reference pending | shifted pooled pending   (bars: none below -2)
+         no harm pending
+         ghost tables, hero fires per 100 hands: ev5a2 0.082 (135 of 500 triggers; 115 held because x <= C0) | v1 (ev5a, stored arm d_ev5a, seeds 101-120) 0.208 (324 of 500 triggers) | ratio 0.39   (bar: at most 0.25)  FAIL
+  ev5a2m H1 crude squeezer minus base hero: against five ev3g pending -> against five ev5a2m pending   (bar: at most +10)  pending
+         minus ev3g: ghost pooled pending | house + reference pending | shifted pooled pending   (bars: none below -2)
+         no harm pending
+         ghost tables, fires: pending

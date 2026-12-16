@@ -1,74 +1,65 @@
 # Status
 
-Rewritten 16 December 2026, about 04:50 UTC (Gate 0 closed with one caveat; Gate 1 passed and confirmed on sealed; Stage 2 started). All paths are relative to `season2-handoff/`. Notes live in `docs/season2/notes/`.
+Rewritten 16 December 2026, about 18:15 UTC (Gate 1 passed; Stage 2 in progress). Paths are relative to `season2-handoff/`; notes live in `docs/season2/notes/`. Pushed to `origin season2` (commits `17712a4`, `922fdbf`).
 
 ## Bottom line
 
-**Gate 1 is passed.** On opponents it was never developed against, the new build `ev2g` beats skantbot8 by **+40.9 BB/100 [37.9, 44.1]**, and the one look at sealed opponents confirms it at +39.0 [32.8, 45.2].
+**The reference build is `ev3g`** (last season's bot + live opponent model + three preflop rungs + two format guards; `results/experiments/ev3/frozen/ev3g/`, hash in `bots/variants/MANIFEST.sha256`). It beats last season's field by a wide margin. What is not yet known is how it does against a field that has read the same public code, and today's work is aimed there.
 
-`ev2g` = last season's bot + live opponent model + re-raise rung + steal rung + free-check guard (sha256 `a3033ddb`, `bots/variants/MANIFEST.sha256`; build: `.venv/bin/python tools/bundle.py --live-model --flags ev_reraise=v12,ev_steal=on --name ev2`).
-
-| Held-out opponents | `ev2g` minus skantbot8 | Busts, skantbot8 / `ev2g` |
+| Opponents | `ev3g` level, BB/100 | Against |
 |---|---|---|
-| House, seven validate scenarios | +55.1 [51.1, 59.2] | 50.8% / 22.6% |
-| Ghosts of the 27 real bots held out from fitting | +32.2 [29.0, 35.6] | 31.1% / 18.9% |
-| Real code in the container, three validate scenarios | +35.5 [27.9, 43.5] | 53.0% / 38.0% |
-| **Overall (Gate 1)** | **+40.9 [37.9, 44.1]** | 46.9% / 24.3% |
-| Sealed: two house scenarios | +48.0 [42.3, 53.5] | 39.2% / 19.8% |
-| Sealed: the six sealed real bots, container | +30.0 [19.5, 40.5] | 53.5% / 36.1% |
+| Held-out validate set (Gate 1, build `ev2g`) | +40.9 [37.9, 44.1] over skantbot8 | sealed look agrees: +39.0 [32.8, 45.2] (`gate1.md`, `sealed-look-1.md`) |
+| Five real entries, tough table, container | +57.7 and +61.3 on two seed sets, busts 36% and 29% | `ev2g` +54.4; rung three adds +3.3 [0.7, 6.1] (`real-code-bench-2.md`) |
+| Real entries, soft field, container | +64.0 and +69.8 | rung three -1.5 [-4.8, 1.1] |
+| Ghosts of the seven known top finishers | +49.4 [41.4, 58.0], busts 27% | base +21.7, paired +27.7 [17.5, 38.1] (`real-data-finals-logs.md`) |
+| Ghost field shifted one step (folds to a re-raise 58%, was 73%) | `ev2g` over base falls from +40.8 to +12.3 | `ghost-shift.md` |
 
-- All five bars, fixed in `EXPERIMENTS.md` before any validate match, passed: overall interval above zero; worst of 14 scenarios +28.0 [22.0, 34.2] (bar: none significantly below -5); both rungs fire in every container scenario (re-raise 7.1 to 22.0 per 100 hands, steal 22.1 to 24.3); no error or timeout, slowest hero decision 0.046 s; bust rate 22.7 points lower. Table: `gate1.md`. An independent recomputation from the raw records agrees (`results/gate1/independent_check.txt`). Sealed: `sealed-look-1.md`, runs logged in `SEALED_LOG.md`.
-- On develop tables against the base: five real season 1 entries (two top-five finishers) +50.1 [41.8, 58.2]; other teams' code +28.8 [19.4, 38.0] (`real-code-bench.md`); ghosts of 131 real bots +40.4 [34.6, 46.2] (`ghost-field-v1.md`).
-- **The weak side, found by putting our own build at the table** (`mirror-test.md`): it folds 94% of the time when its raise is re-raised. A field of crude light re-raisers beats it by about 12 BB/100, and against five copies of us a crude always-re-raise habit earns +31 over the base. Last season's field did not do this (it re-raised about 4% of the time); next season's may.
-- **Correction on record:** two updates around 01:10 on 16 December said the build lost 8.7 on the tough table. That was the lead reading another bot's seat with an ad hoc script. Tables now come only from the operators' scripts, which name the hero by key and check that seats sum to zero.
+Found on 16 December:
 
-## Gate 0: closed, with one caveat
-
-Early stage reproduced: our code made +19.0 [3.6, 34.1] in the 28 logged real matches and makes +21.5 [15.4, 27.8] against ghosts at the same tables. Late stage a few points soft: skantbot8 makes +8.3 [0.3, 16.9] on the tough table against an implied real figure of about -0.5 that is itself only known to plus or minus 8.6 (`anchor-provenance.md`). The soft real-code field (skantbot8 +41.9) is too easy and is never averaged in. Weighting ghost tables one part to the tough table three parts (the split of our own real matches), goku comes out at +7.5 against its real +7.57 (ghosts in the container +32.2 [26.5, 38.2], tough -0.7) and skantbot8 at +11.0 against +4.17 (ghosts +19.0 [14.4, 23.7], tough +8.3): one anchor on the mark, ours about 7 soft (`real-code-bench.md`).
+- **The rules' formulas had errors that no code test could catch** (`ev-formula-audit.md`; offline re-scoring, nothing yet run in the sandbox). Eight are certain. Rung one's value table returns 62 to 73% of the fold value in its own source rows, so its bar on an opener's fold rate is 0.04 to 0.19 too high, which is the band a shifted field moves into. Five steal cells fire at any fold rate, which is why the steal never shut off. Corrections are built behind flags and under test with bars fixed (`IDEAS.md` E33).
+- **The hold rule failed through the lead's own specification error** (`IDEAS.md` E38): a share of an opponent's opening range was read as a share of all hands. Version 2 is under test.
+- **The squeezed-pot defence costs about 2 against real entries** (-2.4 [-7.1, 1.8] tough, -2.3 [-6.3, 1.5] soft) although it closes the mirror hole (+22.8 to -5.6). Not adopted; a version that reads the squeezer's frequency is being built (E37).
+- **First postflop evidence from real hands** (`real-data-postflop-exploits.md`): heads-up, a bet after a checked-through street gets a fold 68 to 76% of the time, worth +5.2 to +5.4 on held-out real bots; the raiser's flop bet +3.3. Both are built behind flags; at a table that never folds they stop (firings 2.71 to 0.06 per 100 hands) at a cost of -2.1 [-4.6, 0.4].
+- **First test against simulated rival teams: the build still wins on average but goes broke in most matches** (`forecast-field-v1.md`; container, 24 fresh seeds, 288 matches per arm, no errors). Twelve bots were written by agents playing rival teams from public information only (`pool/forecast/`, local only; `IDEAS.md` E32). Against eight of them `ev3g` makes +14.4 [5.3, 23.1] and busts in 62% of matches; on a table of the five strongest, +4.2 [-3.6, 12.9] with 69% busts. When it survives it averages about +80, so each point of bust rate is worth about 1 BB/100. The third rung adds nothing there (-0.6 [-6.8, 6.0]). Openers fold to our re-raise 57% of the time (73% last season); our opens are re-raised 6.9 times per 100 hands and we fold 83% of those. In a league of the rival bots alone, one bot that weighs survival won by a wide margin with 2 busts in 15 matches; the rest bust in 8 to 13. Last season's bot makes -1.9 [-10.3, 7.3] there with 66% busts, so the edge over skantbot8 is +16.3 [4.3, 27.1]: about 40% of the +40.9 measured on last season's field (`results/experiments/forecast/fcmore.py fp2_skb8 fp2_ev3g`). The audit's corrections read +3.0 [-5.5, 12.4] on top (unresolved at 24 seeds).
+- **A sparring bot written from our code takes +84.2 +- 24.4 from five copies of `ev3g`** (`pool/forecast/x01_counter/LEAKS.md`, local only; 117 matches). At a table with one `ev3g` and four reference bots it leaves `ev3g` on -9.0 (+52.7 with a harmless bot in that seat; 6 seeds). Its largest lines are all at nodes where we face a further raise before the flop (ranked list with file and line in that local file, kept out of the public repository until closed). The repository is public, so this is what a rival can do. Fixes: hold version 2 (accepted: 0.557 realised against 0.542 predicted equity over 221 called all-ins; build `ev6`) and the same range rule at the two other nodes (build `ev7`, under test).
+- **Real matches are decided short-handed** (`phase-profile.md`): in last season's 53 complete 800-hand matches, 44% of hands were heads-up and 26% three-handed, and 38 ended with one bot holding everything. Endgame bench (`format-robustness.md`, 1,584 matches): heads-up at 300 BB `ev3g` makes +57.6 [51, 64] against +34.8 for skantbot8, three-handed +29.6 against +4.8; but against the rival bots heads-up it is level with skantbot8 and loses to the one that re-raises everything (-30 [-50, -10] at 100 BB).
+- **Why it busts** (`bust-autopsy-ev3g.md`; 324 matches on last season's tables): at the decisions that commit its stack the bot believes it has 0.6 to 0.85 equity and has 0.1 to 0.4. Its own bets start 39% of busts, its raises 36%, its calls 22%; half of the preflop ones come with under 20 big blinds, where a probe shows it re-raising 40 to 80% of hands as if it were 100 deep (`results/experiments/solver/stage2/SUMMARY.md`). A margin rule is worth +9.8 and +5.5 with true equity and nothing with the bot's own estimate, so the estimate is the thing to fix (pricing running).
+- **Shove-or-fold tables from the solver are sound but earn nothing against last season's pool** (-0.28 [-0.68, 0.13]; `preflop-solver.md`). Kept behind a flag.
+- **Blinds and seat count now come from the game** behind `fmt_from_game` (build `ev3h`): 0 of 10,405 replies differ at the standard format; 2,739 of 2,739 rescaled requests agree; clean at 2 to 10 seats (`format-robustness.md`).
 
 ## Verified
 
 | Claim | Evidence |
 |---|---|
-| skantbot8's opponent model never updated in the real event | E001: replay reproduces 2,841 of 2,841 real decisions (`tools/replay_s1/run_all.sh`) |
-| Subprocess runs equal the container | Gate 1 sample: 24 of 24 matches identical per hand for all seats (`gate1.md`); earlier 200 of 200 (`scorecard-baseline-house.md`) |
-| Release and debug builds decide identically | 168 of 168 Gate 1 matches; 72 of 72 in the real-code bench |
-| State tracker: zero mismatches on the 2026 and 2027 engines | `pytest tests/test_tracker.py tests/test_contract.py`: 22 passed |
-| The base plays exactly as skantbot8 | 22,452 of 22,452 replies identical; `tests/test_s9_base.py`: 15 passed |
-| Flags off change nothing; guard changes no other reply | 0 of 10,405 replies differ (`ev-engine-v2.md`, `failure-folds.md`) |
-| Ghosts reproduce real habits | Median gap 0.016, 90th percentile 0.047 over 803 measures; `tests/test_ghost_bot.py` 16 passed |
-| Pool | 213 third-party bots run clean in the container, 94 code families: 154 develop, 28 validate, 6 sealed (`pool-qualification.md`) |
-
-Killed or parked against bars fixed in advance (`IDEAS.md`): per-opponent card ranges; an all-in calling rule; an exactly optimal pay-to-learn rule; an opening-width prior; a survival rule; spending the clock on big pots; big-pot ranges from showdowns; steering fragile bots into crashes; running the house design in our head.
+| skantbot8's opponent model never updated in the real event | replay reproduces 2,841 of 2,841 real decisions (`tools/replay_s1/run_all.sh`) |
+| Subprocess runs equal the container; release and debug builds decide identically | 24 of 24 and 168 of 168 matches (`gate1.md`) |
+| Flags off change nothing | 0 of 10,405 replies differ for every build above (`ev-engine-v3.md`, `ev-postflop-v1.md`, `format-robustness.md`) |
+| Ghosts reproduce real habits | median gap 0.016 over 803 measures (`ghost-field-v1.md`) |
+| The 46 match logs in a newly found entrant repository are already in our data | byte-identical, 0 new hands (`real-data-finals-logs.md`) |
 
 ## Not verified
 
-- **How the build does once the field changes.** The mirror says where it is weak; nothing yet says how fast the edge decays as opponents re-raise more and fold less.
-- **Other formats.** Everything above is six players, 10,000 chips, 400 hands, 2026 engine. A test of the 2027 engine, 800 hands, other stacks and four players is running.
-- **Ghosts are habits, not programs**: ghost callers hold stronger hands than real ones and fold less to flop bets (55% against 68%), so postflop results on ghost tables read low.
-- **The tough table is five entries from two authors**; three of them lose at it.
-- **Season 2 rules are unpublished** (`upstream-check-2026-12-15.md`).
-- Container records carry no illegal-action count, and hero decision time there is a host-side round trip (an upper bound).
-- `tests/test_ev_engine.py` is flaky under machine load; cause not established. The bundles replayed 90 of 90 stored matches exactly.
-- The container runs as uid 0 inside rootless podman instead of uid 1000 (`sandbox_local/README.md`).
+- **Whether the forecast bots resemble real entrants.** They are our own agents' guesses. Their bust rates (60 to 87% among themselves) are in line with last season's 800-hand files (77% of entries finished on zero; being re-counted).
+- **The audit's corrections.** Sized offline only (+6.2 house, -4.5 reference for the largest).
+- **The 2027 format.** "6/8/10-max, 25/50/100 BB" comes from the description of an open pull request by a personal account; our `engine_2027/` is that pull request. Notes that call that account "the organisers" are unverified (`new-entrants-and-pr7-2026-12-16.md`). No rules, kit or dates are published (`upstream-check-2026-12-16.md`).
+- **Short stacks.** The build is weak at 20 big blinds (+9.2); the solver's shove-or-fold tables have not reported.
+- **Other blinds on house tables.** House bots carry a fixed 100-chip big blind, so only ghosts and reference bots can score them.
+- Ghost callers hold stronger hands than real ones; the tough table is five entries from two authors.
 
-## Stage 2 plan
+## Stage 2 plan, in order
 
-Aim: keep the edge when the field and the game change. In this order, each item behind a flag with a counter and bars fixed before its run.
+1. Stop going broke: a realistic equity estimate where a stack is at risk, a survival margin computed from the bot's own edge, and a short-stack rule (pricing and two record analyses running; `IDEAS.md` E34, E40).
+2. Read the forecast field: who takes the chips and through which lines (`forecast-autopsy.md` when written), and what a rival who has read our code can take (white-box exploiter, E39).
+3. Corrections from the audit (`ev4`): bars C1 to C5 on last season's tables, and at least +3 on the forecast field.
+4. Short-handed play: real matches mostly end with two or three players left (E41); probe and record analysis running.
+5. Postflop bets (`ev3s`, `ev3c`, `ev3sc`): no-harm and mirror bars, then the container.
+6. Mirror again on the combined build.
 
-1. **Close what the mirror found** (running, `ev-engine-v3.md` when written): make the steal stop when it stops working; add a third rung that re-raises back when the re-raiser's measured fold rate makes it pay. Bars: at least +5 at the tables that exploit us, no worse than -2 on ghost, house and tough tables. Then look in the mirror again, and repeat until no crude habit earns +10 against five copies of the build.
-2. **Format drills** (running, `format-robustness.md` when written): fix anything that breaks before adding features.
-3. **Move the field**: shift the ghosts toward a 2027 guess (more re-raising, fewer folds) and measure how the edge decays. That prices adaptation speed.
-4. **The next rungs, in the order crude habits rank against real entries** (`real-code-bench.md` Batch C, `next-rungs-spec.md`): first the squeeze, re-raising a raiser plus callers (crude +21.4 [9.3, 35.5] on the tough table; careful version expected +5 to +15); then a narrow bet when everyone has checked, heads-up only (crude +11.9, of which +4.3 is new; expected +2 to +5). No other postflop habit pays against real code: on the soft field none is positive and two lose more than 20.
-5. **Short-handed play**: price the base's heads-up leaks (`s9/legacy_base.py:390-394`, `:2030`, `:2046`) by exact counterfactual, then fix what pays.
-
-Deferred, with reasons: table-type and clone pooling (three tests found per-opponent learning enough before the flop; a ceiling test comes first, `IDEAS.md` E24); the offline solver (postflop habits must first show where the chips are).
-
-Gate 2: the Stage 2 build beats `ev2g` on validate with fresh seeds (overall interval above zero, no scenario significantly below -5); no crude habit earns +10 against five copies of it; every format variant carries over; all counters above zero. Sealed stays closed until then.
+Gate 2: the Stage 2 build beats `ev3g` on validate with fresh seeds (interval above zero, no scenario significantly below -5); no crude habit earns +10 against five copies; the edge holds on the validation half of the forecast field; every format variant carries over; all counters above zero. Sealed stays closed until then.
 
 ## Running
 
-Third rung (re-raising back) accepted; the reference build is now `ev3g` (`bots/variants/ev3g`, hash in `MANIFEST.sha256`): against `ev2g` +45.3 [40.8, 50.0] at the five-of-us table, +3.3 [0.7, 6.1] on the tough table of real entries, -1.5 [-4.8, 1.1] on the soft field (`ev-engine-v3.md`, `real-code-bench-2.md`). The steal fix and the squeeze both failed their bars and are off. Second mirror: crude re-raise-back hero +29.7 and crude squeeze hero +20.7 against five of the new build; both being split by situation. New on 16 December (IDEAS E29, E30): a solver for the betting before the flop, exact short-stack tables first (running); a scouting rehearsal on last season's logs (running). Format drills done (`format-robustness.md`): the edge carries to the 2027 engine, 800 hands, 50 and 200 big blinds and four players, and is weak at 20 big blinds (+9.2); two faults found (the bot never reads `can_raise`; the base assumes 10,000 starting chips, `s9/legacy_base.py:35`) are being fixed behind flags and re-run. Shifted ghosts done (`ghost-shift.md`): one step of field shift cuts the edge from +40.8 to +12.3; no rung is too slow to switch off. Real-code bench complete: 5,430 container matches, no bot error or timeout at any seat.
+Container: skantbot8, `ev4` and `ev3sc` on the forecast fields. In process, each at a fixed cap: audit corrections, hold version 2, postflop bets, bust pricing phase 2, postflop pricing, white-box exploiter. Record analyses, no new matches: forecast autopsy, phase profile, short-handed probe. Research: end-games, survival, learning from stack changes. Parked until the machine frees: extra format seeds. The machine is the limit (28 cores); any match with a time-out or error is excluded and re-run.
 
 ## Blocked
 
@@ -76,9 +67,9 @@ Nothing.
 
 ## For Guneet
 
-- Nothing is committed or pushed. The whole `season2-handoff/` folder is untracked; `origin` (`Pav1602/fullhouse-engine`) is public and this folder holds the strategy, real match data and other entrants' code, so nothing goes up until you say "push".
-- Questions worth putting to the organisers: how season 2 is scored; match length and whether stacks carry over; whether organiser-run house bots sit at the tables; whether `bot_id` is stable across matches; whether showdowns or results are sent to bots; whether one team may enter both London and Munich; whether there is a patch window between rounds, and whether match logs are released between rounds.
+- `origin` (`Pav1602/fullhouse-engine`) is public; branch `season2` holds the bot, bench, notes and strategy. Third-party code, real match data and the forecast bots stay local.
+- Questions for the organisers: scoring; match length and stack carry-over; whether house bots sit at the tables; whether `bot_id` is stable; whether results or showdowns are sent; entering both London and Munich; a patch window and released logs between rounds; and whether the 6/8/10-seat, 25/50/100 big blind pull request reflects the 2027 track.
 
 ## Next step
 
-Judge the steal fix and third rung against their bars, then the format drills. Start the shifted-ghost test when cores are free.
+Read the forecast autopsy and the bust pricing, then specify the build that stops the stack-offs (equity table, survival margin, short-stack rule) and test it on the forecast field first.

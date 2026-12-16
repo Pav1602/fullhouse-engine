@@ -1153,3 +1153,218 @@ def test_hold_v2_never_fires_without_observation_unless_the_prior_alone_shoves()
         LV.ENABLED = saved_en
     REPORT["hold_v2_prior_only_shoves"] = {"classes": fired, "x_milli": sorted(xs)}
     assert len(xs) == 1                                         # every class used the same prior-only x
+
+
+# ------------------------------------------------------------------------------------------------ ev_def3
+def _def3_state(cards=("As", "Kh"), open_to=250, y_to=800, stacks=None, y_seat=1):
+    """Hero (seat 5) opened to open_to after seats 3 and 4 folded; seat 0 folded; Y (seat y_seat, default the small blind) re-raised to y_to; the rest folded; hero to act."""
+    stacks = stacks or {s: 10000 for s in range(6)}
+    log = [{"seat": 1, "action": "small_blind", "amount": 50}, {"seat": 2, "action": "big_blind", "amount": 100},
+           {"seat": 3, "action": "fold", "amount": 0}, {"seat": 4, "action": "fold", "amount": 0}, {"seat": 5, "action": "raise", "amount": open_to},
+           {"seat": 0, "action": "fold", "amount": 0}]
+    log += [{"seat": y_seat, "action": "raise", "amount": y_to}] + [{"seat": s, "action": "fold", "amount": 0} for s in (1, 2) if s != y_seat]
+    bets = {5: open_to, y_seat: y_to}
+    players = [{"seat": s, "bot_id": "p%d" % s, "stack": stacks[s] - bets.get(s, 0), "state": "active", "is_folded": s not in (5, y_seat),
+                "is_all_in": stacks[s] - bets.get(s, 0) == 0, "bet_this_street": bets.get(s, 0), "hole_cards": None} for s in range(6)]
+    return {"type": "action_request", "hand_id": "x_h0060", "street": "preflop", "seat_to_act": 5, "pot": open_to + y_to + 150, "community_cards": [], "current_bet": y_to,
+            "min_raise_to": y_to + (y_to - open_to), "amount_owed": y_to - open_to, "can_check": False, "your_cards": list(cards), "your_stack": stacks[5] - open_to,
+            "your_bet_this_street": open_to, "big_blind": 100, "players": players, "action_log": log}
+
+
+class _FakeD3Live:
+    """One opponent p1 (the small blind); key pf_vs_raise_bl_late|r6 with counts [fold, call, raise] and a prior raise share."""
+    def __init__(self, counts=(0, 0, 0), prior=(0.6, 0.25, 0.15)):
+        import numpy as np
+        from s9 import obs
+        m = type("M", (), {})()
+        m.kidx = {obs.model_key("pf_vs_raise_bl_late", False, obs.regime(6)): 0}
+        m.nout = np.array([3])
+        m.names = ["unknown"]
+        m.alpha = np.array([[[v * 10] for v in prior]])
+        m.state = {"p1": {"n": np.array([list(counts)], dtype=float)}}
+        self.model = m
+
+    def _ok(self):
+        return True
+
+
+def _d3_call(state, live, base=None, obs_g=None, rr=None, param="v1"):
+    """Run the feature with a fake model; rr = None (no rung three) or (reply, value) returned by a stand-in for ev_rr4."""
+    from s9 import ev_def3 as D
+    saved = (D._D3_LIVE, dict(D._D3_FLAGS), D._d3_rr4, dict(D._D3_OBS))
+    D._D3_LIVE = live
+    D._D3_OBS.clear()
+    if obs_g:
+        D._D3_OBS["p1"] = list(obs_g)
+    if rr is not None:
+        D._D3_FLAGS["ev_rr4"] = "min:ind"
+        D._d3_rr4 = lambda s, c, b, p: (D._D3_LAST.__setitem__(0, rr[1]) or rr[0])
+    else:
+        D._D3_FLAGS.pop("ev_rr4", None)
+    try:
+        return _counted(D._ev_def3, copy.deepcopy(state), {}, base or {"action": "fold"}, param)
+    finally:
+        D._D3_LIVE, fl, D._d3_rr4, ob = saved
+        D._D3_FLAGS.clear(); D._D3_FLAGS.update(fl)
+        D._D3_OBS.clear(); D._D3_OBS.update(ob)
+
+
+def test_def3_key_x_g_and_cases():
+    from s9 import ev_def3 as D
+    st = _def3_state()
+    y = next(p for p in st["players"] if p["seat"] == 1)
+    assert D._d3_key(st, y) == "pf_vs_raise_bl_late|r6"                       # Y is the small blind; three players were still to act behind the open (blinds and button... counted as in obs.py)
+    y0 = dict(y, seat=0)
+    assert D._d3_key(st, y0) == "pf_vs_raise_nb_late|r6"
+    live = _FakeD3Live(counts=(30, 0, 70))                                    # Y re-raises 70% of the time
+    r, d = _d3_call(st, live, obs_g=(0, 0))
+    x = (70 + 0.15 * 2) / (100 + 2); g = (0 + 0.2573 * 2) / 2.0
+    assert r == {"action": "all_in"} and d["def3.caseB"] == 1 and d["def3.fired.B"] == 1
+    assert abs(d["def3.fired.x_milli"] - 1000 * x) <= 1 and abs(d["def3.fired.g_milli"] - 1000 * g) <= 1 and d["def3.fired.n_obs_x"] == 100
+    # a hand that is far behind the range is held: base stands
+    r2, d2 = _d3_call(_def3_state(cards=("7d", "2c")), _FakeD3Live(counts=(0, 0, 3)))
+    assert r2 is None and d2.get("def3.held_rule") == 1
+    # case A: Y is all-in; call only when the equity pays
+    st_a = _def3_state(y_to=9800, stacks={s: 10000 for s in range(6)})
+    st_a["players"][1]["is_all_in"] = True
+    ra, da = _d3_call(st_a, _FakeD3Live(counts=(60, 0, 40)), base={"action": "fold"})
+    assert da.get("def3.caseA") == 1 and (ra is None or ra == {"action": "call"})
+    # base call / no trigger / off: nothing of ours
+    assert _d3_call(st, live, base={"action": "call"})[0] is None
+    assert _d3_call(st, live, param="off")[0] is None
+
+
+def test_def3_choice_with_rung_three():
+    live = _FakeD3Live(counts=(30, 0, 70))
+    st = _def3_state()
+    rr_hi = ({"action": "raise", "amount": 1500}, 1e9)
+    r, d = _d3_call(st, live, rr=rr_hi)
+    assert r == rr_hi[0] and d.get("def3.rr4_wins") == 1                     # rung three's value is the larger
+    rr_lo = ({"action": "raise", "amount": 1500}, -5.0)
+    r, d = _d3_call(st, live, rr=rr_lo)
+    assert r == {"action": "all_in"} and d.get("def3.also") == 1
+    r, d = _d3_call(_def3_state(cards=("7d", "2c")), _FakeD3Live(counts=(0, 0, 3)), rr=({"action": "raise", "amount": 1500}, 3.0))
+    assert r == {"action": "raise", "amount": 1500}                           # ours does not want to act: rung three's reply passes through
+
+
+def test_def3_defers_rung_three_unless_called_from_it():
+    from s9 import ev_rr4 as R
+    saved = dict(R._EV4_FLAGS)
+    try:
+        R._EV4_FLAGS["ev_def3"] = "v1"
+        assert R._ev_rr4(_def3_state(), {}, {"action": "fold"}, "min:ind") is None
+        R._EV4_CALLING[0] = True
+        R._EV4_CALLING[0] = False
+    finally:
+        R._EV4_FLAGS.clear(); R._EV4_FLAGS.update(saved)
+
+
+def test_def3_flag_off_answers_like_frozen_ev6_and_ev3g():
+    """D1: (a) every EV flag of ev6 off + ev_def3 off: 0 of the recorded replies differ from frozen ev3g; (b) ev6's flags + ev_def3=off: 0 differ from frozen ev6."""
+    fro = S2 / "results" / "experiments" / "ev3" / "frozen"
+    if not RECORDS.exists() or not (fro / "ev6" / "bot.py").exists():
+        pytest.skip("records or frozen builds missing")
+    base = {"ev_reraise": "v12", "ev_steal": "on", "ev_rr4": "min:ind", "guard_can_raise": "on", "stack_from_game": "on"}
+    six = {**base, "ev_rr4_sq": "on", "ev_hold": "v2"}
+    cases = {"a_all_off_vs_ev3g": (fro / "ev3g" / "bot.py", _write(BUILD / "d3_off_a", live_model=True, flags={**base, "ev_rr4_sq": "off", "ev_hold": "off", "ev_def3": "off"})),
+             "b_def3_off_vs_ev6": (fro / "ev6" / "bot.py", _write(BUILD / "d3_off_b", live_model=True, flags={**six, "ev_def3": "off"}))}
+    by = {}
+    with gzip.open(RECORDS, "rt", encoding="utf-8") as f:
+        for line in f:
+            d = json.loads(line)
+            by.setdefault(d["m"], []).append(d["state"])
+    mids, n = [], 0
+    for m in sorted(by):
+        if n >= 10_000:
+            break
+        mids.append(m)
+        n += len(by[m])
+    for name, bundles in cases.items():
+        jobs = [(m, by[m], b) for m in mids for b in bundles]
+        with ProcessPoolExecutor(max_workers=2) as ex:
+            res = list(ex.map(_replay, jobs))
+        cmp = diff = 0
+        for i in range(0, len(res), 2):
+            for a, b in zip(res[i][1], res[i + 1][1]):
+                cmp += 1
+                diff += a != b
+        REPORT["def3_flags_off_" + name] = {"requests": cmp, "differing": diff}
+        assert cmp >= 10_000 and diff == 0, name
+
+
+def _def3c_state(cards=("As", "Ah"), open_to=250, y_to=800, back_to=2000, y_to2=6000, y_all_in=False):
+    """Hero (seat 5) opened to open_to, Y (small blind, seat 1) re-raised to y_to, hero raised back to back_to, Y raised again to y_to2 (the whole stack when y_all_in); hero to act."""
+    stack = 10000
+    y2 = stack if y_all_in else y_to2
+    log = [{"seat": 1, "action": "small_blind", "amount": 50}, {"seat": 2, "action": "big_blind", "amount": 100},
+           {"seat": 3, "action": "fold", "amount": 0}, {"seat": 4, "action": "fold", "amount": 0}, {"seat": 5, "action": "raise", "amount": open_to},
+           {"seat": 0, "action": "fold", "amount": 0}, {"seat": 1, "action": "raise", "amount": y_to}, {"seat": 2, "action": "fold", "amount": 0},
+           {"seat": 5, "action": "raise", "amount": back_to}, {"seat": 1, "action": "all_in" if y_all_in else "raise", "amount": y2}]
+    bets = {5: back_to, 1: y2}
+    players = [{"seat": s, "bot_id": "p%d" % s, "stack": stack - bets.get(s, 0), "state": "active", "is_folded": s not in (5, 1), "is_all_in": stack - bets.get(s, 0) == 0,
+                "bet_this_street": bets.get(s, 0), "hole_cards": None} for s in range(6)]
+    return {"type": "action_request", "hand_id": "x_h0070", "street": "preflop", "seat_to_act": 5, "pot": back_to + y2 + 100, "community_cards": [], "current_bet": y2,
+            "min_raise_to": 2 * y2 - back_to, "amount_owed": y2 - back_to, "can_check": False, "your_cards": list(cards), "your_stack": stack - back_to, "your_bet_this_street": back_to,
+            "big_blind": 100, "players": players, "action_log": log}
+
+
+def test_def3_case_c_geometry_and_decision():
+    import numpy as np
+    from s9 import ev_def3 as D, obs
+    st = _def3c_state()
+    from s9.keymap import rr4_geometry
+    assert rr4_geometry(st) is None and D._d3c_geometry(st)["seat"] == 1
+    assert D._d3c_geometry(_def3_state()) is None and D._d3c_geometry(_hold_state()) is None
+    live = _FakeD3Live(counts=(30, 0, 70))
+    live.model.kidx[obs.model_key("pf_own_vs_rr1", False, obs.regime(6))] = 1
+    live.model.nout = np.array([3, 3])
+    live.model.alpha = np.concatenate([live.model.alpha, np.array([[[1.0], [1.0], [2.0]]])])      # prior raise share 0.5 for the own-raise-re-raised key
+    live.model.state["p1"]["n"] = np.vstack([live.model.state["p1"]["n"], np.zeros((1, 3))])
+    from s9 import ev_def3 as D2
+    D2._D3_OBS2.clear(); D2._D3_OBS2["p1"] = [1, 10]
+    r, d = _d3_call(st, live)
+    x = (70 + 0.15 * 2) / 102.0; j = (1 + 0.5 * 2) / 12.0
+    assert r == {"action": "all_in"} and d["def3.caseC"] == 1 and d["def3.fired.C"] == 1
+    assert abs(d["def3.fired.x_milli"] - 1000 * x) <= 1 and abs(d["def3.fired.j_milli"] - 1000 * j) <= 1 and d["def3.fired.n_obs_j"] == 10
+    r, d = _d3_call(_def3c_state(y_all_in=True), live)
+    assert r == {"action": "call"}                                            # Y all-in: call
+    r, d = _d3_call(_def3c_state(cards=("7d", "2c")), live)
+    assert r is None and d.get("def3.held_rule.C") == 1                       # a hand far behind x * j
+    assert _d3_call(st, live, base={"action": "call"})[0] is None
+    D2._D3_OBS2.clear()
+
+
+def test_def3_v2_cautious_width_and_depth_split():
+    from s9 import ev_def3 as D
+    assert abs(D._d3_lower(0.5, 1e9) - 0.5) < 1e-3
+    lo10, lo100 = D._d3_lower(0.4, 10), D._d3_lower(0.4, 100)
+    assert 0 < lo10 < lo100 < 0.4                                             # narrower with less evidence, and always below the mean
+    z = 0.674; p, n = 0.4, 10
+    assert abs(D._d3_lower(p, n) - (p + z * z / (2 * n) - z * (p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / (1 + z * z / n)) < 1e-12
+    live = _FakeD3Live(counts=(30, 0, 70))
+    deep = _def3_state(cards=("As", "Ks"))                                    # 10,000 behind, Y raised to 800: all-in is 12.5 times its raise-to
+    r1, d1 = _d3_call(deep, live, param="v1")
+    r2, d2 = _d3_call(deep, live, param="v2")
+    assert r1 == {"action": "all_in"} and d1["def3.caseB"] == 1               # v1 unchanged
+    assert d2["def3.caseB2"] == 1 and r2 == {"action": "raise", "amount": deep["min_raise_to"]} and d2["def3.fired.B2"] == 1
+    xm = (70 + 0.15 * 2) / 102.0
+    assert d2["def3.fired.x_milli"] < d1["def3.fired.x_milli"] and abs(d1["def3.fired.x_milli"] - 1000 * xm) <= 1   # v2 uses the lower bound
+    r3, d3 = _d3_call(_def3_state(cards=("7d", "2c")), live, param="v2")
+    assert r3 is None and d3.get("def3.held_rule.B2") == 1                    # e < 0.55: pass to rung three and the base
+    shallow = _def3_state(cards=("As", "Ks"), stacks={s: 2500 for s in range(6)})   # all-in 2,500 is 3.1 times Y's raise-to: case B, priced
+    r4, d4 = _d3_call(shallow, live, param="v2")
+    assert d4["def3.caseB"] == 1 and "def3.caseB2" not in d4
+    # with rung three on and firing, its reply wins in B2 (same kind of raise)
+    r5, d5 = _d3_call(deep, live, param="v2", rr=({"action": "raise", "amount": 1600}, 5.0))
+    assert r5 == {"action": "raise", "amount": 1600}
+    # case C with the cautious width
+    import numpy as np
+    from s9 import obs
+    lv = _FakeD3Live(counts=(30, 0, 70))
+    lv.model.kidx[obs.model_key("pf_own_vs_rr1", False, obs.regime(6))] = 1
+    lv.model.nout = np.array([3, 3]); lv.model.alpha = np.concatenate([lv.model.alpha, np.array([[[1.0], [1.0], [2.0]]])])
+    lv.model.state["p1"]["n"] = np.vstack([lv.model.state["p1"]["n"], np.zeros((1, 3))])
+    D._D3_OBS2.clear(); D._D3_OBS2["p1"] = [1, 10]
+    ra, da = _d3_call(_def3c_state(), lv, param="v1"); rb, db = _d3_call(_def3c_state(), lv, param="v2")
+    D._D3_OBS2.clear()
+    assert db.get("def3.fired.j_milli", 0) < da["def3.fired.j_milli"] and db.get("def3.fired.x_milli", 0) < da["def3.fired.x_milli"]

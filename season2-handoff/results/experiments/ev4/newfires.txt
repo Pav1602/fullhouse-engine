@@ -1,0 +1,68 @@
+
+ev4 (v13) (arms k_ev4_shift, k_ev4_ghost, k_ev4_house) against the control (arms k_ev3g_shift, k_ev3g_ghost, k_ev3g_house)
+  shift1    40 clusters; hero hands 73413 and 74859; offline classing agrees with the bot on 99.9% (v13 arm) and 99.9% (control) of rows
+      NEW, base fold         v13 arm:   928 spots (1.26 per 100 hands), mean net    -7.7 | control:  1146 spots (1.53), mean net   -67.0 | difference +0.93 BB/100 [-0.48, +2.33]
+      NEW, base call         v13 arm:  1466 spots (2.00 per 100 hands), mean net  +161.2 | control:  1668 spots (2.23), mean net    +0.8 | difference +3.20 BB/100 [+1.61, +4.83]
+      NEW, all               v13 arm:  2394 spots (3.26 per 100 hands), mean net   +95.8 | control:  2814 spots (3.76), mean net   -26.8 | difference +4.13 BB/100 [+1.72, +6.53]
+      OLD, all               v13 arm:  6661 spots (9.07 per 100 hands), mean net  +119.4 | control:  6374 spots (8.51), mean net  +114.3 | difference +1.10 BB/100 [-1.07, +3.19]
+      v12 only, all          v13 arm:     4 spots (0.01 per 100 hands), mean net  +112.5 | control:     3 spots (0.00), mean net  +801.0 | difference -0.03 BB/100 [-0.08, +0.01]
+      ANY rule fires         v13 arm:  9059 spots (12.34 per 100 hands), mean net  +113.2 | control:  9191 spots (12.28), mean net   +71.3 | difference +5.21 BB/100 [+2.19, +8.24]
+      EVERY lone open asked  v13 arm: 13733 spots (18.71 per 100 hands), mean net   +75.7 | control: 13961 spots (18.65), mean net   +47.7 | difference +5.26 BB/100 [+1.73, +8.76]
+  shift2    40 clusters; hero hands 67446 and 66813; offline classing agrees with the bot on 100.0% (v13 arm) and 100.0% (control) of rows
+      NEW, base fold         v13 arm:   779 spots (1.15 per 100 hands), mean net   -41.7 | control:   816 spots (1.22), mean net   -60.0 | difference +0.25 BB/100 [-0.79, +1.35]
+      NEW, base call         v13 arm:   837 spots (1.24 per 100 hands), mean net    +3.9 | control:   944 spots (1.41), mean net   -39.2 | difference +0.60 BB/100 [-0.62, +1.77]
+      NEW, all               v13 arm:  1616 spots (2.40 per 100 hands), mean net   -18.1 | control:  1760 spots (2.63), mean net   -48.9 | difference +0.85 BB/100 [-0.86, +2.54]
+      OLD, all               v13 arm:  2446 spots (3.63 per 100 hands), mean net   +11.0 | control:  2688 spots (4.02), mean net    -0.3 | difference +0.41 BB/100 [-1.34, +2.16]
+      v12 only, all          v13 arm:     3 spots (0.00 per 100 hands), mean net  +346.3 | control:     7 spots (0.01), mean net  +266.4 | difference -0.01 BB/100 [-0.06, +0.04]
+      ANY rule fires         v13 arm:  4065 spots (6.03 per 100 hands), mean net    -0.3 | control:  4455 spots (6.67), mean net   -19.1 | difference +1.25 BB/100 [-1.13, +3.69]
+      EVERY lone open asked  v13 arm: 11013 spots (16.33 per 100 hands), mean net    -9.5 | control: 11262 spots (16.86), mean net    -3.3 | difference -0.99 BB/100 [-4.32, +2.26]
+  shift3    40 clusters; hero hands 61512 and 62689; offline classing agrees with the bot on 100.0% (v13 arm) and 100.0% (control) of rows
+      NEW, base fold         v13 arm:   333 spots (0.54 per 100 hands), mean net  -114.4 | control:   384 spots (0.61), mean net   -67.6 | difference -0.21 BB/100 [-1.23, +0.82]
+      NEW, base call         v13 arm:   321 spots (0.52 per 100 hands), mean net  +141.4 | control:   358 spots (0.57), mean net   -23.0 | difference +0.87 BB/100 [-0.26, +2.13]
+      NEW, all               v13 arm:   654 spots (1.06 per 100 hands), mean net   +11.2 | control:   742 spots (1.18), mean net   -46.1 | difference +0.66 BB/100 [-0.90, +2.26]
+      OLD, all               v13 arm:  1088 spots (1.77 per 100 hands), mean net   -10.4 | control:  1046 spots (1.67), mean net   -53.6 | difference +0.71 BB/100 [-0.67, +2.22]
+      v12 only, all          v13 arm:    16 spots (0.03 per 100 hands), mean net   -68.4 | control:     7 spots (0.01), mean net  -207.9 | difference +0.01 BB/100 [-0.06, +0.06]
+      ANY rule fires         v13 arm:  1758 spots (2.86 per 100 hands), mean net    -2.9 | control:  1795 spots (2.86), mean net   -51.1 | difference +1.38 BB/100 [-0.35, +3.14]
+      EVERY lone open asked  v13 arm: 10278 spots (16.71 per 100 hands), mean net   -16.9 | control: 10089 spots (16.09), mean net   -29.9 | difference +1.99 BB/100 [-1.13, +5.31]
+  ghost     80 clusters; hero hands 160586 and 165767; offline classing agrees with the bot on 100.0% (v13 arm) and 100.0% (control) of rows
+      NEW, base fold         v13 arm:  1592 spots (0.99 per 100 hands), mean net   +38.6 | control:  2306 spots (1.39), mean net   -60.0 | difference +1.22 BB/100 [+0.41, +2.01]
+      NEW, base call         v13 arm:  2247 spots (1.40 per 100 hands), mean net  +175.4 | control:  2731 spots (1.65), mean net   +26.8 | difference +2.01 BB/100 [+0.89, +3.18]
+      NEW, all               v13 arm:  3839 spots (2.39 per 100 hands), mean net  +118.7 | control:  5037 spots (3.04), mean net   -12.9 | difference +3.23 BB/100 [+1.87, +4.60]
+      OLD, all               v13 arm: 20663 spots (12.87 per 100 hands), mean net  +183.2 | control: 20491 spots (12.36), mean net  +181.5 | difference +1.14 BB/100 [-0.76, +3.11]
+      v12 only, all          v13 arm:     7 spots (0.00 per 100 hands), mean net  +997.7 | control:     8 spots (0.00), mean net  +180.0 | difference +0.03 BB/100 [-0.02, +0.13]
+      ANY rule fires         v13 arm: 24509 spots (15.26 per 100 hands), mean net  +173.3 | control: 25536 spots (15.40), mean net  +143.1 | difference +4.40 BB/100 [+2.35, +6.60]
+      EVERY lone open asked  v13 arm: 31907 spots (19.87 per 100 hands), mean net  +138.8 | control: 33104 spots (19.97), mean net  +111.5 | difference +5.31 BB/100 [+2.95, +7.78]
+
+ev4p (v13p) (arms k_ev4p_shift, k_ev4p_ghost, k_ev4p_house) against the control (arms k_ev3g_shift, k_ev3g_ghost, k_ev3g_house)
+  shift1    40 clusters; hero hands 74723 and 74859; offline classing agrees with the bot on 100.0% (v13 arm) and 99.9% (control) of rows
+      NEW, base fold         v13 arm:   872 spots (1.17 per 100 hands), mean net   +12.8 | control:  1146 spots (1.53), mean net   -67.0 | difference +1.17 BB/100 [+0.05, +2.27]
+      NEW, base call         v13 arm:  1361 spots (1.82 per 100 hands), mean net  +167.2 | control:  1668 spots (2.23), mean net    +0.8 | difference +3.03 BB/100 [+1.64, +4.41]
+      NEW, all               v13 arm:  2233 spots (2.99 per 100 hands), mean net  +106.9 | control:  2814 spots (3.76), mean net   -26.8 | difference +4.20 BB/100 [+2.40, +6.05]
+      OLD, all               v13 arm:  5940 spots (7.95 per 100 hands), mean net  +114.7 | control:  6374 spots (8.51), mean net  +114.3 | difference -0.62 BB/100 [-3.12, +1.89]
+      v12 only, all          v13 arm:    11 spots (0.01 per 100 hands), mean net  -106.5 | control:     3 spots (0.00), mean net  +801.0 | difference -0.05 BB/100 [-0.11, +0.00]
+      ANY rule fires         v13 arm:  8184 spots (10.95 per 100 hands), mean net  +112.3 | control:  9191 spots (12.28), mean net   +71.3 | difference +3.54 BB/100 [+0.52, +6.60]
+      EVERY lone open asked  v13 arm: 13970 spots (18.70 per 100 hands), mean net   +65.6 | control: 13961 spots (18.65), mean net   +47.7 | difference +3.38 BB/100 [-0.25, +6.97]
+  shift2    40 clusters; hero hands 67036 and 66813; offline classing agrees with the bot on 99.9% (v13 arm) and 100.0% (control) of rows
+      NEW, base fold         v13 arm:   683 spots (1.02 per 100 hands), mean net   -33.9 | control:   816 spots (1.22), mean net   -60.0 | difference +0.39 BB/100 [-0.67, +1.67]
+      NEW, base call         v13 arm:   740 spots (1.10 per 100 hands), mean net   +36.7 | control:   944 spots (1.41), mean net   -39.2 | difference +0.96 BB/100 [-0.29, +2.23]
+      NEW, all               v13 arm:  1423 spots (2.12 per 100 hands), mean net    +2.8 | control:  1760 spots (2.63), mean net   -48.9 | difference +1.35 BB/100 [-0.35, +3.26]
+      OLD, all               v13 arm:  2038 spots (3.04 per 100 hands), mean net   +47.5 | control:  2688 spots (4.02), mean net    -0.3 | difference +1.46 BB/100 [+0.00, +2.97]
+      v12 only, all          v13 arm:     7 spots (0.01 per 100 hands), mean net  -196.1 | control:     7 spots (0.01), mean net  +266.4 | difference -0.05 BB/100 [-0.10, -0.01]
+      ANY rule fires         v13 arm:  3468 spots (5.17 per 100 hands), mean net   +28.7 | control:  4455 spots (6.67), mean net   -19.1 | difference +2.76 BB/100 [+0.24, +5.27]
+      EVERY lone open asked  v13 arm: 11168 spots (16.66 per 100 hands), mean net    -2.6 | control: 11262 spots (16.86), mean net    -3.3 | difference +0.12 BB/100 [-3.65, +3.81]
+  shift3    40 clusters; hero hands 66192 and 62689; offline classing agrees with the bot on 100.0% (v13 arm) and 100.0% (control) of rows
+      NEW, base fold         v13 arm:   212 spots (0.32 per 100 hands), mean net   -93.1 | control:   384 spots (0.61), mean net   -67.6 | difference +0.12 BB/100 [-0.63, +0.93]
+      NEW, base call         v13 arm:   178 spots (0.27 per 100 hands), mean net   -98.7 | control:   358 spots (0.57), mean net   -23.0 | difference -0.13 BB/100 [-0.86, +0.64]
+      NEW, all               v13 arm:   390 spots (0.59 per 100 hands), mean net   -95.7 | control:   742 spots (1.18), mean net   -46.1 | difference -0.02 BB/100 [-1.01, +1.07]
+      OLD, all               v13 arm:   708 spots (1.07 per 100 hands), mean net   -13.4 | control:  1046 spots (1.67), mean net   -53.6 | difference +0.75 BB/100 [-0.42, +2.06]
+      v12 only, all          v13 arm:    16 spots (0.02 per 100 hands), mean net   +50.0 | control:     7 spots (0.01), mean net  -207.9 | difference +0.04 BB/100 [-0.02, +0.09]
+      ANY rule fires         v13 arm:  1114 spots (1.68 per 100 hands), mean net   -41.3 | control:  1795 spots (2.86), mean net   -51.1 | difference +0.77 BB/100 [-0.71, +2.35]
+      EVERY lone open asked  v13 arm: 10748 spots (16.24 per 100 hands), mean net   -20.9 | control: 10089 spots (16.09), mean net   -29.9 | difference +1.42 BB/100 [-1.64, +4.43]
+  ghost     8 clusters; hero hands 15855 and 17468; offline classing agrees with the bot on 100.0% (v13 arm) and 100.0% (control) of rows
+      NEW, base fold         v13 arm:   124 spots (0.78 per 100 hands), mean net  +101.7 | control:   219 spots (1.25), mean net   -57.5 | difference +1.52 BB/100 [-0.49, +3.76]
+      NEW, base call         v13 arm:   329 spots (2.08 per 100 hands), mean net  +166.8 | control:   292 spots (1.67), mean net  +104.5 | difference +1.71 BB/100 [-4.71, +7.55]
+      NEW, all               v13 arm:   453 spots (2.86 per 100 hands), mean net  +148.9 | control:   511 spots (2.93), mean net   +35.0 | difference +3.23 BB/100 [-2.54, +8.50]
+      OLD, all               v13 arm:  2228 spots (14.05 per 100 hands), mean net  +176.6 | control:  2116 spots (12.11), mean net  +190.3 | difference +1.76 BB/100 [-3.88, +7.30]
+      v12 only, all          v13 arm:     1 spots (0.01 per 100 hands), mean net  +350.0 | control:     0 spots (0.00), mean net    +nan | difference +0.02 BB/100 [+0.00, +0.07]
+      ANY rule fires         v13 arm:  2682 spots (16.92 per 100 hands), mean net  +172.0 | control:  2627 spots (15.04), mean net  +160.1 | difference +5.01 BB/100 [-0.05, +9.83]
+      EVERY lone open asked  v13 arm:  3336 spots (21.04 per 100 hands), mean net  +147.6 | control:  3348 spots (19.17), mean net  +116.8 | difference +8.68 BB/100 [+5.03, +11.88]

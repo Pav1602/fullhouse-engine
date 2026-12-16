@@ -34,7 +34,7 @@ def validate_flag(name, value):
         if str(value) not in ("on", "off"):
             raise ValueError("%s must be on or off, got %r" % (GUARD_FREE_CHECK_FLAG, value))
         return
-    if name in (GUARD_CAN_RAISE_FLAG, STACK_FROM_GAME_FLAG, FMT_FROM_GAME_FLAG):
+    if name in (GUARD_CAN_RAISE_FLAG, STACK_FROM_GAME_FLAG, FMT_FROM_GAME_FLAG, SEATED_COUNT_FLAG):
         if str(value) not in ("on", "off"):
             raise ValueError("%s must be on or off, got %r" % (name, value))
         return
@@ -73,6 +73,14 @@ def stack_from_game_on():
 
 # fmt_from_game=on: blinds, big-blind-relative values and seat positions come from the game (s9/fmt.py); default off.
 FMT_FROM_GAME_FLAG = "fmt_from_game"
+
+
+# seated_count=on: s9/legacy_base.py counts players dealt into the hand (not players still unfolded) for the heads-up branch and field widening; default off.
+SEATED_COUNT_FLAG = "seated_count"
+
+
+def seated_count_on():
+    return str(FLAGS.get(SEATED_COUNT_FLAG, "off")) == "on"
 
 
 def fmt_from_game_on():

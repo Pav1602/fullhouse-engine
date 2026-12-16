@@ -1,0 +1,1926 @@
+{
+ "version": "forecast_ev7_v0",
+ "note": "forecast_dev_v1 lineups by its own rule (sha256 of 'forecast_dev_v1|<seed>', random.sample of the 8 sorted develop bots, 5 seats), extended to seeds 101-164; seeds 101-124 verified equal to forecast_dev_v1.json. Bots t01,t03,t05,t06,t08,t09,t11,t12 only. Extended to seeds 236 by the same rule.",
+ "scenarios": [
+  {
+   "name": "develop_forecast_dev_v1",
+   "split": "develop",
+   "kind": "listed",
+   "recipe": "forecast develop field, 5 rivals + hero",
+   "lineups": {
+    "101": [
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t01_theory"
+    ],
+    "102": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t01_theory"
+    ],
+    "103": [
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t03_rebuild"
+    ],
+    "104": [
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t08_tables"
+    ],
+    "105": [
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t12_weekend_b"
+    ],
+    "106": [
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t01_theory"
+    ],
+    "107": [
+     "pool/forecast/t06_equity",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t03_rebuild"
+    ],
+    "108": [
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t12_weekend_b"
+    ],
+    "109": [
+     "pool/forecast/t06_equity",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t09_pressure"
+    ],
+    "110": [
+     "pool/forecast/t08_tables",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t05_antiaggro"
+    ],
+    "111": [
+     "pool/forecast/t06_equity",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t05_antiaggro"
+    ],
+    "112": [
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t11_weekend_a"
+    ],
+    "113": [
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t12_weekend_b"
+    ],
+    "114": [
+     "pool/forecast/t01_theory",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t09_pressure"
+    ],
+    "115": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t03_rebuild"
+    ],
+    "116": [
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t05_antiaggro"
+    ],
+    "117": [
+     "pool/forecast/t08_tables",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t12_weekend_b"
+    ],
+    "118": [
+     "pool/forecast/t06_equity",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t11_weekend_a"
+    ],
+    "119": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t01_theory"
+    ],
+    "120": [
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t01_theory"
+    ],
+    "121": [
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t01_theory"
+    ],
+    "122": [
+     "pool/forecast/t08_tables",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t11_weekend_a"
+    ],
+    "123": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t06_equity"
+    ],
+    "124": [
+     "pool/forecast/t08_tables",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t09_pressure"
+    ],
+    "125": [
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t05_antiaggro"
+    ],
+    "126": [
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t06_equity"
+    ],
+    "127": [
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t09_pressure"
+    ],
+    "128": [
+     "pool/forecast/t08_tables",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t11_weekend_a"
+    ],
+    "129": [
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t06_equity"
+    ],
+    "130": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t06_equity"
+    ],
+    "131": [
+     "pool/forecast/t06_equity",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t03_rebuild"
+    ],
+    "132": [
+     "pool/forecast/t08_tables",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t11_weekend_a"
+    ],
+    "133": [
+     "pool/forecast/t06_equity",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t05_antiaggro"
+    ],
+    "134": [
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t09_pressure"
+    ],
+    "135": [
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t06_equity"
+    ],
+    "136": [
+     "pool/forecast/t08_tables",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t03_rebuild"
+    ],
+    "137": [
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t11_weekend_a"
+    ],
+    "138": [
+     "pool/forecast/t08_tables",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t11_weekend_a"
+    ],
+    "139": [
+     "pool/forecast/t08_tables",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t06_equity"
+    ],
+    "140": [
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t09_pressure"
+    ],
+    "141": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t06_equity"
+    ],
+    "142": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t05_antiaggro"
+    ],
+    "143": [
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t06_equity"
+    ],
+    "144": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t08_tables"
+    ],
+    "145": [
+     "pool/forecast/t08_tables",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t06_equity"
+    ],
+    "146": [
+     "pool/forecast/t06_equity",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t11_weekend_a"
+    ],
+    "147": [
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t08_tables"
+    ],
+    "148": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t11_weekend_a"
+    ],
+    "149": [
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t01_theory"
+    ],
+    "150": [
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t08_tables"
+    ],
+    "151": [
+     "pool/forecast/t08_tables",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t11_weekend_a"
+    ],
+    "152": [
+     "pool/forecast/t06_equity",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t08_tables"
+    ],
+    "153": [
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t12_weekend_b"
+    ],
+    "154": [
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t12_weekend_b"
+    ],
+    "155": [
+     "pool/forecast/t06_equity",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t05_antiaggro"
+    ],
+    "156": [
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t05_antiaggro"
+    ],
+    "157": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t06_equity"
+    ],
+    "158": [
+     "pool/forecast/t08_tables",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t09_pressure"
+    ],
+    "159": [
+     "pool/forecast/t01_theory",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t08_tables"
+    ],
+    "160": [
+     "pool/forecast/t01_theory",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t12_weekend_b"
+    ],
+    "161": [
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t12_weekend_b"
+    ],
+    "162": [
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t08_tables"
+    ],
+    "163": [
+     "pool/forecast/t08_tables",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t09_pressure"
+    ],
+    "164": [
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t08_tables"
+    ],
+    "165": [
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t11_weekend_a"
+    ],
+    "166": [
+     "pool/forecast/t08_tables",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t09_pressure"
+    ],
+    "167": [
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t12_weekend_b"
+    ],
+    "168": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t06_equity"
+    ],
+    "169": [
+     "pool/forecast/t01_theory",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t12_weekend_b"
+    ],
+    "170": [
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t05_antiaggro"
+    ],
+    "171": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t11_weekend_a"
+    ],
+    "172": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t01_theory"
+    ],
+    "173": [
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t01_theory"
+    ],
+    "174": [
+     "pool/forecast/t01_theory",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t09_pressure"
+    ],
+    "175": [
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t12_weekend_b"
+    ],
+    "176": [
+     "pool/forecast/t08_tables",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t12_weekend_b"
+    ],
+    "177": [
+     "pool/forecast/t06_equity",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t11_weekend_a"
+    ],
+    "178": [
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t12_weekend_b"
+    ],
+    "179": [
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t12_weekend_b"
+    ],
+    "180": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t08_tables"
+    ],
+    "181": [
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t12_weekend_b"
+    ],
+    "182": [
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t06_equity"
+    ],
+    "183": [
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t01_theory"
+    ],
+    "184": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t09_pressure"
+    ],
+    "185": [
+     "pool/forecast/t01_theory",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t11_weekend_a"
+    ],
+    "186": [
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t06_equity"
+    ],
+    "187": [
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t09_pressure"
+    ],
+    "188": [
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t01_theory"
+    ],
+    "189": [
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t08_tables"
+    ],
+    "190": [
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t03_rebuild"
+    ],
+    "191": [
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t06_equity"
+    ],
+    "192": [
+     "pool/forecast/t06_equity",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t01_theory"
+    ],
+    "193": [
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t01_theory"
+    ],
+    "194": [
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t03_rebuild"
+    ],
+    "195": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t09_pressure"
+    ],
+    "196": [
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t03_rebuild"
+    ],
+    "197": [
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t06_equity"
+    ],
+    "198": [
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t09_pressure"
+    ],
+    "199": [
+     "pool/forecast/t01_theory",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t12_weekend_b"
+    ],
+    "200": [
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t06_equity"
+    ],
+    "201": [
+     "pool/forecast/t08_tables",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t01_theory"
+    ],
+    "202": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t06_equity"
+    ],
+    "203": [
+     "pool/forecast/t08_tables",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t05_antiaggro"
+    ],
+    "204": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t05_antiaggro"
+    ],
+    "205": [
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t03_rebuild"
+    ],
+    "206": [
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t09_pressure"
+    ],
+    "207": [
+     "pool/forecast/t06_equity",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t03_rebuild"
+    ],
+    "208": [
+     "pool/forecast/t08_tables",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t05_antiaggro"
+    ],
+    "209": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t03_rebuild"
+    ],
+    "210": [
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t06_equity"
+    ],
+    "211": [
+     "pool/forecast/t01_theory",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t05_antiaggro"
+    ],
+    "212": [
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t11_weekend_a"
+    ],
+    "213": [
+     "pool/forecast/t01_theory",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t03_rebuild"
+    ],
+    "214": [
+     "pool/forecast/t08_tables",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t09_pressure"
+    ],
+    "215": [
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t01_theory"
+    ],
+    "216": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t03_rebuild"
+    ],
+    "217": [
+     "pool/forecast/t08_tables",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t09_pressure"
+    ],
+    "218": [
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t08_tables"
+    ],
+    "219": [
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t12_weekend_b"
+    ],
+    "220": [
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t05_antiaggro"
+    ],
+    "221": [
+     "pool/forecast/t01_theory",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t12_weekend_b"
+    ],
+    "222": [
+     "pool/forecast/t06_equity",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t03_rebuild"
+    ],
+    "223": [
+     "pool/forecast/t01_theory",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t11_weekend_a"
+    ],
+    "224": [
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t05_antiaggro"
+    ],
+    "225": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t09_pressure"
+    ],
+    "226": [
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t03_rebuild"
+    ],
+    "227": [
+     "pool/forecast/t06_equity",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t09_pressure"
+    ],
+    "228": [
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t03_rebuild"
+    ],
+    "229": [
+     "pool/forecast/t01_theory",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t05_antiaggro"
+    ],
+    "230": [
+     "pool/forecast/t08_tables",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t01_theory"
+    ],
+    "231": [
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t03_rebuild"
+    ],
+    "232": [
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t01_theory",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t06_equity"
+    ],
+    "233": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t03_rebuild"
+    ],
+    "234": [
+     "pool/forecast/t01_theory",
+     "pool/forecast/t08_tables",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t11_weekend_a"
+    ],
+    "235": [
+     "pool/forecast/t12_weekend_b",
+     "pool/forecast/t09_pressure",
+     "pool/forecast/t06_equity",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t01_theory"
+    ],
+    "236": [
+     "pool/forecast/t08_tables",
+     "pool/forecast/t03_rebuild",
+     "pool/forecast/t05_antiaggro",
+     "pool/forecast/t11_weekend_a",
+     "pool/forecast/t12_weekend_b"
+    ]
+   }
+  },
+  {
+   "name": "develop_x01_five",
+   "split": "develop",
+   "kind": "listed",
+   "recipe": "five copies of pool/forecast/x01_counter (the sparring bot) plus the hero",
+   "lineups": {
+    "101": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "102": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "103": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "104": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "105": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "106": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "107": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "108": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "109": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "110": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "111": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "112": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "113": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "114": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "115": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "116": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "117": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "118": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "119": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "120": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "121": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "122": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "123": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "124": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "125": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "126": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "127": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "128": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "129": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "130": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "131": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "132": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "133": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "134": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "135": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "136": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "137": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "138": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "139": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "140": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "141": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "142": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "143": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "144": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "145": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "146": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "147": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "148": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "149": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "150": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "151": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "152": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "153": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "154": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "155": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "156": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "157": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "158": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "159": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "160": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "161": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "162": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "163": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "164": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "165": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "166": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "167": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "168": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "169": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "170": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "171": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "172": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "173": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "174": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "175": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "176": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "177": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "178": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "179": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "180": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "181": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "182": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "183": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "184": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "185": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "186": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "187": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "188": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "189": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "190": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "191": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "192": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "193": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "194": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "195": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "196": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "197": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "198": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "199": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "200": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "201": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "202": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "203": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "204": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "205": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "206": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "207": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "208": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "209": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "210": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "211": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "212": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "213": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "214": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "215": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "216": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "217": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "218": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "219": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "220": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "221": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "222": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "223": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "224": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "225": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "226": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "227": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "228": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "229": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "230": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "231": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "232": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "233": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "234": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "235": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ],
+    "236": [
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter",
+     "pool/forecast/x01_counter"
+    ]
+   }
+  }
+ ]
+}

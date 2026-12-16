@@ -64,7 +64,7 @@ def run_one(item, hands, wd):
     d.mkdir(parents=True, exist_ok=True)
     spec = {**item["spec"], "hands": hands}
     (d / "spec.json").write_text(json.dumps(spec))
-    while float(open("/proc/loadavg").read().split()[0]) >= 24:
+    while float(open("/proc/loadavg").read().split()[0]) >= float(os.environ.get("FMT2_GATE", "24")):
         time.sleep(2)
     env = {**os.environ, "PYTHONHASHSEED": "0", "PYTHONPATH": str(S2)}
     t0 = time.time()

@@ -101,3 +101,111 @@ Not exercised: `ghost.py`, `ev_hold` (no chip tables: pot-odds only), `ev_rr4sq`
 Errors, timeouts, hero engine-corrected illegal replies: 0 in all 300 matches (benign raise-to-all-in conversions only; the base alone has 1-4 `raise_when_cannot` per variant). Chips conserved in every match. Rung counters (ev3h; ev3g): re-raise `ev.fired` 730; 803 (a), 1015; 1298 (b), 1102; 1000 (c), 969; 778 (d); steal `evs.fired` 884; 962, 1301; 1534, 1012; 1227, 925; 867; rung three `ev4.fired` 35; 24, 14; 19, 30; 9, 32; 22. Max hero decision 0.33 s.
 
 **Bars.** Identity: PASS (0 of 10,405). Scale invariance: PASS (100% of 2,739 rescaled requests). Benches: **FAIL on the point estimates**: ev3h - ev3g is -14.0 at (b) and -8.4 at (c) (bar: not below -2), and ev3h's edge over the base at (b) is +38.3 against +71.2 at the standard format (bar: within 5). Every interval contains 0 and the cell sd is about 20-30 BB/100 with 20 pairs, so this does not show ev3h is worse; but ev3h at (b) plays the same hands as the standard format (scale invariance holds), so the standard-format edge should carry over, and the 33-point gap is more likely the noise of 20 paired matches plus busts (ev3g also drops from +71 to +52 at (b)). Not tuned, not rerun. A decision needs more seeds (the cheap next test: seeds 411-450 at (b) and (c)).
+
+### Opponent scale check and extra seeds (coordinator follow-up)
+**Opponents x2** (`results/experiments/fmt2/opp_scale.py`, `opp_scale.json`; each bot in its own process, shim-seeded, fed the first two recorded 2026 hero streams (811 requests) as recorded and with every chip amount x2; share with the same action and the same raise size in big blinds, to 2 chips):
+| family | bots | requests | same in bb |
+|---|---|---|---|
+| reference bots (`bots/*`) | 5 | 4,055 | 100.0% (exact) |
+| ghosts (`pool/virtual/ghosts/bots/g_*`, first 8) | 8 | 6,488 | 100.0% |
+| house (`pool/house/nlhe6-*`, 8 develop bots) | 8 | 6,488 | **73.3%** (67.2% loose-e0 to 80.3% tight-e1) |
+Cause: the house bots build their observation with `bb_chips=100` (`pool/house/<bot>/bot.py:105`, same line in all 96 bots), read by `fhr3/agents/heuristic.py:156` and `fhr3/tournament/agents.py:55` (sizes and thresholds in multiples of `bb`). At 100/200 they size and decide as if the blind were 100. Ghosts already read the game: `pool/virtual/ghosts/ghost_bot.py:206-207` takes `big_blind` from the request, else the largest posted blind. Reference bots use no blind constant. Making the house bots scale-aware = one line per bot (`bb_chips=` the request's `big_blind`, else the largest posted blind, as the ghost does), not a refit; not done.
+Reading of the (b) bar: the house table is not scale-aware, so (b) house (-16.8 [-46.1, +8.7]) is a measurement only; the ghost table is scale-aware and gives -11.2 [-43.0, +12.2] (10 seeds), no better. Bars (a) and the (b) ghost number are still inside the noise of 10 seeds.
+
+**Seeds 411-450 on (b), (c), (d): held, not finished.** Per the coordinator's priority note my queue runner was stopped; 276 of the 720 matches were already recorded (kept in `runs/matches.jsonl`, not analysed: incomplete pairs). Relaunched under `results/experiments/fmt2/gated_launch.sh`: starts only after the 1-minute load stayed below 18 for ten minutes, then 2 matches in parallel with gate 18. Pooled 50-seed table: `.venv/bin/python results/experiments/fmt2/analyze.py bcd` when `runs/matches.jsonl` has 1,020 lines. Revised bars (fixed): (c) and (d) `ev3h` minus `ev3g` not below -3 over 50 seeds; (b) only as a measurement unless opponents are scale-aware (ghost table only).
+
+## Endgame bench
+Measurement, no bar. `results/experiments/fmt2/endgame_run.py`, `endgame_analyze.py`; records `results/experiments/fmt2/endgame/` (`matches.jsonl`, `summary.json` with every interval, `excluded.jsonl`). engine_2027, 200 hands, blinds 50/100, heroes `ev3g_debug` and `results/gate1/frozen/skantbot8` on the same match ids, seeds and seat orders; 2 matches in parallel, nice 19, no load gate. Opponents: forecast develop bots t01 t03 t05 t06 t08 t09 t11 t12 (t02 t04 t07 t10 not opened), seven top-finisher ghosts (`g_2ce77231 g_047bba10 g_2f5c5096 g_9943fed9 g_d6097760 g_c313e7a1 g_0c24979a`), five reference bots, four house bots (neutral, tight, loose, aggressive, e0). Formats: HU 300 BB (30,000 chips, 10 seeds 801-810 x 2 orders), HU 100 BB (10,000, seeds 801-805), 3-handed 200 BB (20,000, seeds 801-806 x 3 orders) vs (t01,t03), (t06,t09), (g_0c24979a, g_c313e7a1: the two ghosts that lose least to ev3g in `phase-profile.md`; no strength test was run), (aggressor, shark). 1,584 matches, 0 with a time-out or error at any seat (0 re-runs), no opponent skipped. Level = BB/100 per nominal hand (a bust ends the match, later hands count 0, so HU 100 BB is capped at +50); unit = seed (mean over seat orders and opponents); 95% bootstrap over seeds.
+
+Pooled by family (BB/100 [95%]):
+| format | family | ev3g | skantbot8 | ev3g - skantbot8 |
+|---|---|---|---|---|
+| HU 300 BB | forecast | +30.8 [+12,+50] | +24.3 [+7,+43] | +6.5 [-2,+15] |
+| HU 300 BB | ghost | +77.1 [+66,+89] | +37.0 [+26,+47] | +40.1 [+26,+53] |
+| HU 300 BB | reference | +68.0 [+56,+79] | +51.3 [+39,+62] | +16.7 [+8,+26] |
+| HU 300 BB | house | +63.8 [+50,+76] | +31.0 [+15,+47] | +32.8 [+21,+44] |
+| HU 300 BB | all | +57.6 [+51,+64] | +34.8 [+26,+44] | +22.8 [+17,+28] |
+| HU 100 BB | forecast | +15.8 [+5,+28] | +2.6 [-3,+7] | +13.2 [+0,+28] |
+| HU 100 BB | ghost | +32.5 [+26,+38] | +12.4 [+7,+19] | +20.0 [+12,+27] |
+| HU 100 BB | reference | +40.0 [+40,+40] | +32.0 [+29,+34] | +8.0 [+6,+11] |
+| HU 100 BB | house | +41.4 [+29,+49] | +19.9 [+13,+27] | +21.5 [+12,+29] |
+| HU 100 BB | all | +30.0 [+25,+34] | +14.5 [+12,+18] | +15.5 [+10,+21] |
+| 3-handed 200 BB | all | +29.6 [+11,+46] | +4.8 [-8,+17] | +24.9 [+12,+38] |
+
+| opponent | HU300 ev3g / skb8 / diff | HU100 ev3g / skb8 / diff | hero busts HU300 (ev3g;skb8) |
+|---|---|---|---|
+| t01_theory | -26.0 / -17.9 / -8.1 | +0.6 / -20.6 / +21.3 | 3; 2 |
+| t03_rebuild | -4.5 / +15.9 / -20.4 | +3.0 / -0.6 / +3.6 | 3; 1 |
+| t05_antiaggro | +90.5 / +57.9 / +32.6 | +20.0 / +16.6 / +3.4 | 1; 3 |
+| t06_equity | +5.3 / +25.9 / -20.6 | -30.0 / -20.0 / -10.0 | 4; 3 |
+| t08_tables | -11.4 / +4.3 / -15.7 | -0.8 / -5.3 / +4.6 | 3; 1 |
+| t09_pressure | +69.2 / -4.7 / +74.0 | +38.1 / -24.5 / +62.6 | 1; 0 |
+| t11_weekend_a | +39.7 / +19.6 / +20.0 | +47.2 / +29.4 / +17.8 | 0; 0 |
+| t12_weekend_b | +84.0 / +93.7 / -9.7 | +48.6 / +46.1 / +2.5 | 0; 0 |
+| g_2ce77231 | +74.2 / +39.3 / +34.8 | +37.4 / +22.4 / +15.1 | 0; 0 |
+| g_047bba10 | +107.9 / +59.4 / +48.5 | +40.0 / +20.0 / +20.0 | 1; 0 |
+| g_2f5c5096 | +95.6 / +21.1 / +74.5 | +50.0 / -6.9 / +56.9 | 2; 2 |
+| g_9943fed9 | +75.9 / +57.8 / +18.1 | +49.3 / +41.7 / +7.5 | 0; 0 |
+| g_d6097760 | +60.7 / +41.7 / +19.0 | +3.7 / -9.3 / +13.0 | 0; 0 |
+| g_c313e7a1 | +52.3 / +15.7 / +36.6 | +17.1 / +7.7 / +9.4 | 2; 2 |
+| g_0c24979a | +73.5 / +23.9 / +49.6 | +29.6 / +11.4 / +18.2 | 1; 1 |
+| aggressor | +76.4 / +75.0 / +1.4 | +0.0 / -10.0 / +10.0 | 4; 5 |
+| mathematician | +60.4 / +39.9 / +20.5 | +50.0 / +38.8 / +11.2 | 0; 0 |
+| ref_bot_2 | +60.2 / +39.0 / +21.3 | +50.0 / +38.1 / +11.8 | 0; 0 |
+| shark | +72.6 / +53.1 / +19.6 | +50.0 / +45.9 / +4.1 | 0; 0 |
+| template | +70.5 / +49.7 / +20.8 | +50.0 / +47.0 / +3.0 | 0; 0 |
+| nlhe6-neutral-e0 | +43.3 / +26.1 / +17.3 | +38.7 / +20.5 / +18.2 | 0; 1 |
+| nlhe6-tight-e0 | +56.1 / +26.0 / +30.1 | +49.6 / +27.9 / +21.7 | 0; 0 |
+| nlhe6-loose-e0 | +86.1 / +43.2 / +43.0 | +38.0 / +19.2 / +18.8 | 0; 0 |
+| nlhe6-aggressive-e0 | +69.4 / +28.7 / +40.7 | +39.4 / +12.0 / +27.5 | 1; 0 |
+
+| pair | ev3g | skantbot8 | diff | hero busts (ev3g; skb8) |
+|---|---|---|---|---|
+| t01_theory+t03_rebuild | -11.7 [-47,+19] | -42.7 [-68,-18] | +31.0 [-9,+62] | 6; 4 |
+| t06_equity+t09_pressure | -34.7 [-72,+1] | -21.9 [-47,+4] | -12.8 [-37,+4] | 9; 9 |
+| g_0c24979a+g_c313e7a1 | +106.6 [+71,+132] | +54.0 [+20,+91] | +52.7 [+18,+89] | 0; 1 |
+| aggressor+shark | +58.3 [+11,+116] | +29.6 [-24,+93] | +28.7 [+17,+39] | 4; 5 |
+**Flags.** Opponents that beat `ev3g` (level interval below 0): only HU 100 BB vs `t06_equity` (-30.0 [-50, -10]). Point estimates below 0, intervals through 0: HU 300 BB t01 (-26.0), t08 (-11.4), t03 (-4.5); 3-handed (t06, t09) -34.7 [-71.8, +1.0] and (t01, t03) -11.7; HU 100 BB t06 as above. So the weak spots are the forecast bots t01, t03, t06, t08, t09 pressure/equity styles, not ghosts, reference or house bots. `skantbot8` better than `ev3g` by point estimate: HU 300 BB vs t01, t03, t06, t08, t12; HU 100 BB vs t06; 3-handed (t06, t09). None has the difference interval wholly on skantbot8's side (largest: t03 -20.4 [-50.1, +5.7]; t06 -20.6 [-54.4, +8.6]). Everywhere else `ev3g` is ahead, most clearly against ghosts (+40.1 at HU 300) and house bots (+32.8). Depth: levels roughly halve from 300 BB to 100 BB (all families +57.6 to +30.0), partly the +50 cap. Hero busts at HU 300 BB: ev3g 26 of 480 matches against 21 for skantbot8, concentrated in t01, t03, t06, t08, aggressor, g_2f5c5096.
+
+### Endgame bench: builds against `ev3g` (forecast bots only, paired)
+One script for any build: `.venv/bin/python results/experiments/fmt2/endgame_run.py --workers 2 --build <folder>` (name = folder name; same match ids, seeds and seat orders as `ev3g`; 2 matches in parallel, nice 19; a match with a time-out or error at any seat is excluded and re-run) then `.venv/bin/python results/experiments/fmt2/endgame_compare.py <name>` (`endgame/compare_<name>.json`). Level BB/100 per nominal hand, unit = seed, 95% bootstrap over seeds. Reading fixed beforehand (HU 300 BB pooled difference): at least +5 with interval above 0 = repairs part of the weakness; below -2 with interval below 0 = hurts.
+**`ev6`** (`results/experiments/ev3/frozen/ev6`, 276 matches, 0 excluded). Level; difference `ev6` - `ev3g`:
+| opponent | HU 300 level | diff | HU 100 level | diff |
+|---|---|---|---|---|
+| t01 | -26.0 | 0.0 | +0.6 | 0.0 |
+| t03 | -13.9 | -9.4 [-28, 0] | -7.0 | -10.0 [-30, 0] |
+| t05 | +90.5 | 0.0 | +20.0 | 0.0 |
+| t06 | +16.4 | +11.1 [0, +25] | -10.0 | +20.0 [0, +40] |
+| t08 | -10.6 | +0.8 [0, +2] | -8.0 | -7.2 [-22, 0] |
+| t09 | +69.2 | 0.0 | +29.1 | -9.0 [-27, 0] |
+| t11 | +33.8 | -5.9 [-18, 0] | +47.2 | 0.0 |
+| t12 | +84.0 | 0.0 | +48.6 | 0.0 |
+| **pooled** | +30.4 [+12, +48] | **-0.4 [-4, +3]** | +15.1 [+6, +25] | -0.8 [-9, +5] |
+3-handed 200 BB: (t01, t03) -6.9, diff +4.8 [-1, +13]; (t06, t09) +17.9, diff +52.6 [+18, +93]; pooled +5.5 [-31, +37], diff **+28.7 [+10, +48]** (`ev3g` -23.2). Hero busts (ev6; ev3g): HU 300 17; 15, HU 100 23; 22, three-handed 13; 15.
+Reading: HU 300 BB pooled -0.4 [-4, +3], neither threshold met: the hold rule does not repair or hurt heads-up on average. It changes play against t03, t06, t08, t09, t11 only (a few cells with both signs); t01, t05, t12 are identical. Its clear gain is three-handed against (t06, t09). Intervals over 5-10 seeds are wide.
+
+**`ev7`** (`frozen/ev7`, 276 matches, 0 excluded; `endgame_compare.py ev7 ev3g|ev6` -> `compare_ev7_vs_*.json`). Level; difference vs `ev3g`; vs `ev6`:
+| opponent | HU 300 level | vs ev3g | vs ev6 | HU 100 level | vs ev3g | vs ev6 |
+|---|---|---|---|---|---|---|
+| t01 | -23.3 | +2.7 | +2.7 | -12.9 | -13.6 [-34, 0] | -13.6 |
+| t03 | -28.5 | -23.9 [-60, +2] | -14.5 [-46, +3] | -24.7 | -27.7 [-66, +2] | -17.7 [-39, +2] |
+| t05 | +87.8 | -2.7 | -2.7 | +20.0 | 0.0 | 0.0 |
+| t06 | +7.7 | +2.4 | -8.7 [-55, +36] | **0.0 [-30, +30]** | **+30.0 [+10, +50]** | +10.0 [-20, +40] |
+| t08 | -20.7 | -9.3 | -10.1 | -6.5 | -5.8 | +1.5 |
+| t09 | +69.5 | +0.3 | +0.3 | +30.0 | -8.1 | +0.9 |
+| t11 | +33.8 | -5.9 [-18, 0] | 0.0 | +47.2 | 0.0 | 0.0 |
+| t12 | +84.0 | 0.0 | 0.0 | +48.6 | 0.0 | 0.0 |
+| **pooled** | +26.3 [+11, +40] | -4.5 [-15, +6] | **-4.1 [-14, +5]** | +12.7 [+9, +16] | -3.1 [-12, +5] | -2.4 [-10, +4] |
+3-handed: (t01, t03) -7.7 (vs ev3g +4.0 [+1, +6]; vs ev6 -0.8); (t06, t09) +34.8 (vs ev3g +69.5 [+13, +129]; vs ev6 +16.9 [-27, +87]); pooled +13.6, vs ev3g +36.7 [+8, +67], vs ev6 +8.1 [-16, +44]. Hero busts HU 300: ev7 24, ev6 17, ev3g 15.
+Reading: HU 300 BB pooled `ev7` - `ev6` = -4.1 [-14, +5]: below -2 but the interval contains 0, so neither threshold is met (no repair shown; a loss is not shown either). The point estimate is lower against t03 (-14.5), t08, t06 and in bust count; t01 and t11 are the same or better. t06 at HU 100 BB: `ev7` 0.0 [-30, +30] against `ev3g` -30.0 [-50, -10] (difference +30.0 [+10, +50]); but `ev7` is worse than `ev3g` against t01 and t03 at HU 100 BB (-13.6, -27.7, both intervals reach 0 or +2).
+
+**`ev7b` (version 2 of the re-raise rule), same 276 matches, no exclusions (no time-outs or errors).**
+Command: `endgame_run.py --workers 2 --build results/experiments/ev3/frozen/ev7b`, then `endgame_compare.py ev7b {ev6,ev7,ev3g}`.
+| Run | ev7b | vs ev6 | vs ev7 | vs ev3g |
+|---|---|---|---|---|
+| HU 300 pooled | +31.3 [+13, +49] | **+0.9 [-5, +8]** | +5.0 [-2, +14] | +0.5 [-7, +9] |
+| HU 100 pooled | +16.1 [+7, +26] | +1.0 [-3, +5] | +3.3 [-4, +12] | +0.2 [-9, +7] |
+| HU 100 t06 | -5.6 [-30, +13] | +4.4 [-26, +33] | -5.6 [-40, +33] | **+24.4 [0, +53]** |
+| HU 100 t01 / t03 | +0.6 / -6.0 | +0.0 / +1.1 | +13.6 / +18.8 | 0.0 / -8.9 |
+| 3-handed pooled | +22.4 [-25, +66] | +16.9 [-13, +43] | +8.8 [-19, +36] | +45.6 [+15, +79] |
+Hero busts HU 300: ev7b 20, ev7 24, ev6 17, ev3g 15. Reading: `ev7b` - `ev6` at HU 300 = +0.9, above the -2 bar; t06 at HU 100 is +24.4 over `ev3g` (bar +15): both bars met. The `ev7` losses against t01 and t03 at HU 100 are gone (t01 +0.6, t03 -6.0 against -12.9 and -24.7). Bust count is still above `ev6` and `ev3g`, and no pooled interval excludes 0 except 3-handed against `ev3g`.

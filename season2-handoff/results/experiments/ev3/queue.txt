@@ -1,4 +1,6 @@
-nice -n 19 .venv/bin/python results/experiments/ev3/run_arm3.py us6_ev6 results/experiments/ev3/frozen/ev6_debug shift123 --seeds 121-130 --chunk 120 --workers 4
-nice -n 19 .venv/bin/python results/experiments/ev3/run_arm3.py us6_ev3g results/experiments/ev3/frozen/ev3g_debug shift123 --seeds 121-130 --chunk 120 --workers 4
-nice -n 19 .venv/bin/python results/experiments/ev3/run_arm3.py r6_base bots/variants/base_flags_off develop_mirror_ev3g_debug --seeds 121-140 --chunk 120 --workers 4
-nice -n 19 .venv/bin/python results/experiments/ev3/run_arm3.py b6_base bots/variants/base_flags_off develop_mirror_ev6b_debug --seeds 121-140 --chunk 120 --workers 4
+env ARM_NO_GATE=1 nice -n 19 .venv/bin/python results/experiments/ev3/run_arm3.py d3_base_ev7b bots/variants/base_flags_off develop_mirror_ev7b_debug --seeds 141-160 --chunk 144 --workers 2
+env ARM_NO_GATE=1 nice -n 19 .venv/bin/python results/experiments/ev3/run_arm3.py x01_ev7b results/experiments/ev3/frozen/ev7b_debug develop_x01_five --seeds 141-152 --chunk 144 --workers 2
+env ARM_NO_GATE=1 nice -n 19 .venv/bin/python results/experiments/ev3/run_arm3.py u7_ev7b results/experiments/ev3/frozen/ev7b_debug ghost4,house5ref,develop_mirror_ev2g,develop_mirror_atlas_reraise,develop_mirror_defender_call,develop_mirror_defender_raise,develop_mirror_sticky_reraiser --seeds 141-160 --chunk 144 --workers 2
+env ARM_NO_GATE=1 nice -n 19 .venv/bin/python results/experiments/ev3/run_arm3.py u7_ev6 results/experiments/ev3/frozen/ev6_debug ghost4,house5ref,develop_mirror_ev2g,develop_mirror_atlas_reraise,develop_mirror_defender_call,develop_mirror_defender_raise,develop_mirror_sticky_reraiser --seeds 141-160 --chunk 144 --workers 2
+env ARM_NO_GATE=1 nice -n 19 .venv/bin/python results/experiments/ev3/run_arm3.py us7_ev7b results/experiments/ev3/frozen/ev7b_debug shift123 --seeds 141-150 --chunk 144 --workers 2
+env ARM_NO_GATE=1 nice -n 19 .venv/bin/python results/experiments/ev3/run_arm3.py us7_ev6 results/experiments/ev3/frozen/ev6_debug shift123 --seeds 141-150 --chunk 144 --workers 2
