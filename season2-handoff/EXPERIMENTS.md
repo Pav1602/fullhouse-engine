@@ -467,3 +467,99 @@ Part B: all seven tables hold up (none below -5 with interval wholly below zero)
 Part C: six of us bust 0.408 vs control 0.558.
 Deviations: control firings use ev2g_debug as stand-in; defender_raise has no firing counter.
 Decision: two holes (folds 94% to a re-raise; steal does not stop); fixes in `ev-engine-v3.md`.
+
+## 2026-12-16 Real-code bench Batch C: crude probes, TOUGH and SOFT (real-code-bench.md)
+Question: which of 14 crude habits add chips against base_flags_off?
+Command: `rc_c_<probe>_develop_strong` and SOFT runs from frozen debug twins; mode not stated. Run date not stated.
+Seeds: 1-12 per table (72 matches per probe per table); 400 hands; 0 failed, 0 matches with bot_errors.
+Result, TOUGH (diff BB/100 [95%]): squeeze +21.4 [+9.3, +35.5]; stab +11.9 [+6.7, +17.3]; steal +16.2 [+6.2, +27.3]; steal_all +22.8 [+9.3, +35.8]; minimum re-raise +51.8 [+29.7, +72.9]; raise_bet -5.7 [-14.0, +1.9]; the rest include 0.
+Result, SOFT postflop: float -7.0 [-16.4, +3.0]; value_big -5.5 [-12.8, +2.0]; cbet_small +0.8 [-8.7, +9.5]; stab -6.1 [-19.0, +4.9]; cbet_big -3.8 [-13.5, +4.7]; barrel -20.1 [-33.5, -6.7]; raise_bet -25.9 [-34.1, -18.7].
+Decision: next rungs in this order: squeeze, then a narrow bet when checked to; no other postflop habit.
+
+## 2026-12-16 Ghost-table anchors in the container, self-contained ghosts (real-code-bench.md)
+Question: do skantbot8 and goku anchor on the ghost tables with self-contained ghosts in the container?
+Command: `make_ghost_sc.py`; scenario `ghost_sc_v0.json`; runs `rc_A5_{skb8,goku}_develop_ghost_*`. First attempt `rc_A4_*` is INVALID: ghosts imported from outside the mounted folder, load_failed on every decision, every hand folded, so void.
+Seeds: 1-10, six rotations, 400 hands; 240 matches each, 0 failed. Equivalence check: per-hand nets identical in 12 of 12 matches.
+Result (pooled BB/100 [95%], bust): skantbot8 +19.0 [+14.4, +23.7], 0.29; goku +32.2 [+26.5, +38.2], 0.33. Goku beats skantbot8 on field, loose and aggressive; on tight skantbot8 is higher (+28.8 vs +26.7).
+Decision: Gate 0 caveat stands: goku's anchor is on the mark at a 1 to 3 weighting, ours reads about 7 soft.
+
+## 2026-12-16 Ghost shift (ghost-shift.md)
+Question: how does the edge decay when the field re-raises more and folds less (shift s = 0 to 3)?
+Command: `.venv/bin/python -m tools.ghostfield.make_shift`; `results/experiments/shift/run_all.sh`; `tools.ghostfield.shift_analyze`.
+Seeds: 1-10; four scenarios; six rotations; 400 hands; subprocess; 16 batches of 240 matches, 0 failed.
+Result (ev2g minus control [95%]): s0 +40.8 [+34.1, +48.8]; s1 +12.3 [+1.8, +22.5]; s2 +13.7 [+8.0, +19.5]; s3 +6.7 [-1.0, +14.3]. Re-raise rung alone at s3 +0.7 [-3.8, +5.1]; steal rung alone at s3 +11.0 [+6.4, +16.1].
+Readings (fixed in advance): no rung too slow at any s; edge at least +10 with interval above 0 at s0 to s2; not at s3.
+Decision: no recency weighting; shifted ghosts become a standing test bed.
+
+## 2026-12-16 Format robustness of ev2g against base_flags_off (format-robustness.md)
+Question: does the edge, and bot correctness, survive seven format variants (V0 to V6)?
+Command: `results/experiments/format/fmt_run.py V<n> confirm|check|main`; `analyze.py`.
+Seeds: 61-70; all rotations (four in V6); subprocess; 720 matches per variant (480 in V6). Rule fixed beforehand: difference at least +10 with interval above zero, and no error, timeout, illegal action or mismatch.
+Result (A minus B pooled [95%]): V0 +41.3 [+36.5, +45.4]; V1 (2027 engine) +41.7 [+35.0, +48.1], with 112 disallowed raise replies; V2 (800 hands) +23.8 [+20.9, +27.0]; V3 (50 BB) +24.3 [+19.9, +28.5]; V4 (200 BB) +49.2 [+42.2, +56.8]; V5 (20 BB) +9.2 [+7.9, +10.4]; V6 (four seats) +33.9 [+28.4, +39.6].
+Fixes: Part A `guard_can_raise` brings V1 disallowed raises to 0; Part B `stack_from_game`. 0 of 10,405 replies differ at 10,000 stacks.
+Decision: `guard_can_raise` and `stack_from_game` on in the next build; the 20-big-blind weakness is not the stack constant and goes to the preflop solver.
+
+## 2026-12-16 Next rungs spec (next-rungs-spec.md)
+Question: which of squeeze and first bet after the flop to specify next?
+Command: analysis only; scripts `tools/bench_analysis/nr_*.py`; no new matches (Batch C records).
+Seeds: TOUGH 1-12, 72 matches per probe.
+Result (paired delta on firing hands [95%]): squeeze +11.3 [+6.6, +17.8]; stab +7.9 [+5.6, +10.0]. Expected TOUGH gain: squeeze +5 to +15; first bet +2 to +5. Kill tests: squeeze vs ev2 on reference_bots and house loose/aggressive, 6 seeds, kill below -3; first bet on reference_bots, 6 seeds, kill below -2.
+Decision: analysis only; squeeze first, stab second.
+
+## 2026-12-16 EV v3 steal shut-off fix, two attempts (ev-engine-v3.md Part 1)
+Question: can a per-rank record of the bot's own steals stop the steal rung firing late when opponents fold to it?
+Command: builds `ev3s`, `ev3s_debug` (`ev_steal=v2`); runs `ev3_*`; tests `tests/test_ev_rungs_v3.py`. Seeds for attempt 1 not stated.
+Result (diff [95%]): attempt 1: mirror_ev2g +6.8 [1.5, 12.3] PASS; four ghosts -4.7 [-11.4, 2.0] FAIL; house and reference -3.5 [-7.0, -0.1] FAIL. Attempt 2 (seeds 41-50 for shifted tables): mirror_ev2g +1.7 [-2.6, 5.7] FAIL; four ghosts -1.6 [-5.6, 1.9] FAIL; house and reference -0.3 [-2.7, 2.2] PASS; shifted s=2 -3.8 FAIL.
+Decision: failed its bars twice, dropped, no dial added.
+
+## 2026-12-16 EV v3 re-raise-back rung, ev_rr4 (ev-engine-v3.md Parts 2, 3, 3b)
+Question: does re-raising back a re-raise of our open pay, and does it stop when it stops paying?
+Command: `.venv/bin/python tools/bundle.py --live-model --flags ev_reraise=v12,ev_steal=on,ev_rr4=min:ind --name ev3_rr_min_ind`.
+Seeds: selection 21-30; confirmation 41-60; shifted tables 41-50; sticky test 41-60 (habits 41-44).
+Result (build minus ev2g [95%]): mirror_ev2g +45.3 [40.8, 50.0]; crude re-raisers +65.9 [59.2, 72.1]; atlas_fourbet +6.5 [4.3, 8.8]; ghosts +2.2 [0.7, 3.7]; house and reference +0.6 [-0.4, 1.7]. Sticky re-raiser 0.0 [0.0, 0.0]; the rung fired 0 times.
+Decision: accepted; reference build `ev3g`; its stop after firing is not demonstrated.
+
+## 2026-12-16 EV v3 squeeze, ev_squeeze (ev-engine-v3.md Part 4; real-code-bench-2.md)
+Question: does the squeeze rung add chips over rung three, on the screen and on real entries in containers?
+Command: screen builds `ev4_sq`, `ev4_sqk`; container `results/experiments/realcode2/run_all.sh`, `report2.py`.
+Seeds: screen 61-70; container 49-72, six rotations, 400 hands, docker-pool.
+Result: screen mirror_ev2g +19.2 [7.5, 32.7] (ev4_sq); shifted s=2 -5.3 [-10.1, -0.6]; screen FAIL. Container vs rung three, TOUGH: ev4_sq +2.0 [-10.0, +14.8]; ev4_sqk +2.0 [-9.1, +13.5]. SOFT: ev4_sq +2.0 [-3.3, +9.1]; ev4_sqk -1.1 [-6.2, +4.3]. Both FAIL the bar.
+Decision: failed on real entries and on shifted ghosts; stays behind `ev_squeeze`, off.
+
+## 2026-12-16 Scouting rehearsal: do habits carry over, and what is day-one knowledge worth? (E30; scouting-rehearsal.md)
+Question: do bots' habits carry from one stage of the tournament to a later one, beyond sampling noise, and how much could day-one knowledge add?
+Command: `tools/ghostfield/stability.py` (Parts 0-1) and `tools/ghostfield/bands.py` (Part 2); analysis only, no new matches; output `results/experiments/scouting/{stability,bands}.json`. Run date not stated.
+Seeds: 110 real matches split per bot in time (59 bots); bands: ghost seeds 1-10 (ev2g), 20 seeds (ev2), tough table 48 seeds.
+Result: fold to a re-raise, early-late correlation 0.70 against noise 0.65; steal fold 0.75 against 0.95. 15 of 59 bots flagged (3 expected). Ceiling for day-one knowledge over 400 hands: ghost tables +3.8 [-4.2, +12.3]; ev2 ghost -0.4 [-4.9, +3.5]; tough table +2.3 [-4.7, +9.5] BB/100 (all intervals include 0).
+Decision: parked (IDEAS.md E30). Habits are too unstable between stages and the day-one ceiling is +3.8 [-4.2, 12.3] BB/100, so no scouting pipeline is built unless the organisers confirm a patch window with logs released.
+
+## 2026-12-16 Split of the two remaining mirror holes (ev-engine-v3.md, "Where the two remaining mirror holes come from")
+Question: which situations make up the two mirror holes (crude re-raise-back hero, crude squeeze hero) against five copies of `ev3_rr_min_ind_debug`?
+Command: `analyze_holes.py` (path not stated in note), output `results/experiments/ev3/holes_table.txt`; arms `h_*` with `BENCH_HAND_ROWS`. Run date not stated.
+Seeds: 1-10 (60 matches); hero minus control `base_flags_off`.
+Result (BB/100 contribution, sets partition the hands): atlas_fourbet +29.7 [22.7, 35.5], of which (a) copy's light re-raise, hero re-raised back 9.7 (470 hands); (b) ordinary re-raise 12.1 (436 hands); (c) all other hands 8.0 (18,459). atlas_squeeze +20.7 [12.4, 28.7], of which (s) hero squeezed 31.4 (1,686 hands); (c) other hands -10.7 (17,969).
+Decision: both holes are defence leaks. Two closed-form extensions were commissioned behind flags (`ev_rr4_sq` for squeezed pots, `ev_hold` for a re-raise-back), with bars H1 to H4 fixed before the run; see the `ev5` entry.
+
+## 2026-12-16 Defence build ev5: `ev_rr4_sq` and `ev_hold`, bars H1 to H4 (ev-engine-v3.md, ev5 section; ev5_table.txt)
+Question: do `ev_rr4_sq` and `ev_hold` fix the two mirror holes without costing elsewhere?
+Command: builds `ev5`, `ev5a`, `ev5b` (bundle command not stated in note).
+Seeds: 101-120; shifted tables 101-110.
+Result: H1 squeezer gain, five `ev5a`: +22.8 [17.2, 28.1] reference to -5.6 [-8.5, -3.1] (PASS). H2 re-raise-back gain, five `ev5b`: 32.9 [26.4, 39.3] to 11.5 [6.6, 16.6], fall 21.4 [12.8, 30.6] (PASS). H3 `ev5` minus `ev3g`: crude re-raisers -3.3 [-6.3, -0.9] (FAIL); other units all above -2 point. H4 flag off equals `ev3g`: 0 of 10,405 replies differ (PASS). `ev5a` alone at crude re-raisers 0.0 [0.0, 0.0]; `ev5b` alone -3.3 [-6.3, -0.9].
+Decision: H1, H2 and H4 pass; H3 fails at the crude re-raisers table (-3.3 [-6.3, -0.9], caused by `ev_hold`); `ev_rr4_sq` goes on alone as `ev5a` to the container test on real entries; `ev_hold` is being diagnosed and revised once, with a retest on fresh seeds 121-140.
+
+## 2026-12-16 Postflop population exploits on real season 1 data (real-data-postflop-exploits.md)
+Question: which of 32 catalogue postflop tendencies, and which simple response, earns at least 1 BB/100 for a hero seat on TEST bots with the interval above zero?
+Command: `.venv/bin/python results/real_analysis/postflop_exploits/{pf_build,pf_s1_size,pf_rules,pf_bots,pf_extra}.py` (analysis only, real matches, FIT 77 / TEST 33 split of oppmodel-v1; bootstrap over matches).
+Seeds: split seed 20261215; bootstrap seeds 3, 5, 7, 11.
+Result: passes on TEST: HU turn probe after a checked-through flop +5.4 [2.9, 7.7]; HU delayed river +5.2 [3.7, 7.1]; HU flop c-bet +3.3 [1.7, 5.2]; folds to big flop/turn bets and to river third barrels +3.6 to +3.8. Fails: value sizing, turn barrel, raise-bluff, float, donk, multiway. Bet size does not stay flat: fold rises .33 to .64 with size.
+Decision: first postflop rule to build is the HU bet after a checked-through street; no per-opponent adaptation (first 100 hands add +0.015 [-0.021, 0.056] pots per bluff).
+
+## fmt_from_game: blinds and seats (ev3h)
+Question: do blinds, seat positions and the 100-chip value tables carry to other blinds and 2-10 seats. Code `s9/fmt.py`; tests `tests/test_fmt_from_game.py`; bench `results/experiments/fmt2/fmt2_run.py` (seeds 401-410, 400 hands, engine_2027). Identity 0 of 10,405; scale x2 0 of 2,739; bench ev3h - ev3g: a +1.7, b -14.0, c -8.4, d +8.1 BB/100 (all intervals through 0); bars (-2 each, b within 5 of standard edge) failed on point estimates. Decision: not shipped as default; more seeds at b and c first. Details: `docs/season2/notes/format-robustness.md`, section "Blinds and seats".
+
+## 2026-12-16 Postflop rules ev_stab / ev_cbet (ev-postflop-v1.md)
+Question: does a half-pot bet after a checked-through street (`ev_stab`) or as last pre-flop raiser on the flop (`ev_cbet`), priced by the opponent's own fold rate shrunk to the real-data population, avoid harm (P1-P5)?
+Command: `tests/test_ev_postflop.py` (P1); arms via `results/experiments/ev3/queue_runner_pb.sh`, analysis `results/experiments/ev3/analyze_pb.py`.
+Seeds: 601-620 (shifted 601-610).
+Result: P1 passes (0 of 10,405 differ). P2-P5 not finished; first set of P4 runs voided (key design changed).
+Decision: pending the queue.

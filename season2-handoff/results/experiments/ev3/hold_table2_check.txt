@@ -1,0 +1,21 @@
+KK   x=0.020 table 0.6232 direct 0.6279 diff -0.0047 ok
+KK   x=0.040 table 0.7124 direct 0.7154 diff -0.0030 ok
+QQ   x=0.020 table 0.4485 direct 0.4529 diff -0.0044 ok
+QQ   x=0.040 table 0.6215 direct 0.6249 diff -0.0034 ok
+AKo  x=0.030 table 0.3922 direct 0.3901 diff +0.0021 ok
+AKo  x=0.100 table 0.5570 direct 0.5632 diff -0.0062 ok
+AA   x=0.010 table 0.7789 direct 0.7824 diff -0.0035 ok
+AA   x=0.005 table 0.6226 direct 0.6248 diff -0.0022 ok
+JJ   x=0.030 table 0.4812 direct 0.4828 diff -0.0015 ok
+TT   x=0.060 table 0.4987 direct 0.5036 diff -0.0049 ok
+AQs  x=0.040 table 0.4075 direct 0.4083 diff -0.0008 ok
+AJo  x=0.080 table 0.3710 direct 0.3703 diff +0.0007 ok
+99   x=0.100 table 0.4969 direct 0.4998 diff -0.0029 ok
+KQs  x=0.150 table 0.4500 direct 0.4540 diff -0.0040 ok
+77   x=0.030 table 0.1916 direct 0.1864 diff +0.0052 ok
+A5s  x=0.060 table 0.3198 direct 0.3184 diff +0.0014 ok
+T9s  x=0.100 table 0.3541 direct 0.3571 diff -0.0030 ok
+65s  x=0.200 table 0.3633 direct 0.3671 diff -0.0038 ok
+72o  x=0.040 table 0.1320 direct 0.1318 diff +0.0002 ok
+22   x=0.300 table 0.4570 direct 0.4569 diff +0.0001 ok
+outside 0.01: 0

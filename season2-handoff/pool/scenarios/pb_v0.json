@@ -1,0 +1,34 @@
+{
+ "version": "pb_v0",
+ "note": "postflop rules: see docs/season2/notes/ev-postflop-v1.md",
+ "scenarios": [
+  {
+   "name": "develop_mirror_ev3sc_debug",
+   "split": "develop",
+   "kind": "listed",
+   "recipe": "five copies of ev3sc_debug, hero in one seat",
+   "lineups": {
+    "1": [
+     "results/experiments/ev3/frozen/ev3sc_debug",
+     "results/experiments/ev3/frozen/ev3sc_debug",
+     "results/experiments/ev3/frozen/ev3sc_debug",
+     "results/experiments/ev3/frozen/ev3sc_debug",
+     "results/experiments/ev3/frozen/ev3sc_debug"
+    ]
+   }
+  },
+  {
+   "name": "develop_nfac",
+   "split": "develop",
+   "kind": "fixed",
+   "recipe": "five copies of never_folds_after_check, hero in one seat",
+   "bots": [
+    "pool/virtual/meta/never_folds_after_check",
+    "pool/virtual/meta/never_folds_after_check",
+    "pool/virtual/meta/never_folds_after_check",
+    "pool/virtual/meta/never_folds_after_check",
+    "pool/virtual/meta/never_folds_after_check"
+   ]
+  }
+ ]
+}

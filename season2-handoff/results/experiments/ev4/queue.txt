@@ -1,0 +1,9 @@
+nice -n 19 .venv/bin/python results/experiments/ev4/run_arm4.py k_ev4p_shift results/experiments/ev3/frozen/ev4p_debug shift123 --seeds 701-710 --chunk 96
+nice -n 19 .venv/bin/python results/experiments/ev4/run_arm4.py k_ev3g_ghost results/experiments/ev3/frozen/ev3g_debug ghost4 --seeds 701-720 --chunk 96
+nice -n 19 .venv/bin/python results/experiments/ev4/run_arm4.py k_ev4_ghost results/experiments/ev3/frozen/ev4_debug ghost4 --seeds 701-720 --chunk 96
+nice -n 19 .venv/bin/python results/experiments/ev4/run_arm4.py k_ev4p_ghost results/experiments/ev3/frozen/ev4p_debug ghost4 --seeds 701-720 --chunk 96
+nice -n 19 .venv/bin/python results/experiments/ev4/run_arm4.py k_ev3g_house results/experiments/ev3/frozen/ev3g_debug house5ref --seeds 701-720 --chunk 96
+nice -n 19 .venv/bin/python results/experiments/ev4/run_arm4.py k_ev4_house results/experiments/ev3/frozen/ev4_debug house5ref --seeds 701-720 --chunk 96
+nice -n 19 .venv/bin/python results/experiments/ev4/run_arm4.py k_ev4p_house results/experiments/ev3/frozen/ev4p_debug house5ref --seeds 701-720 --chunk 96
+nice -n 19 .venv/bin/python results/experiments/ev4/run_arm4.py k_ev3g_mir results/experiments/ev3/frozen/ev3g_debug mir5,develop_mirror_ev2g --seeds 701-720 --chunk 96
+nice -n 19 .venv/bin/python results/experiments/ev4/run_arm4.py k_ev4b_steal results/experiments/ev3/frozen/ev4b_debug steal2 --seeds 701-720 --chunk 96

@@ -14,6 +14,10 @@
 | luv-barnwal/crimsonbot-... | 562c64f7 | MIT | 1 | 0 |
 | rdimitrescu/fullhouse-bot-arena | 9c3ae0f3 | MIT | 14 | 3 (copies) |
 | NousResearch/huskyholdem-bench | eb149674 | none | 62 `get_action` | 0 |
+| noaRoblesLevy/fullhouse-poker-bot | 4f938e33 | none | 0 (adapter and evaluator only, no bot) | 0 |
+| aurelien-blanquet/Hackathon-Fullhouse | 49298d48 | none | 13 (bots/v2 is the bot; 6 read the log) | 6 |
+| alikilic1631/Fullhouse-Poker-Tournament-GrandSlam- | 5e2453c2 | none | 64 (grep count, many versions; also holds 46 real 2026 match logs in `prevmatches/`) | 27 |
+| valarccc/fullhouse-local-play | b4bc6cd0 | MIT (root) | zip only: copy of advitrocks9 bots, extracted to `valarccc__zip_extracted/` | 9 (copies) |
 
 All ten were public and reachable. Other branches (ZealousEar x2, rdimitrescu x4) were not checked out. The rdimitrescu ones only delete files from main.
 

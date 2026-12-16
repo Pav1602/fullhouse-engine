@@ -38,7 +38,7 @@ ENABLED = False         # tools/bundle.py --live-model flips this line; False = 
 _THRESHOLDS = (10, 30, 100)
 _FAMILIES = (("pf_first", "pf_first"), ("pf_vs_raise", "pf_vs_raise"), ("pf_own", "pf_own"),
              ("pf_limped", "pf_limped"), ("pf_vs_multi", "pf_multi"), ("cbet_", "cbet"), ("probe_", "probe"),
-             ("fbs_", "fbs"), ("fb_", "fb"), ("rrbet_", "rrbet"), ("sz_", "sz"), ("crash", "crash"))
+             ("fbs_", "fbs"), ("fb_", "fb"), ("pb_", "pb"), ("rrbet_", "rrbet"), ("sz_", "sz"), ("crash", "crash"))
 _STALE_HANDS = 8        # a finished hand the tracker still calls ambiguous this many hands later is given up on
 _KEEP_LOG = 500
 _KEEP_HANDS = 60        # tracker records older than this (and closed) are dropped: memory stays flat
@@ -53,7 +53,23 @@ def _family(key):
 
 def _load_spec():
     from s9.typesdata import TYPES_JSON          # generated into the bundle by tools/bundle.py --live-model
-    return _json.loads(TYPES_JSON)
+    spec = _json.loads(TYPES_JSON)
+    try:        # the postflop rules' keys (s9/pb_keys.py): bundled only with ev_stab / ev_cbet; absent = the spec as shipped
+        from s9.pb_keys import pb_extend_spec as _pb_extend
+        spec = _pb_extend(spec)
+    except ImportError:
+        pass
+    try:        # the level and blind-seat keys (s9/lv_keys.py): bundled only with ev_lvkeys / ev_steal=v3; absent = the spec as it was
+        from s9.lv_keys import lv_extend_spec as _lv_extend
+        spec = _lv_extend(spec)
+    except ImportError:
+        pass
+    try:        # the squeeze keys (s9/sq_keys.py): bundled only with ev_rr4_sq=v2; absent = the spec as it was
+        from s9.sq_keys import sq_extend_spec as _sq_extend
+        spec = _sq_extend(spec)
+    except ImportError:
+        pass
+    return spec
 
 
 class LiveModel:

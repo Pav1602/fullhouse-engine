@@ -68,3 +68,64 @@ Frozen: `results/experiments/ev3/frozen/ev4_sq/bot.py`, `ev4_sq_debug/`, `ev4_sq
 
 ## What did not go as specified
 Part 1 fix failed (two attempts). Mirror tables only had lineups for seeds 1-40; seeds 41+ reuse seed 1's lineup (all 40 identical). R3's stop-loss was not exercised (sticky test: zero firings). Part 3 fold rate to a re-raise-back not measured. The squeeze fails its fixed screen at shifted s=2 for both variants.
+
+## Where the two remaining mirror holes come from (measurement only)
+Hero minus control `base_flags_off` on the same deals, five copies of `ev3_rr_min_ind_debug`, seeds 1-10 (60 matches), new per-hand rows (`h_*` arms, `BENCH_HAND_ROWS`; chips unchanged from the Part 3 arms), `analyze_holes.py`, `holes_table.txt`. Contribution = sum over the set of (hero net - control net on the same hand) per nominal hand = BB/100; the sets partition the hands, so they add to the level difference.
+
+**atlas_fourbet, +29.7 [22.7, 35.5]:**
+
+| set | hands | BB/100 | hero mean net | control, same hands | by band 1-100 / 101-200 / 201-300 / 301-400 |
+|---|---|---|---|---|---|
+| (a) copy's light re-raise (rung one fired), hero re-raised back | 470 | 9.7 | +424 | -70 | 16.1 / 8.7 / 7.4 / 6.5 |
+| (b) copy's ordinary re-raise (rung did not fire), hero re-raised back | 436 | 12.1 | +695 | +32 | 3.6 / 15.5 / 13.3 / 15.8 |
+| (c) every other hand | 18,459 | 8.0 | -8 | -18 | 4.9 / 23.9 / 4.5 / -1.5 |
+
+Copies facing the hero's re-raise-back: (a) fold 1.000, call 0, all-in 0; (b) fold 0.828, all-in 0.170, call 0. Light re-raises sent at the hero (rung one fired), per (match, copy): 78 of 300 pairs sent any; median 5, worst 19; by band 195 / 103 / 95 / 87; in hands 301-400 median 0, worst 8; the median last firing is hand 217.
+**Reading:** (a) is mostly a learning cost (halves after the first hundred hands, 16.1 to 6.5) but does not reach zero in 400 hands; (b) is a steady leak, 3.6 to 15.8, because the copies have no rule that learns to stop folding strong re-raises to a 4-bet. Chips come from the copies folding (or shoving 17%, and losing) to the 4-bet; the control hero loses -70 on the same (a) hands.
+
+**atlas_squeeze, +20.7 [12.4, 28.7]:**
+
+| set | hands | BB/100 | hero mean net | control, same hands | by band |
+|---|---|---|---|---|---|
+| (s) hero squeezed | 1,686 | 31.4 | +422 | -24 | 41.8 / 40.4 / 24.3 / 19.1 |
+| (c) every other hand | 17,969 | -10.7 | -32 | -18 | -2.7 / -0.7 / -21.7 / -17.6 |
+
+First answers to the squeeze: opener fold 0.891, raise 0.069, all-in 0.011, call 0.024; callers fold 1.000 (call 0). Hero's mean net: all fold (89.1% of squeezes) +571; opener continued (10.9%) -809. Squeezes by band 472 / 509 / 406 / 299.
+**Reading:** a steady leak, not a learning cost: no copy rule answers a squeeze, so the opener keeps folding 89%; the gain per hundred hands falls from 41.8 to 19.1 as squeezes get rarer (472 to 299) and is partly paid back on other hands (-10.7); the cause of that fall was not measured.
+
+## ev5: rung three in squeezed pots (`ev_rr4_sq`) and holding ground (`ev_hold`), seeds 101-120
+Both on top of `ev3g`, default off, counters `ev4sq.*` / `hold.*` in the debug build. Builds `ev5` (both), `ev5a` (`ev_rr4_sq=on`), `ev5b` (`ev_hold=on`) and `_debug` twins, `bots/variants/` and `results/experiments/ev3/frozen/`. Code `s9/ev_rr4sq.py`, `s9/ev_hold.py`, `s9/ev_hold_tables.py`, `keymap.rr4sq_geometry` / `hold_geometry`; tests in `tests/test_ev_rungs_v3.py`. Tables `ev5_table.txt`.
+**A `ev_rr4_sq`.** We opened, one or more called, one opponent re-raised, base FOLD: rung three's formula, minimum size and `ind` start, but Q = q(squeezer) x product of q(caller still in); callers' q from `pf_vs_multi_notown`; the indifference point is split over the k factors as Qstar^(1/k), so with nothing observed the rule holds. No new constant.
+**B `ev_hold`.** We re-raised, the opener re-raised back, nobody else in, base FOLD: f = the opener's raise share facing a re-raise of its open (`pf_own_vs_rr1` counts, shrunk with the prior weight 2 toward the population prior's raise share); e = our class's all-in equity against the strongest f share of hands (table: 169 classes x 14 values of f, eval7, 1,500 random deals per ordered class pair, order = equity against a random hand; sampling SE at most 0.006 at f = 0.02, 0.003 at f = 0.10, 0.001 at f = 1.0; card removal in the class weights is not corrected, so error is larger for pairs at small f; checks: AA 0.854 and 72o 0.346 against a random hand); shove iff e x final pot > chips still to put in (call when the opponent is all in). No fold-equity term.
+
+| bar | result | verdict |
+|---|---|---|
+| H1 squeezer's gain over base hero, five `ev5a` (reference: five `ev3g`), at most +10 | +22.8 [17.2, 28.1] -> **-5.6 [-8.5, -3.1]** | PASS |
+| H2 re-raise-back hero's gain, five `ev5b`; fall >= 6, interval above 0 | +32.9 [26.4, 39.3] -> +11.5 [6.6, 16.6]; fall **21.4 [12.8, 30.6]** | PASS |
+| H3 `ev5` minus `ev3g`, none below -2 | see below; crude re-raisers **-3.3 [-6.3, -0.9]** | **FAIL** |
+| H4 flag off = frozen `ev3g` | 0 of 10,405 replies differ; counters above zero | PASS |
+
+H3 per unit: ghosts +2.3 [-0.5, 5.0]; house + reference -2.0 [-4.6, 0.7] (point -1.98); mirror ev2g +5.2 [0.7, 9.2]; crude re-raisers -3.3 [-6.3, -0.9]; defender_call 0.0; defender_raise +23.8 [10.0, 40.0]; sticky 0.0; shifted s=1/2/3 (seeds 101-110) +3.5 / +9.5 / +6.6. One unit below -2, so by the rule **I stop; no rule was changed**. Added measurement (not a fix): `ev5a` alone minus `ev3g` at the crude re-raisers is 0.0 [0.0, 0.0] and `ev5b` alone is -3.3 [-6.3, -0.9], so the loss comes from `ev_hold`.
+H4 counters, firings per 100 bots' hands (opponents' answers when fired): `ev4sq` at five `ev5a` copies against the crude squeezer 1.16 (all fold 0.90); `hold` at five `ev5b` copies against the crude re-raiser 1.40 (opponent folded 0.97); `ev5` hero over the H3 tables `ev4sq` 0.16 (all fold 0.63), `hold` 0.14 (re-raiser folded 0.31, called 0.45); on shifted tables 0.44 and 0.23.
+
+## ev_hold diagnosis (D1, D2), run `h_ev5b_crude`, seeds 101-120
+
+Command: `run_arm3.py h_ev5b_crude results/experiments/ev3/frozen/ev5b_debug develop_mirror_atlas_reraise --seeds 101-120`; table by `analyze_d1.py` (`d1_table.txt`). Per-hand rows added by `h_` arms.
+
+| node | firings | mean f | mean real obs behind f | opponent answer (fold / call) | predicted e | realised wins when called | net per firing | BB/100 |
+|---|---|---|---|---|---|---|---|---|
+| (i) we re-raised an open, opener raised again | 10 | 0.167 | 12.0 | 0.10 / 0.90 | 0.558 (0.567 called) | 0 of 9 | -10,155 | -1.97 |
+| (ii) re-raise-back / fourth raise | 0 | | | | | | | |
+| (iii) other | 0 | | | | | | | |
+
+(The first version of `analyze_d1.py` put all ten in (ii) because it counted our own shove as the earlier raise; the sequences printed from the per-hand rows show raise, our raise, raise, our all-in in every case.)
+
+- Nodes (ii) and (iii) cannot fire: `keymap.hold_geometry` requires the live actions to be exactly [opponent raise, our raise, opponent raise] with nobody calling. So the premise "f is borrowed from a different node" does not hold: f comes from `pf_own_vs_rr1` (the opener's answer to a re-raise of its own open) and the firing is that same node's "raise" answer.
+- n_obs behind f: 0-1 in 2 firings, 1-4 in 1, 5-19 in 4, 20+ in 3. Net relative to folding: about -9,300 to -10,200 in every band except the 20+ band's one fold (+2,165). Well-observed firings lose as heavily as thin ones.
+- Opponent called all-in in 9 of 10 and we won none. If the true equity were 0.567 the chance of 0 of 9 is 0.433^9 = 0.0005. So the loss is realised equity far below e at node-matched, observed firings, not a wrong node.
+- The opponent (`atlas_reraise`) is a skantbot8 build with a probe min-raise; its continuing range after a re-raise is its own equity-threshold logic, not the top-f share of hands. Its answer to a shove is an almost-always call (0.90). Both assumptions of the rule (range = strongest f share, always calls) are thus met, and equity is still far lower: the likely cause is that a range that continues over a re-raise is stronger than "the strongest f share by equity against a random hand" implies at this table (it 4-bets only hands that clear its own thresholds), i.e. the order of hands, not f.
+- D2: f starts at the model's population prior raise share for `pf_own_vs_rr1|<regime>` (unknown type): 0.162 for 5-6 players, 0.131 for 3-4, 0.076 for 2 (alpha[2]/sum, `s9/ev_hold.py:78-79`); shrink weight `C_PRIOR = 2.0` (`s9/ev_tables.py:56`, imported at `s9/ev_hold.py:18`); `f = (raises + m*C)/(answers + C)` at `s9/ev_hold.py:80`.
+- Verdict on the plan: the diagnosis points elsewhere (equity at matched, well-observed firings), so hold v2 was not built. ev6 and ev6b were not made.
+
+D3 (house + reference pooled, minus `ev3g`, seeds 101-120, `analyze_d34.py`): `ev5a` -0.8 [-2.1, +0.4]; `ev5b` -1.6 [-4.1, +0.9]; `ev5` -2.0 [-4.6, +0.7].
+D4 (`ev5a` minus `ev3g`): ghosts +1.1 [-0.6, +2.7]; house + reference -0.8; mirror ev2g +6.3 [+3.5, +9.2]; crude re-raisers, defender_call, defender_raise, sticky 0.0 (no firings); shifted s=1/2/3 +1.0 / +2.9 / 0.0. None below -2.

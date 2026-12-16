@@ -20,7 +20,7 @@ Debug counters (`sq.*`): trig, base.<action>, held_guard, held_allin, no_model, 
 from s9.features import feature, _int, _VALUE_CHECKS as _SQ_VALUE_CHECKS
 from s9.counters import fired as _sq_fired
 from s9.keymap import sq_geometry as _sq_geometry, sq_answer_keys as _sq_answer_keys
-from s9.ev_engine import _ev_hand_group as _sq_group
+from s9.ev_engine import _ev_hand_group as _sq_group, _ev_ref as _sq_ref
 from s9.ev_tables import C_PRIOR as _SQ_C
 try:
     from s9.ev_sq_tables import SQ_TABLE as _SQ_TABLE, SQ_Q0 as _SQ_Q0
@@ -98,7 +98,7 @@ def _ev_squeeze(state, ctx, base, param):
         _sq_fired("sq.no_values")
         return None
     _n, vf0, vc0, ref_win, ref_cost, vcall = c
-    pot, cost = _int(state.get("pot")), amt - bet
+    pot, cost = _sq_ref(state, _int(state.get("pot"))), _sq_ref(state, amt - bet)
     if pot <= 0 or cost <= 0 or ref_win <= 0 or ref_cost <= 0:
         _sq_fired("sq.no_values")
         return None

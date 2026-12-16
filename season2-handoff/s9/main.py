@@ -10,6 +10,10 @@ from s9.features import apply_features as _apply_features, free_check_guard as _
 from s9.rng import rng_begin_decision as _rng_begin_decision
 from s9.legacy_base import legacy_decide as _legacy_decide, equity_vs_random as _warm_equity
 import random as _random
+try:        # fmt_from_game (s9/fmt.py): bundled only with the flag; the features then read a request that carries the game's blinds
+    from s9.fmt import features_state as _fmt_features_state
+except ImportError:
+    _fmt_features_state = None
 
 try:
     from s9.tracker import Tracker as _TrackerClass
@@ -89,7 +93,7 @@ def decide(game_state):
             _fired("guard.illegal_base")
             return _counters_attach(_fallback(game_state, None))
         try:
-            base = _apply_features(game_state, base)      # no-op unless the build enabled a feature
+            base = _apply_features(game_state if _fmt_features_state is None else _fmt_features_state(game_state), base)      # no-op unless the build enabled a feature
         except Exception:
             _fired("guard.feature_error")
         if budget.expired():

@@ -1,0 +1,4 @@
+nice -n 19 .venv/bin/python results/experiments/ev3/run_arm3.py us6_ev6 results/experiments/ev3/frozen/ev6_debug shift123 --seeds 121-130 --chunk 120 --workers 4
+nice -n 19 .venv/bin/python results/experiments/ev3/run_arm3.py us6_ev3g results/experiments/ev3/frozen/ev3g_debug shift123 --seeds 121-130 --chunk 120 --workers 4
+nice -n 19 .venv/bin/python results/experiments/ev3/run_arm3.py r6_base bots/variants/base_flags_off develop_mirror_ev3g_debug --seeds 121-140 --chunk 120 --workers 4
+nice -n 19 .venv/bin/python results/experiments/ev3/run_arm3.py b6_base bots/variants/base_flags_off develop_mirror_ev6b_debug --seeds 121-140 --chunk 120 --workers 4

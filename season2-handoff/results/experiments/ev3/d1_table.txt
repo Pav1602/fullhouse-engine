@@ -1,0 +1,14 @@
+hold firings of ev5b at the crude re-raisers table: 10 (hero hands alive 43503)
+| node | firings | mean f used | mean real observations behind f | opp. answer to the shove: fold / call / other | mean e (predicted) | realised win share when called | net per firing | contribution BB/100 |
+|---|---|---|---|---|---|---|---|---|
+| (i) we re-raised an open, opener raised again | 0 | - | - | - | - | - | - | - |
+| (ii) our fourth-raise level / re-raise-back, opponent raised again | 10 | 0.167 | 12.0 | 0.100 / 0.900 / 0.000 | 0.558 (called only: 0.567) | 0.000 (n 9) | -10155 | -1.97 |
+| (iii) anything else | 0 | - | - | - | - | - | - | - |
+all firings: contribution -1.97 BB/100 (net + bet over firings / nominal hands)
+
+by real observations behind f (n_obs):
+n_obs in [0,1): firings 2, mean f 0.162, opp. folded 0.000, called 2, net per firing -10200, rel-to-fold -9326
+n_obs in [1,5): firings 1, mean f 0.265, opp. folded 0.000, called 1, net per firing -10635, rel-to-fold -9737
+n_obs in [5,20): firings 4, mean f 0.152, opp. folded 0.000, called 4, net per firing -10744, rel-to-fold -10156
+n_obs in [20,10000): firings 3, mean f 0.156, opp. folded 0.333, called 2, net per firing -9180, rel-to-fold -8480
+triggers 368, base {'fold': 362, 'all_in': 6}, held by rule 358, fired 10

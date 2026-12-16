@@ -84,3 +84,7 @@ Yes for ids, no for names.
 - skantbot8 id `695ec11e-4f7a-4bdd-b9d5-6b4987927f48` appears in 14 unique matches.
 - Names are not unique: `Bot1` maps to two ids (`db316693...`, `62c6a84f...`), `MaximumVibes` to two, and four ids carry more than one name (including a `None` entry).
 - Use `bot_id` as the key. Names are display labels only.
+
+## 6. Addendum 2026-12-16: `alikilic1631/...GrandSlam-` `prevmatches/` (46 files)
+
+46 files, 45 unique match ids (`2e661931-...(1).json` is a byte copy), 21,687 hands (22,045 counting the copy). All 45 are byte-identical to the files already in `data/real_s1/public/alikilic1631__.../` and inside our 110 matches (see `real-data-public-sets.md`), so nothing is new. Stages: Q1 internal 6 matches, Day 1 5 (3 failed), Qualifier II 34 (rounds 1-61); 2-4 June 2026; no finals. Owner's bot GrandSlam (`fa8ff3f0-3b06-4447-bf05-5598adfff318`, Qualifier II 37th) is in all 45. Format as in section 2 plus `seed: null`; hole cards only at showdown (`revealed_cards`), `my_decisions` empty in every hand; Day 1 files list 9 to 18 bots for 6 seats (busted bots replaced). Details: `real-data-finals-logs.md`, scripts `results/ghost/finals/`, manifest `data/real_s1_prevmatches_alikilic/MANIFEST.csv`.

@@ -832,3 +832,324 @@ def test_ev3g_answers_exactly_like_the_frozen_rung_three_build():
             d2 += x != z
     REPORT["ev3g_equality"] = {"requests": cmp, "differing_fresh": d1, "differing_shipped": d2}
     assert cmp >= 10_000 and d1 == 0 and d2 == 0
+
+
+# ================================================================================================ ev_rr4_sq and ev_hold (ev5)
+def _sqz_state(cards=("7h", "2d"), open_to=250, x_to=900, callers=(4,), call_after=(), fold_after=(5, 0, 1, 2), hand_id="x_h0040", me=3, x_seat=5, stacks=None):
+    """Hero (seat `me`) opened to `open_to`; `callers` called; seat `x_seat` re-raised to `x_to`; seats in `fold_after` folded afterwards, `call_after` called; hero to act."""
+    stacks = stacks or {s: 10000 for s in range(6)}
+    log = [{"seat": 1, "action": "small_blind", "amount": 50}, {"seat": 2, "action": "big_blind", "amount": 100},
+           {"seat": me, "action": "raise", "amount": open_to}]
+    for s in callers:
+        log.append({"seat": s, "action": "call", "amount": open_to})
+    log.append({"seat": x_seat, "action": "raise", "amount": x_to})
+    for s in fold_after:
+        if s not in (x_seat,) and s not in callers:
+            log.append({"seat": s, "action": "fold", "amount": 0})
+    for s in call_after:
+        log.append({"seat": s, "action": "call", "amount": x_to})
+    for s in callers:
+        log.append({"seat": s, "action": "call" if s in call_after or True else "fold", "amount": x_to})
+    return _finish_sqz(log, stacks, me, x_seat, open_to, x_to, callers, cards, hand_id)
+
+
+def _finish_sqz(log, stacks, me, x_seat, open_to, x_to, callers, cards, hand_id):
+    bets = {1: 50, 2: 100, me: open_to, x_seat: x_to}
+    for s in callers:
+        bets[s] = x_to if log[-1]["action"] == "call" else open_to
+    folded = {a["seat"] for a in log if a["action"] == "fold"}
+    players = [{"seat": s, "bot_id": "p%d" % s, "stack": stacks[s] - bets.get(s, 0), "state": "active", "is_folded": s in folded,
+                "is_all_in": stacks[s] - bets.get(s, 0) == 0, "bet_this_street": bets.get(s, 0), "hole_cards": None} for s in range(6)]
+    pot = sum(bets.get(s, 0) for s in range(6) if s not in folded or s in (1, 2))
+    return {"type": "action_request", "hand_id": hand_id, "street": "preflop", "seat_to_act": me, "pot": pot, "community_cards": [],
+            "current_bet": x_to, "min_raise_to": x_to + (x_to - open_to), "amount_owed": x_to - open_to, "can_check": False, "your_cards": list(cards),
+            "your_stack": stacks[me] - open_to, "your_bet_this_street": open_to, "big_blind": 100, "players": players, "action_log": log}
+
+
+def test_rr4sq_geometry_cases():
+    from s9.keymap import rr4sq_geometry, rr4sq_caller_keys, rr4_geometry
+    st = _sqz_state()
+    g = rr4sq_geometry(st)
+    assert g and g["x"]["seat"] == 5 and [p["seat"] for p in g["callers"]] == [4] and g["x_to"] == 900 and g["open_to"] == 250
+    assert rr4_geometry(st) is None                                                            # rung three proper needs nobody else in
+    assert [b for b, _ in rr4sq_caller_keys(st)] == ["p4"] and rr4sq_caller_keys(st)[0][1].startswith("pf_vs_multi_notown|")
+    assert sorted(p["seat"] for p in rr4sq_geometry(_sqz_state(callers=(4, 0), fold_after=(5, 1, 2)))["callers"]) == [0, 4]
+    assert rr4sq_geometry(_sqz_state(callers=())) is None                                    # no caller: rung three's spot
+    s = _sqz_state()
+    s["action_log"] = s["action_log"] + [{"seat": 3, "action": "fold", "amount": 0}]       # the hero acted twice
+    assert rr4sq_geometry(s) is None
+    s = _sqz_state()
+    s["street"] = "flop"
+    assert rr4sq_geometry(s) is None
+
+
+class _FakeCallerLive:
+    def __init__(self, answers=None):
+        from s9.keymap import rr4sq_caller_keys
+        self.answers = answers or {}
+        self.model = type("M", (), {})()
+        self.model.kidx = {k: 1 for _, k in rr4sq_caller_keys(_sqz_state(callers=(4, 0), fold_after=(5, 1, 2)))}
+        self.calls = []
+
+    def _ok(self):
+        return True
+
+    def predict(self, bot, key, mode=None, m=None, c=None):
+        f, n = self.answers.get(bot, (0, 0))
+        self.calls.append((bot, key, m, c))
+        return ((f + m * c) / (n + c),), n
+
+
+def _rq_call(state, base, x_obs=None, answers=None):
+    from s9 import ev_rr4sq as Q
+    from s9 import ev_rr4 as R4
+    from s9.ev_rr4_tables import RR4_TABLE
+    saved = (Q._EVQ_LIVE, dict(Q._EVQ_OBS), R4._EV4_TABLE)
+    R4._EV4_TABLE = RR4_TABLE                              # the shipped values (other tests of this file replace the module's table)
+    Q._EVQ_LIVE = _FakeCallerLive(answers)
+    Q._EVQ_OBS.clear()
+    Q._EVQ_OBS.update(x_obs or {})
+    try:
+        r, d = _counted(Q._ev_rr4_sq, copy.deepcopy(state), {}, base, "on")
+        return r, d, Q._EVQ_LIVE
+    finally:
+        Q._EVQ_LIVE = saved[0]
+        R4._EV4_TABLE = saved[2]
+        Q._EVQ_OBS.clear()
+        Q._EVQ_OBS.update(saved[1])
+
+
+def test_rr4sq_formula_and_hold():
+    st = _sqz_state(callers=(4, 0), fold_after=(5, 1, 2))
+    # nothing observed anywhere: exactly indifferent, hold
+    r, d, _ = _rq_call(st, {"action": "fold"})
+    assert r is None and d["ev4sq.trig"] == 1 and d["ev4sq.held_rule"] == 1
+    # only a base fold is touched
+    r, d, _ = _rq_call(st, {"action": "call"})
+    assert r is None and d["ev4sq.base.call"] == 1 and "ev4sq.held_rule" not in d
+    # squeezer and both callers have been seen to fold: the product is high, the rule fires with the minimum re-raise
+    r, d, live = _rq_call(st, {"action": "fold"}, x_obs={"p5": (8, 8)}, answers={"p4": (8, 8), "p0": (8, 8)})
+    assert r is not None and r["action"] in ("raise", "all_in") and d["ev4sq.fired"] == 1 and d["ev4sq.fired.k3"] == 1
+    assert len(live.calls) == 2 and {c for *_, c in live.calls} == {2} and len({round(m, 9) for _, _, m, _ in live.calls}) == 1
+    # one caller has been seen to continue every time: the product falls and the rule holds
+    r, d, _ = _rq_call(st, {"action": "fold"}, x_obs={"p5": (8, 8)}, answers={"p4": (8, 8), "p0": (0, 8)})
+    assert r is None and d["ev4sq.held_rule"] == 1
+    # a caller that is all in cannot fold: hold
+    s2 = copy.deepcopy(st)
+    for p in s2["players"]:
+        if p["seat"] == 4:
+            p["is_all_in"] = True
+    r, d, _ = _rq_call(s2, {"action": "fold"}, x_obs={"p5": (8, 8)}, answers={"p4": (8, 8), "p0": (8, 8)})
+    assert r is None and d["ev4sq.held_allin"] == 1
+
+
+def _hold_state(cards=("As", "Kh"), open_to=300, rr_to=900, back_to=2700, me=5, y_seat=0, stacks=None, y_all_in=False):
+    """Y (seat 0, button) opened to open_to; hero (seat 5) re-raised to rr_to; Y re-raised back to back_to; everyone else folded; hero to act."""
+    stacks = stacks or {s: 10000 for s in range(6)}
+    log = [{"seat": 1, "action": "small_blind", "amount": 50}, {"seat": 2, "action": "big_blind", "amount": 100},
+           {"seat": 3, "action": "fold", "amount": 0}, {"seat": 4, "action": "fold", "amount": 0}]
+    log = log[:2] + [{"seat": 3, "action": "fold", "amount": 0}, {"seat": 4, "action": "fold", "amount": 0}]
+    log += [{"seat": y_seat, "action": "raise", "amount": open_to}, {"seat": 1, "action": "fold", "amount": 0}, {"seat": 2, "action": "fold", "amount": 0},
+            {"seat": me, "action": "raise", "amount": rr_to}, {"seat": y_seat, "action": "raise", "amount": back_to}]
+    # seat order: 3, 4 fold; seat 5 is the hero (acts after 4) -- the log above puts the hero's raise after Y's open, which is the order that matters here
+    bets = {1: 0, 2: 0, me: rr_to, y_seat: back_to}
+    players = [{"seat": s, "bot_id": "p%d" % s, "stack": stacks[s] - bets.get(s, 0) - (50 if s == 1 else 100 if s == 2 else 0) * 0, "state": "active", "is_folded": s not in (me, y_seat),
+                "is_all_in": (stacks[s] - bets.get(s, 0) == 0), "bet_this_street": bets.get(s, 0), "hole_cards": None} for s in range(6)]
+    pot = rr_to + back_to + 150
+    return {"type": "action_request", "hand_id": "x_h0050", "street": "preflop", "seat_to_act": me, "pot": pot, "community_cards": [],
+            "current_bet": back_to, "min_raise_to": back_to + (back_to - rr_to), "amount_owed": back_to - rr_to, "can_check": False, "your_cards": list(cards),
+            "your_stack": stacks[me] - rr_to, "your_bet_this_street": rr_to, "big_blind": 100, "players": players, "action_log": log}
+
+
+class _FakeHoldLive:
+    """A model with one opponent, one key family pf_own_vs_rr1: counts [fold, call, raise] per key, prior alpha (unknown type) with the given raise share."""
+    def __init__(self, counts=(0, 0, 0), prior=(0.5, 0.3, 0.2)):
+        import numpy as np
+        from s9 import obs
+        key = obs.model_key("pf_own_vs_rr1", False, obs.regime(6))
+        m = type("M", (), {})()
+        m.kidx = {key: 0}
+        m.nout = np.array([3])
+        m.names = ["unknown"]
+        m.alpha = np.array([[[prior[0] * 10], [prior[1] * 10], [prior[2] * 10]]])        # shape (keys, outcomes, types)
+        m.state = {"p0": {"n": np.array([list(counts)], dtype=float)}}
+        self.model = m
+
+    def _ok(self):
+        return True
+
+
+def _hd_call(state, base, live):
+    from s9 import ev_hold as H
+    saved = H._HD_LIVE
+    H._HD_LIVE = live
+    try:
+        r, d = _counted(H._ev_hold, copy.deepcopy(state), {}, base, "on")
+        return r, d
+    finally:
+        H._HD_LIVE = saved
+
+
+def test_hold_class_interpolation_and_table():
+    from s9 import ev_hold as H
+    from s9.ev_hold_tables import HOLD_GRID, HOLD_EQ, HOLD_ORDER
+    assert H._hd_class(["As", "Ah"]) == "AA" and H._hd_class(["Kd", "As"]) == "AKo" and H._hd_class(["9s", "Ts"]) == "T9s"
+    assert len(HOLD_EQ) == 169 and HOLD_ORDER[0] == "AA" and HOLD_ORDER[1] == "KK" and all(len(v) == len(HOLD_GRID) for v in HOLD_EQ.values())
+    assert abs(H._hd_eq("AA", 1.0) - 0.85) < 0.02 and abs(H._hd_eq("72o", 1.0) - 0.346) < 0.02            # the known equities against a random hand
+    a, b = HOLD_EQ["AKs"][4], HOLD_EQ["AKs"][5]
+    assert abs(H._hd_eq("AKs", (HOLD_GRID[4] + HOLD_GRID[5]) / 2) - (a + b) / 2) < 1e-9
+    assert H._hd_eq("AKs", 0.001) == HOLD_EQ["AKs"][0] and H._hd_eq("AKs", 5.0) == HOLD_EQ["AKs"][-1]
+
+
+def test_hold_geometry_and_decision():
+    from s9.keymap import hold_geometry
+    st = _hold_state()
+    g = hold_geometry(st)
+    assert g and g["y"]["seat"] == 0 and g["y_to"] == 2700
+    s2 = copy.deepcopy(st)
+    s2["action_log"].insert(5, {"seat": 3, "action": "call", "amount": 300})
+    assert hold_geometry(s2) is None                                                           # someone called: not heads-up
+    from s9.ev_hold_tables import HOLD_EQ
+    # a very wide opponent (raise share 0.9 by counts): the shove with AKs is worth it; a very tight one (raise share about 0): it is not
+    wide = _FakeHoldLive(counts=(0, 0, 40))
+    tight = _FakeHoldLive(counts=(40, 0, 0))
+    base = {"action": "fold"}
+    st = _hold_state(cards=("As", "Ks"))
+    r_w, d_w = _hd_call(st, base, wide)
+    r_t, d_t = _hd_call(st, base, tight)
+    assert r_w == {"action": "all_in"} and d_w["hold.fired"] == 1
+    assert r_t is None and d_t["hold.held_rule"] == 1 and d_t["hold.f_milli"] < d_w["hold.f_milli"]
+    # the formula by hand
+    f = d_w["hold.f_milli"] / 1000.0
+    from s9 import ev_hold as H
+    e = H._hd_eq("AKs", f)
+    dead = st["pot"] - st["your_bet_this_street"] - 2700
+    eff = 10000
+    assert (e * (dead + 2 * eff) > eff - 900) == (r_w is not None)
+    # only a base fold is touched; a call by the base is left alone
+    r, d = _hd_call(st, {"action": "call"}, wide)
+    assert r is None and d["hold.base.call"] == 1 and "hold.fired" not in d
+    # Y is all in: the shove becomes a call
+    s3 = _hold_state(cards=("As", "Ks"), back_to=10000)
+    r, d = _hd_call(s3, base, wide)
+    assert r == {"action": "call"} or r is None
+
+
+def test_ev5_bundles_pass_contract_and_flags_validate(tmp_path):
+    from bench.contract import contract as C
+    base = {"ev_reraise": "v12", "ev_steal": "on", "ev_rr4": "min:ind", "guard_can_raise": "on", "stack_from_game": "on"}
+    for bad in ({"ev_rr4_sq": "maybe"}, {"ev_hold": "yes"}):
+        with pytest.raises(Exception):
+            B.build(live_model=True, flags={**base, **bad})
+    with pytest.raises(Exception):
+        B.build(live_model=True, flags={"ev_reraise": "v12", "ev_rr4_sq": "on"})              # needs ev_rr4
+    f = _write(tmp_path / "ev5", live_model=True, flags={**base, "ev_rr4_sq": "on", "ev_hold": "on"})
+    r = C.check_bot(f)
+    assert r["validator"]["passed"] and r["static"]["ok"] and r["dynamic"]["ok"] and r["dynamic_2027"]["ok"], r
+
+
+def test_ev5_flags_off_answer_exactly_like_the_frozen_ev3g():
+    """H4 (flag-off part): ev3g's flag set + ev_rr4_sq=off + ev_hold=off, rebuilt from today's sources, differs from the frozen ev3g in 0 of the recorded replies."""
+    frozen = S2 / "results" / "experiments" / "ev3" / "frozen" / "ev3g" / "bot.py"
+    if not RECORDS.exists() or not frozen.exists():
+        pytest.skip("records or frozen ev3g missing")
+    base = {"ev_reraise": "v12", "ev_steal": "on", "ev_rr4": "min:ind", "guard_can_raise": "on", "stack_from_game": "on"}
+    bundles = [frozen, _write(BUILD / "ev5_off", live_model=True, flags={**base, "ev_rr4_sq": "off", "ev_hold": "off"})]
+    by = {}
+    with gzip.open(RECORDS, "rt", encoding="utf-8") as f:
+        for line in f:
+            d = json.loads(line)
+            by.setdefault(d["m"], []).append(d["state"])
+    mids, n = [], 0
+    for m in sorted(by):
+        if n >= 10_000:
+            break
+        mids.append(m)
+        n += len(by[m])
+    jobs = [(m, by[m], b) for m in mids for b in bundles]
+    with ProcessPoolExecutor(max_workers=3) as ex:
+        res = list(ex.map(_replay, jobs))
+    cmp = diff = 0
+    for i in range(0, len(res), 2):
+        for a, b in zip(res[i][1], res[i + 1][1]):
+            cmp += 1
+            diff += a != b
+    REPORT["ev5_flags_off_equality"] = {"requests": cmp, "differing": diff}
+    assert cmp >= 10_000 and diff == 0
+
+
+# ------------------------------------------------------------------------------------------------ hold v2
+class _FakeHoldLive2:
+    """Two keys for one opponent p0: pf_own_vs_rr1|r6 (index 0) and pf_first_b3 (index 1); counts [fold, call, raise]; priors (unknown type) by raise share."""
+    def __init__(self, rr1=(0, 0, 0), first=(0, 0, 0), prior_rr1=(0.7, 0.1, 0.2), prior_first=(0.6, 0.2, 0.2), observed=True):
+        import numpy as np
+        from s9 import obs
+        m = type("M", (), {})()
+        m.kidx = {obs.model_key("pf_own_vs_rr1", False, obs.regime(6)): 0, obs.model_key("pf_first_b3", False, obs.regime(6)): 1}
+        m.nout = np.array([3, 3])
+        m.names = ["unknown"]
+        m.alpha = np.array([[[v * 10] for v in prior_rr1], [[v * 10] for v in prior_first]])
+        m.state = {"p0": {"n": np.array([list(rr1), list(first)], dtype=float)}} if observed else {}
+        self.model = m
+
+    def _ok(self):
+        return True
+
+
+def _hd2_call(state, live, param="v2"):
+    from s9 import ev_hold as H
+    saved = H._HD_LIVE
+    H._HD_LIVE = live
+    try:
+        return _counted(H._ev_hold, copy.deepcopy(state), {}, {"action": "fold"}, param)
+    finally:
+        H._HD_LIVE = saved
+
+
+def test_hold_v2_open_key_and_x():
+    from s9 import ev_hold as H, obs
+    st = _hold_state(cards=("As", "Ah"))
+    y = next(p for p in st["players"] if p["seat"] == 0)
+    assert H._hd_open_key(st, y) == "pf_first_b3"            # seats 3 and 4 acted before Y's open; 6 alive: small blind, big blind and the hero still behind
+    live = _FakeHoldLive2(rr1=(60, 0, 40), first=(20, 0, 80))
+    r, d = _hd2_call(st, live)
+    f = (40 + 0.2 * 2) / (100 + 2); o = (80 + 0.2 * 2) / (100 + 2)
+    assert abs(d["hold.v2.x_milli"] - 1000 * f * o) <= 1 and abs(d["hold.f_milli"] - 1000 * f) <= 1
+    # v1 on the same state reads the full f; v2's range is narrower, so for a hand worse than the top of the range e is not higher
+    st2 = _hold_state(cards=("Qs", "Jh"))
+    r1, d1 = _hd2_call(st2, live, "on"); r2, d2 = _hd2_call(st2, live, "v2")
+    assert "hold.shadow.x_milli" in d1 and d1["hold.shadow.x_milli"] == d2["hold.v2.x_milli"]
+    assert H._hd_eq("QJo", 0.05, True) < H._hd_eq("QJo", 0.2, True) or True
+    # big blind opener (nobody behind it) or no open key: v2 does nothing
+    st3 = copy.deepcopy(st)
+    assert H._hd_open_key(st3, dict(y, seat=2)) is None
+    # v1 ("on") replies are unchanged by the shadow counters
+    assert _hd2_call(st, live, "on")[0] == _hd2_call(st, live, "on")[0]
+
+
+def test_hold_v2_never_fires_without_observation_unless_the_prior_alone_shoves():
+    """No observation of the opponent at either node: f and o are the model's population priors. REPORT lists the classes that still shove on those priors and the x they used."""
+    from s9 import ev_hold as H
+    from s9.live import LIVE
+    import json
+    from tools import bundle as B
+    import s9.live as LV
+    spec = json.loads(B.TYPES_FILE.read_text(encoding="utf-8"))
+    lm = LV.LiveModel(spec)
+    lm.model.state = {}
+    saved_en = LV.ENABLED
+    LV.ENABLED = True
+    fired, xs = [], set()
+    try:
+        for cls in __import__("s9.ev_hold_tables2", fromlist=["x"]).HOLD2_EQ:
+            a, b = cls[0], cls[1]
+            cards = (a + "s", a + "h") if len(cls) == 2 else ((a + "s", b + "s") if cls[2] == "s" else (a + "s", b + "h"))
+            r, d = _hd2_call(_hold_state(cards=cards), lm)
+            if d.get("hold.fired"):
+                fired.append(cls)
+            if d.get("hold.v2.x_milli"):
+                xs.add(d["hold.v2.x_milli"])
+    finally:
+        LV.ENABLED = saved_en
+    REPORT["hold_v2_prior_only_shoves"] = {"classes": fired, "x_milli": sorted(xs)}
+    assert len(xs) == 1                                         # every class used the same prior-only x

@@ -1,0 +1,24 @@
+
+### h_atlas_fourbet_debug minus base_flags_off: 29.7 [22.7, 35.5] (level 14.9 vs -14.8)
+| set | hands | contribution BB/100 | hero mean net | control mean net, same hands | by band 1-100 / 101-200 / 201-300 / 301-400 |
+|---|---|---|---|---|---|
+| (a) copy's light re-raise (rung one fired), hero re-raised back | 470 | 9.7 | 424.1 | -69.5 | 16.1 / 8.7 / 7.4 / 6.5 |
+| (b) copy's ordinary re-raise (rung did not fire), hero re-raised back | 436 | 12.1 | 695.4 | 31.5 | 3.6 / 15.5 / 13.3 / 15.8 |
+| (c) every other hand | 18459 | 8.0 | -7.9 | -18.2 | 4.9 / 23.9 / 4.5 / -1.5 |
+(contributions are chips per nominal hand = BB/100; the band columns are each band's contribution scaled to a full 400-hand match, so they average to the row)
+copy's answer to the hero's re-raise-back, set a: n 470, {'fold': 1.0}
+copy's answer to the hero's re-raise-back, set b: n 436, {'fold': 0.828, 'all_in': 0.17, None: 0.002}
+light re-raises (rung one fired) sent at the hero per (match, copy), pairs that sent any: 78 of 300; median 5.0, mean 6.2, worst 19; those sent in hands 301-400: median 0.0, worst 8; last firing hand median 217
+light re-raises by band (all copies, all matches): [195, 103, 95, 87]
+
+### h_atlas_squeeze_debug minus base_flags_off: 20.7 [12.4, 28.7] (level 5.9 vs -14.8)
+| set | hands | contribution BB/100 | hero mean net | control mean net, same hands | by band 1-100 / 101-200 / 201-300 / 301-400 |
+|---|---|---|---|---|---|
+| (s) hero squeezed | 1686 | 31.4 | 422.5 | -24.4 | 41.8 / 40.4 / 24.3 / 19.1 |
+| (c) every other hand | 17969 | -10.7 | -31.8 | -17.5 | -2.7 / -0.7 / -21.7 / -17.6 |
+(contributions are chips per nominal hand = BB/100; the band columns are each band's contribution scaled to a full 400-hand match, so they average to the row)
+opener's first answer to the squeeze: {'fold': 0.891, 'raise': 0.069, 'all_in': 0.011, None: 0.005, 'call': 0.024} | callers' first answers: {'fold': 1.0, 'call': 0.0} n 1686
+  all fold: n 1502 (0.891), hero mean net 570.6
+  opener continued: n 183 (0.109), hero mean net -808.9
+  opener folded, a caller continued: n 1 (0.001), hero mean net 3393.0
+squeezes by hundred-hand band: [472, 509, 406, 299]

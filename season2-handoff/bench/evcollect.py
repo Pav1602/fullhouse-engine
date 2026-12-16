@@ -66,6 +66,31 @@ def install(match_module=None):
                     pass
                 with lock:
                     recs.append(row)
+            elif d and (d.get("ev4sq.trig") or d.get("hold.trig")):   # ev_rr4_sq (kind "rr4sq") and ev_hold (kind "hold"): every trigger, whatever the base did
+                is_sq = bool(d.get("ev4sq.trig"))
+                pre_ = "ev4sq." if is_sq else "hold."
+                base = next((k[len(pre_ + "base."):] for k in d if k.startswith(pre_ + "base.")), None)
+                row = {"kind": "rr4sq" if is_sq else "hold", "hand_id": game_state.get("hand_id"), "bot": self.bot_id, "base": base, "fired": bool(d.get(pre_ + "fired")),
+                       "our": (reply.get("amount") if reply.get("action") == "raise" else reply.get("action")),
+                       "pot": game_state.get("pot"), "owed": game_state.get("amount_owed"), "bet": game_state.get("your_bet_this_street"),
+                       "hero_stack": game_state.get("your_stack"), "cards": list(game_state.get("your_cards") or []), "dx": {k: v for k, v in d.items() if k.startswith(pre_)}}
+                try:
+                    if is_sq:
+                        from s9.keymap import rr4sq_geometry as gq
+                        gg = gq(game_state)
+                        if gg:
+                            row["x"] = gg["x"].get("bot_id")
+                            row["callers"] = [p.get("bot_id") for p in gg["callers"]]
+                    else:
+                        from s9.keymap import hold_geometry as gh
+                        gg = gh(game_state)
+                        if gg:
+                            row["x"] = gg["y"].get("bot_id")
+                    row["group"] = E._ev_hand_group(game_state.get("your_cards") or []) if E is not None else None
+                except Exception:
+                    pass
+                with lock:
+                    recs.append(row)
             elif d and d.get("ev4.trig"):                      # ev_rr4 (rung three): every trigger (hero opened, one opponent re-raised), whatever the base did
                 base = next((k[len("ev4.base."):] for k in d if k.startswith("ev4.base.")), None)
                 row = {"kind": "rr4", "hand_id": game_state.get("hand_id"), "bot": self.bot_id, "base": base, "fired": bool(d.get("ev4.fired")),
@@ -132,6 +157,25 @@ def _summarize_decisions(res, recs):
         prev = res["hands"][i - 1]["final_stacks"].get(hero, 10000) if i else 10000
         row["net"] = h["final_stacks"].get(hero, 0) - prev
         row["saw_flop"] = any(e["type"] == "street_start" and e["street"] == "flop" for e in h["events"])
+        if f.get("kind") in ("rr4sq", "hold"):
+            sd = [e for e in h["events"] if e["type"] == "showdown"]
+            if sd and f.get("x") in (sd[0].get("revealed") or {}):
+                row["x_cards"] = sd[0]["revealed"][f["x"]]
+                row["board"] = sd[0].get("community_cards")
+            if f["our"] not in ("fold", "call", "check"):      # the hero re-raised back / shoved: first answer of each player still in (until the hero acts again)
+                pre = [e for e in h["events"] if e["type"] == "action" and e["street"] == "preflop"]
+                ks = [j for j, e in enumerate(pre) if e["bot_id"] == hero]
+                if len(ks) >= 2:
+                    first = {}
+                    for e in pre[ks[1] + 1:]:
+                        if e["bot_id"] == hero:
+                            break
+                        first.setdefault(e["bot_id"], e["action"])
+                    row["x_resp"] = first.get(f.get("x"))
+                    row["resp"] = [[b, first.get(b)] for b in ([f.get("x")] + list(f.get("callers") or []))]
+                    row["all_fold"] = all(a == "fold" for _, a in row["resp"])
+            out.append(row)
+            continue
         if f.get("kind") == "sq":
             if f["our"] not in ("fold", "call", "check"):      # the hero squeezed: first action of each player still in the hand (until the hero acts again)
                 pre = [e for e in h["events"] if e["type"] == "action" and e["street"] == "preflop"]

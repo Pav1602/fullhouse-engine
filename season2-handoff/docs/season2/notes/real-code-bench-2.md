@@ -79,3 +79,18 @@ Squeeze firings and mean whole-hand net chips per firing, by players still in th
 T1 (rung three - control >= -3 on TOUGH and on SOFT, point estimates): PASS  [TOUGH +3.3 [+0.7, +6.1], SOFT -1.5 [-4.8, +1.1]]
 T2 sq (TOUGH diff vs rung three >= +3 with lower end > 0, SOFT >= -3): FAIL  [TOUGH +2.0 [-10.0, +14.8], SOFT +2.0 [-3.3, +9.1]]
 T2 sqk (TOUGH diff vs rung three >= +3 with lower end > 0, SOFT >= -3): FAIL  [TOUGH +2.0 [-9.1, +13.5], SOFT -1.1 [-6.2, +4.3]]
+
+## ev5a against ev3g (container, fresh seeds 73-96)
+
+Same method as above (docker-pool, 400 hands, six rotations, 24 seeds per arm, `--workers 4`, load-gated starts). Seeds 1-72 were used before on one or both tables, so 73-96 are fresh. Scored arms are the debug twins `ev5a_debug` (sha256 6ea4a486...) and `ev3g_debug` (a610a420...); plain bundles `ev5a` (6562263d...) and `ev3g` (490a76bf...); all four match `frozen.sha256`. Commands: `results/experiments/realcode2/ev5a/run_ev5a.sh`, `run_ev5a_twins.sh`; report `report_ev5a.py`/`report_ev5a.txt`; raw in the same folder. 0 failed matches, 0 matches with any `bot_errors` entry at any seat, 0 hero errors or timeouts, hero worst host-side decision 0.047 s, in all four scored runs.
+
+| table | ev5a level (bust) | ev3g level (bust) | ev5a - ev3g BB/100 [95%] | `ev4sq` fired per 100 hero hands (rows) | answers after a firing: first answer of the re-raiser X; all responders |
+|---|---|---|---|---|---|
+| TOUGH | +59.0 (.306) | +61.3 (.285) | -2.4 [-7.1, +1.8] | 0.233 (94; ev3g 0) | X fold 47, call 23, raise 24; all fold 126, call 40, raise 26 |
+| SOFT | +67.4 (.257) | +69.8 (.229) | -2.3 [-6.3, +1.5] | 0.132 (54; ev3g 0) | X fold 16, call 14, raise 20, all-in 4; all fold 58, call 29, raise 21, all-in 4 |
+
+Mean whole-hand net per firing: -529 chips (TOUGH), -733 (SOFT). Hero action at firing: 92 raise and 2 all-in (TOUGH), 50 raise and 4 all-in (SOFT).
+
+**Bar (not below -3 on each table): PASS on both** (-2.4, -2.3, point estimates; both intervals include 0 and reach below -3).
+
+Twin check, seeds 73-75, plain vs debug, per-hand results of all six seats: TOUGH 18 of 18 identical for both bots. SOFT 14 of 18 for both bots; all differences are in seed 75 (rotations 2-5, first divergence from hand 2 to 143), with no errors. Re-running plain `ev3g` on SOFT seed 75 gave 4 of 6 matches different from the first plain run, so seed 75's lineup is not deterministic by itself; the twin is not the cause (cause in the lineup not traced).

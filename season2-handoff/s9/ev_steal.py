@@ -8,6 +8,12 @@ Build flag `ev_steal=<on|v2|off|rec>` (needs `--live-model`). See docs/season2/n
          E  = Q * V_fold + (1 - Q) * V_cont                     (the rule's value of this steal)
          V' = (sum of own outcomes at this rank + STEAL_C * E) / (n_k + STEAL_C)          fire iff E > 0 and V' > 0
        Only the existing prior weight STEAL_C is used. With no resolved steal at the rank V' = E, so the replies are exactly `on`; the record can only remove steals, never add one.
+  v3   `on` with two corrections (docs/season2/notes/ev-formula-audit.md, findings 3 and 6); the rule, the trigger, the size and the prior weight are unchanged:
+         values  s9/ev_steal_tables3.py (results/experiments/ev2/make_steal_tables3.py): V_cont of the reference population pooled to the rank, house cells shrunk to the rank mean by their
+                 standard error. No cell has V_cont >= 0 any more, so no cell fires at any Q.
+         Q       the small blind and the big blind are read from their own keys lv_vs_raise_<sb|bb>_<late|early> (s9/lv_keys.py; prior = that key's population mean, weight STEAL_C) in place
+                 of the key both blinds share; a player outside the blinds as before. A model without the split key falls back to the shared key for that player.
+       Counters: evs.v3 (decisions valued), evs.v3.split (blind factors read from a split key), evs.v3.newfire / evs.v3.newhold (v3 fires / holds where `on`'s table and keys would not).
 
 Trigger (on): preflop; every player before the hero folded and the hero has not acted (s9.keymap.steal_geometry); the hero owes chips (so not a
 big blind with the option) and can raise; the base decision is FOLD. A base RAISE is left alone (the crude probe shows a size change only). A base
@@ -28,8 +34,13 @@ unseen), opp.<hand bucket>.
 from s9.features import feature, _int, _VALUE_CHECKS as _EVS_VALUE_CHECKS
 from s9.counters import fired as _evs_fired
 from s9.keymap import steal_geometry as _evs_geometry, steal_answer_keys as _evs_answer_keys
-from s9.ev_engine import _ev_hand_group as _evs_group
+from s9.ev_engine import _ev_hand_group as _evs_group, _ev_scale as _evs_scale
 from s9.ev_steal_tables import STEAL_TABLE as _EVS_TABLE, STEAL_V_LIMP as _EVS_V_LIMP, STEAL_GUARD_BB as _EVS_GUARD
+from s9.keymap import steal_answer_keys_split as _evs_answer_keys3
+try:
+    from s9.ev_steal_tables3 import STEAL_TABLE3 as _EVS_TABLE3
+except ImportError:
+    _EVS_TABLE3 = None
 try:
     from s9.live import LIVE as _EVS_LIVE
 except ImportError:
@@ -45,8 +56,8 @@ _EVS_PENDING_MAX_AGE = 40                                        # hands: a stea
 
 
 def _check_evs(value):
-    if str(value) not in ("on", "v2", "off", "rec"):
-        raise ValueError("ev_steal value must be on, v2, off or rec, got %r" % value)
+    if str(value) not in ("on", "v2", "v3", "off", "rec"):
+        raise ValueError("ev_steal value must be on, v2, v3, off or rec, got %r" % value)
 
 
 _EVS_VALUE_CHECKS["ev_steal"] = _check_evs
@@ -138,6 +149,9 @@ def _ev_steal(state, ctx, base, param):
     mode = str(param)
     if mode == "off" or not isinstance(base, dict):
         return None
+    v3 = mode == "v3"
+    if v3 and _EVS_TABLE3 is None:
+        return None
     if mode == "v2":
         try:
             _evs_resolve(_evs_hand_num(state))
@@ -175,12 +189,26 @@ def _ev_steal(state, ctx, base, param):
     if any(x is None for x in qs):
         _evs_fired("evs.no_model")
         return None
+    q_old = None
+    if v3:                                               # finding 6: each blind from its own seat's key; the shared key's product is kept for the counters
+        q_old = 1.0
+        for q, n in qs:
+            q_old *= q
+        k3 = _evs_answer_keys3(state)
+        if len(k3) == len(keys):
+            kidx = _EVS_LIVE.model.kidx
+            keys = [(b, k if k in kidx else pk) for b, k, pk in k3]
+            _evs_fired("evs.v3.split", sum(1 for b, k, pk in k3 if k != pk and k in kidx))
+            qs = [_evs_q(k) for k in keys]
+            if any(x is None for x in qs):
+                _evs_fired("evs.no_model")
+                return None
     Q, nobs = 1.0, 0
     for q, n in qs:
         Q *= q
         nobs += n
     _evs_fired("evs.q_milli", int(round(1000 * Q)))
-    cell = _EVS_TABLE.get((_evs_group(cards), g["rank"]))
+    cell = (_EVS_TABLE3 if v3 else _EVS_TABLE).get((_evs_group(cards), g["rank"]))
     if cell is None:
         _evs_fired("evs.held_rule")
         return None
@@ -190,7 +218,14 @@ def _ev_steal(state, ctx, base, param):
         if v_base is None:
             _evs_fired("evs.held_rule")
             return None
-    e_val = Q * cell[1] + (1.0 - Q) * cell[2]
+        v_base = v_base * _evs_scale(state)
+    e_val = (Q * cell[1] + (1.0 - Q) * cell[2]) * _evs_scale(state)
+    if v3:                                               # what `on` decides here: its table, the shared blind key (counters only)
+        _evs_fired("evs.v3")
+        oc = _EVS_TABLE.get((_evs_group(cards), g["rank"]))
+        o_fire = oc is not None and (q_old * oc[1] + (1.0 - q_old) * oc[2]) * _evs_scale(state) > v_base
+        if (e_val > v_base) != o_fire:
+            _evs_fired("evs.v3.newfire" if e_val > v_base else "evs.v3.newhold")
     if e_val <= v_base:
         _evs_fired("evs.held_rule")
         return None

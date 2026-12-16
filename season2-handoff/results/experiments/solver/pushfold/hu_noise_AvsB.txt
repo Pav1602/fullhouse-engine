@@ -1,0 +1,5 @@
+HU shares: matrix A (100k trials/pair, seed 101) vs independent matrix B (seed 202) vs published (PokerStrategy Table 1)
+S= 5 shove A 71.48 B 71.45 pub 74.1 | call A 62.12 B 62.03 pub 68.6
+S= 8 shove A 61.80 B 61.92 pub 62.6 | call A 44.92 B 44.91 pub 48.4
+S=10 shove A 58.25 B 58.20 pub 56.6 | call A 37.33 B 37.38 pub 38.5
+S=12 shove A 53.24 B 53.24 pub 51.4 | call A 33.03 B 33.03 pub 33.0

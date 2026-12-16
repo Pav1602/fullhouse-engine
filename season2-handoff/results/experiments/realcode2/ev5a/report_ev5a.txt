@@ -1,0 +1,11 @@
+TOUGH: ev5a - ev3g -2.4 [-7.1, +1.8] (24 seeds); ev5a +59.0 [+48.6, +69.9] bust 0.306; ev3g +61.3 [+50.5, +72.6] bust 0.285
+  ev5a integrity {'matches': 144, 'failed': 0, 'with_err': 0, 'err_by_bot': {}, 'hero_err': 0, 'hero_to': 0, 'worst': 0.0471, 'opp_err_matches': 0} ; sq {"hh": 40372, "fired": 94, "per100": 0.233, "missing": 0, "rows": 94, "net_per_firing": -528.7, "hero_action": {"raise": 92, "all_in": 2}, "x_answer": {"raise": 24, "fold": 47, "call": 23}, "all_responder_answers": {"raise": 26, "fold": 126, "call": 40}, "trig": 134}
+  ev3g integrity {'matches': 144, 'failed': 0, 'with_err': 0, 'err_by_bot': {}, 'hero_err': 0, 'hero_to': 0, 'worst': 0.0377, 'opp_err_matches': 0} ; sq {"hh": 40665, "fired": 0, "per100": 0.0, "missing": 0, "rows": 0, "net_per_firing": null, "hero_action": {}, "x_answer": {}, "all_responder_answers": {}, "trig": 0}
+  twin ev5a plain vs debug identical per-hand: 18 of 18
+  twin ev3g plain vs debug identical per-hand: 18 of 18
+SOFT: ev5a - ev3g -2.3 [-6.3, +1.5] (24 seeds); ev5a +67.4 [+56.7, +78.0] bust 0.257; ev3g +69.8 [+60.4, +78.9] bust 0.229
+  ev5a integrity {'matches': 144, 'failed': 0, 'with_err': 0, 'err_by_bot': {}, 'hero_err': 0, 'hero_to': 0, 'worst': 0.0448, 'opp_err_matches': 0} ; sq {"hh": 40859, "fired": 54, "per100": 0.132, "missing": 0, "rows": 54, "net_per_firing": -733.4, "hero_action": {"all_in": 4, "raise": 50}, "x_answer": {"call": 14, "raise": 20, "fold": 16, "all_in": 4}, "all_responder_answers": {"call": 29, "fold": 58, "raise": 21, "all_in": 4}, "trig": 87}
+  ev3g integrity {'matches': 144, 'failed': 0, 'with_err': 0, 'err_by_bot': {}, 'hero_err': 0, 'hero_to': 0, 'worst': 0.0407, 'opp_err_matches': 0} ; sq {"hh": 41574, "fired": 0, "per100": 0.0, "missing": 0, "rows": 0, "net_per_firing": null, "hero_action": {}, "x_answer": {}, "all_responder_answers": {}, "trig": 0}
+  twin ev5a plain vs debug identical per-hand: 14 of 18
+  twin ev3g plain vs debug identical per-hand: 14 of 18
+BAR {'TOUGH': 'PASS', 'SOFT': 'PASS'}

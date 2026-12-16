@@ -160,7 +160,16 @@ def build(debug=False, old_seeding=False, tracker=False, flags=None, live_model=
             pass
         finally:
             sys.path.remove(str(S2))
-    if flags and any(f in flags for f in ("ev_reraise", "ev_steal", "ev_sp", "ev_rr4", "ev_squeeze")):     # EV engine (s9/ev_engine.py, ev_steal.py, ev_sp.py): bundled only with its flags; needs the live model
+    if flags and "fmt_from_game" in flags:       # blinds and seat positions from the game (s9/fmt.py): bundled only with its flag
+        keep.add("fmt")
+    if flags and "pushfold" in flags:       # shove-or-fold tables (s9/pushfold.py): self-contained, registers its flag on import
+        keep.add("pushfold")
+        sys.path.insert(0, str(S2))
+        try:
+            from s9 import pushfold as _pf
+        finally:
+            sys.path.remove(str(S2))
+    if flags and any(f in flags for f in ("ev_reraise", "ev_steal", "ev_sp", "ev_rr4", "ev_squeeze", "ev_rr4_sq", "ev_hold", "ev_stab", "ev_cbet", "ev_lvkeys")):     # EV engine (s9/ev_engine.py, ev_steal.py, ev_sp.py): bundled only with its flags; needs the live model
         if not live_model:
             raise BundleError("flags ev_reraise, ev_steal, ev_sp, ev_rr4 and ev_squeeze need --live-model")
         if "ev_sp" in flags and "ev_reraise" not in flags:
@@ -174,6 +183,25 @@ def build(debug=False, old_seeding=False, tracker=False, flags=None, live_model=
             keep |= {"ev_rr4", "ev_rr4_tables"}
         if "ev_squeeze" in flags:
             keep |= {"ev_squeeze", "ev_sq_tables"}
+        if "ev_rr4_sq" in flags:
+            if "ev_rr4" not in flags:
+                raise BundleError("flag ev_rr4_sq needs ev_rr4 (its values and its record)")
+            keep |= {"ev_rr4", "ev_rr4_tables", "ev_rr4sq"}
+        if "ev_hold" in flags:
+            keep |= {"ev_hold", "ev_hold_tables", "ev_hold_tables2"}
+        if "ev_stab" in flags or "ev_cbet" in flags:      # postflop rules (s9/ev_postflop.py): their keys and population table come with them
+            keep |= {"ev_postflop", "ev_postflop_tables", "pb_keys"}
+        # formula corrections (docs/season2/notes/ev-formula-audit.md, section Corrections): each table and the lv_ keys come only with the flag value that reads them
+        if str(flags.get("ev_reraise")) in ("v13", "v13p"):
+            keep.add("ev_tables13")
+        if str(flags.get("ev_steal")) == "v3":
+            keep |= {"ev_steal_tables3", "lv_keys", "lv_pop"}
+        if str(flags.get("ev_rr4", "")).endswith(":c"):
+            keep.add("ev_rr4_tables2")
+        if "ev_lvkeys" in flags:
+            if str(flags.get("ev_lvkeys")) == "on" and str(flags.get("ev_reraise")) not in ("v13", "v13p"):
+                raise BundleError("flag ev_lvkeys=on is read by ev_reraise=v13 or v13p only: give one of them")
+            keep |= {"lv_keys", "lv_pop"}
         sys.path.insert(0, str(S2))
         try:
             from s9 import ev_engine as _ev          # registers the features so validate_flag knows them
@@ -185,6 +213,14 @@ def build(debug=False, old_seeding=False, tracker=False, flags=None, live_model=
                 from s9 import ev_rr4 as _evr4
             if "ev_squeeze" in flags:
                 from s9 import ev_squeeze as _evsq
+            if "ev_rr4_sq" in flags:
+                from s9 import ev_rr4sq as _evrq
+            if "ev_hold" in flags:
+                from s9 import ev_hold as _evhd
+            if "ev_stab" in flags or "ev_cbet" in flags:
+                from s9 import ev_postflop as _evpf
+            if "ev_lvkeys" in flags:
+                from s9 import lv_keys as _evlv
         finally:
             sys.path.remove(str(S2))
     if not tracker:        # default build = the core modules only; modules other workers are developing stay out

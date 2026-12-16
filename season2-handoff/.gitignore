@@ -10,6 +10,7 @@ __pycache__/
 # Third-party code: other entrants' bots and the house agents (some have no licence).
 # Private sparring only. Never publish.
 pool/src/
+pool/forecast/
 pool/candidates/
 pool/staged/
 pool/staged_husky/

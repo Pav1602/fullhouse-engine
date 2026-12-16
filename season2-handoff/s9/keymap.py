@@ -194,3 +194,138 @@ def sq_answer_keys(state):
         return out
     except Exception:
         return []
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# ev_rr4_sq (rung three in a squeezed pot): the hero opened (its only action so far, a raise after folds only), one or more players called, then one opponent re-raised (the squeeze);
+# afterwards only folds and calls; the hero is to act and owes chips.
+# ---------------------------------------------------------------------------------------------------------------
+def rr4sq_geometry(state):
+    """None, or {"x": the squeezer's player dict, "x_to", "callers": [player dicts of the callers still in the hand], "open_to", "n_players"}."""
+    try:
+        if state.get("street") != "preflop" or (state.get("amount_owed") or 0) <= 0:
+            return None
+        me = state.get("seat_to_act")
+        acts = [a for a in (state.get("action_log") or []) if a.get("action") not in _KM_BLINDS]
+        mine = [i for i, a in enumerate(acts) if a.get("seat") == me]
+        if len(mine) != 1 or acts[mine[0]].get("action") != "raise":
+            return None
+        i = mine[0]
+        if any(a.get("action") != "fold" for a in acts[:i]):
+            return None
+        after = acts[i + 1:]
+        if any(a.get("action") not in ("fold", "call", "raise") for a in after):
+            return None
+        rs = [j for j, a in enumerate(after) if a.get("action") == "raise"]
+        if len(rs) != 1:
+            return None
+        k = rs[0]
+        if not any(a.get("action") == "call" for a in after[:k]):
+            return None
+        xs = after[k].get("seat")
+        if xs == me:
+            return None
+        last = {}
+        for a in after:
+            last[a.get("seat")] = a.get("action")
+        players = state.get("players") or []
+        x = next((p for p in players if p.get("seat") == xs), None)
+        if x is None:
+            return None
+        callers = [p for p in players if last.get(p.get("seat")) == "call" and p.get("seat") != xs]
+        if not callers:
+            return None
+        n = sum(1 for p in players if p.get("state") != "busted")
+        return {"x": x, "x_to": after[k].get("amount"), "callers": callers, "open_to": acts[i].get("amount"), "n_players": n}
+    except Exception:
+        return None
+
+
+def rr4sq_caller_keys(state):
+    """[(bot_id, key)] for the callers still in: each answers the hero's re-raise-back as a player facing 2+ raises, none its own (pf_vs_multi_notown)."""
+    try:
+        g = rr4sq_geometry(state)
+        if g is None:
+            return []
+        reg = _regime(g["n_players"])
+        return [(p.get("bot_id"), _model_key("pf_vs_multi_notown", False, reg)) for p in g["callers"]]
+    except Exception:
+        return []
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# ev_hold: the hero re-raised before the flop (the opener's raise, the hero's re-raise, the opener's re-raise back), nobody called, everybody else folded; the hero is to act.
+# ---------------------------------------------------------------------------------------------------------------
+def hold_geometry(state):
+    """None, or {"y": the opponent's player dict (the opener who re-raised back), "y_to", "n_players"}."""
+    try:
+        if state.get("street") != "preflop" or (state.get("amount_owed") or 0) <= 0:
+            return None
+        me = state.get("seat_to_act")
+        acts = [a for a in (state.get("action_log") or []) if a.get("action") not in _KM_BLINDS]
+        live = [a for a in acts if a.get("action") != "fold"]
+        if len(live) != 3 or any(a.get("action") not in ("raise", "all_in") for a in live):
+            return None
+        a1, a2, a3 = live
+        if a2.get("seat") != me or a1.get("seat") == me or a3.get("seat") != a1.get("seat"):
+            return None
+        if sum(1 for a in acts if a.get("seat") == me) != 1:
+            return None
+        players = state.get("players") or []
+        y = next((p for p in players if p.get("seat") == a1.get("seat")), None)
+        if y is None:
+            return None
+        n = sum(1 for p in players if p.get("state") != "busted")
+        return {"y": y, "y_to": a3.get("amount"), "n_players": n}
+    except Exception:
+        return None
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# level and blind-seat keys (s9/lv_keys.py; docs/season2/notes/ev-formula-audit.md findings 6 and 8). Added at the end: nothing above is changed.
+# ---------------------------------------------------------------------------------------------------------------
+def reraise_vs_opener_lv(state):
+    """As reraise_vs_opener, with the key that holds only a player's answers to ONE re-raise of its OPEN (base lv_own1_vs_rr; pf_own_vs_rr1 also holds its answers after its own re-raises)."""
+    g = preflop_geometry(state)
+    if g is None:
+        return []
+    return [(g["opener"].get("bot_id"), _model_key("lv_own1_vs_rr", False, _regime(g["n_players"])))]
+
+
+SITUATIONS["reraise_vs_opener_lv"] = reraise_vs_opener_lv
+
+
+def steal_answer_keys_split(state):
+    """As steal_answer_keys, but a blind is answered by its own seat's key lv_vs_raise_<sb|bb>_<late|early>|<regime>. -> [(bot_id, key, pooled key)]: the third item is the key of
+    steal_answer_keys for the same player (equal to the second for a player outside the blinds), for a caller whose model does not hold the split key. [] when the geometry does not match."""
+    try:
+        g = steal_geometry(state)
+        if g is None:
+            return []
+        reg = _regime(g["n_players"])
+        late = "late" if g["rank"] <= 3 else "early"
+        out = []
+        for p in g["behind"]:
+            seat = p.get("seat")
+            if seat in (g["sb"], g["bb"]):
+                pooled = _model_key("pf_vs_raise_bl_%s" % late, False, reg)
+                out.append((p.get("bot_id"), _model_key("lv_vs_raise_%s_%s" % ("sb" if seat == g["sb"] else "bb", late), False, reg), pooled))
+            else:
+                pooled = _model_key("pf_vs_raise_nb_%s" % late, False, reg)
+                out.append((p.get("bot_id"), pooled, pooled))
+        return out
+    except Exception:
+        return []
+
+
+def rr4sq_caller_keys_own(state):
+    """As rr4sq_caller_keys, with each caller read from the callers' own key lv_caller_vs_rr|<regime> (first answer of a player who called the first raise to raises over its call; s9/sq_keys.py)
+    in place of pf_vs_multi_notown, which mostly counts players with no chips in. [] when the geometry does not match. Read by ev_rr4_sq=v2."""
+    try:
+        g = rr4sq_geometry(state)
+        if g is None:
+            return []
+        reg = _regime(g["n_players"])
+        return [(p.get("bot_id"), _model_key("lv_caller_vs_rr", False, reg)) for p in g["callers"]]
+    except Exception:
+        return []

@@ -1,0 +1,4 @@
+Cross-check of the deal-pool pipeline (60M random deals, exact card removal) against the heads-up equity-matrix solver
+S=5 shove pool 71.85 matrix 71.48 | call pool 62.09 matrix 62.12
+S=8 shove pool 62.67 matrix 61.80 | call pool 45.37 matrix 44.93
+S=12 shove pool 53.15 matrix 53.24 | call pool 33.07 matrix 33.03

@@ -34,7 +34,7 @@ def validate_flag(name, value):
         if str(value) not in ("on", "off"):
             raise ValueError("%s must be on or off, got %r" % (GUARD_FREE_CHECK_FLAG, value))
         return
-    if name in (GUARD_CAN_RAISE_FLAG, STACK_FROM_GAME_FLAG):
+    if name in (GUARD_CAN_RAISE_FLAG, STACK_FROM_GAME_FLAG, FMT_FROM_GAME_FLAG):
         if str(value) not in ("on", "off"):
             raise ValueError("%s must be on or off, got %r" % (name, value))
         return
@@ -50,6 +50,7 @@ def validate_flag(name, value):
 
 
 _VALUE_CHECKS = {}
+_TERMINAL = set()      # feature names whose decision is final: when one of them applies and agrees with the base, later features do not run
 
 # Optional gate (not a feature): `sh_gate=N` in FLAGS turns every feature off unless at most N players are still in the
 # match (len(state["players"]): the engine deals only players with chips). Absent = no gate, no extra code runs.
@@ -68,6 +69,14 @@ STACK_FROM_GAME_FLAG = "stack_from_game"
 
 def stack_from_game_on():
     return str(FLAGS.get(STACK_FROM_GAME_FLAG, "off")) == "on"
+
+
+# fmt_from_game=on: blinds, big-blind-relative values and seat positions come from the game (s9/fmt.py); default off.
+FMT_FROM_GAME_FLAG = "fmt_from_game"
+
+
+def fmt_from_game_on():
+    return str(FLAGS.get(FMT_FROM_GAME_FLAG, "off")) == "on"
 
 
 def can_raise_guard(state, reply):
@@ -174,6 +183,8 @@ def apply_features(state, base):
             _ffired(name + ".error")
             continue
         if ov is None or ov == base:
+            if ov is not None and name in _TERMINAL:
+                return base
             continue
         if not legal_guard(state, ov):
             _ffired(name + ".rejected")

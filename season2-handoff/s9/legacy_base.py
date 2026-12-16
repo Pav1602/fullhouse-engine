@@ -65,6 +65,19 @@ from typing import Optional, Dict, List, Tuple
 from s9.budget import expired as _budget_expired
 from s9.rng import decision_random as _s9_decision_random
 from s9.features import stack_from_game_on as _sfg_on
+try:        # fmt_from_game (s9/fmt.py): bundled only with the flag; flag off or module absent = the 2026 constants and six-seat names
+    from s9.fmt import blinds_bb as _fmt_blinds_bb, position_name as _fmt_position_name
+except ImportError:
+    _fmt_blinds_bb = _fmt_position_name = None
+
+
+def _bb(state):
+    """Big blind in chips: the game's when fmt_from_game is on, else the constant BIG_BLIND."""
+    if _fmt_blinds_bb is not None:
+        b = _fmt_blinds_bb(state)
+        if b:
+            return b
+    return BIG_BLIND
 
 # True: seed from crc32(hand_id + seat) exactly as skantbot8 did (equivalence tests).
 # False: s9.rng private stream (release). tools/bundle.py --old-seeding flips this line.
@@ -729,6 +742,8 @@ def get_position_label(state: dict) -> str:
     btn_seat = (bb_seat - 2) % n
     offset = (my_seat - btn_seat) % n
 
+    if n >= 7 and _fmt_position_name is not None and _fmt_position_name(n, offset):
+        return _fmt_position_name(n, offset)
     if n >= 6:
         return {0: "BTN", 1: "SB", 2: "BB", 3: "LJ", 4: "HJ", 5: "CO"}.get(offset, "LJ")
     elif n == 5:
@@ -756,6 +771,8 @@ def get_opp_position(state: dict, opp_seat: int) -> str:
         return "BTN" if opp_seat == sb_seat else "BB"
     btn_seat = (bb_seat - 2) % n
     offset = (opp_seat - btn_seat) % n
+    if n >= 7 and _fmt_position_name is not None and _fmt_position_name(n, offset):
+        return _fmt_position_name(n, offset)
     if n >= 6:
         return {0: "BTN", 1: "SB", 2: "BB", 3: "LJ", 4: "HJ", 5: "CO"}.get(offset, "LJ")
     elif n == 5:
@@ -860,6 +877,7 @@ def preflop_scenario(state: dict) -> str:
 # ============================================================================
 
 _EQUITY_CACHE: Dict[tuple, float] = {}
+LAST_EQ = [None, None, None, None]        # [hand_id, street, len(action_log), equity] of the last postflop decision of decide_postflop
 
 
 def _equity_heuristic(hole: List[str]) -> float:
@@ -1323,7 +1341,7 @@ def decide_preflop_6max(state: dict, position: str, hand: str, cfg: Config,
     owed = state["amount_owed"]
     can_check = state["can_check"]
     log = state.get("action_log", [])
-    stack_bb = state["your_stack"] / BIG_BLIND
+    stack_bb = state["your_stack"] / _bb(state)
     n_active = sum(1 for p in state["players"] if not p.get("is_folded"))
 
     # === HEADS-UP BRANCH ===
@@ -1364,7 +1382,7 @@ def decide_preflop_6max(state: dict, position: str, hand: str, cfg: Config,
         eff_freq = _effective_freq(base_freq, position, "open", stack_bb, n_active, cfg)
         if eff_freq > 0 and rng.random() < eff_freq:
             limpers = sum(1 for e in log if e.get("action") == "call")
-            target = int(BIG_BLIND * (cfg.open_size_bb + limpers))
+            target = int(_bb(state) * (cfg.open_size_bb + limpers))
             _action_to_return = {"action": "raise", "amount": safe_raise_amount(state, target)}
             branch_fired = 'decide_preflop_6max_1466'
             _log_decision(state, branch_fired, locals())
@@ -1389,7 +1407,7 @@ def decide_preflop_6max(state: dict, position: str, hand: str, cfg: Config,
 
         # Detect small-open exploitation
         current_bet = state["current_bet"]
-        open_ratio = current_bet / BIG_BLIND  # e.g. 2.0 for min-raise, 2.5 for standard
+        open_ratio = current_bet / _bb(state)  # e.g. 2.0 for min-raise, 2.5 for standard
         
         if open_ratio < cfg.small_open_threshold_bb:  # Small open detected
             call_freq_modifier = cfg.small_open_call_boost
@@ -1598,14 +1616,14 @@ def decide_preflop_hu(state: dict, position: str, hand: str, cfg: Config,
         return _action_to_return
     aggressors = count_aggressors(state)
     my_raises = count_my_raises(state)
-    stack_bb = state["your_stack"] / BIG_BLIND
+    stack_bb = state["your_stack"] / _bb(state)
 
     if aggressors == 0:
         if position == "BTN":
             base_freq = lookup_freq(HU_BTN_OPEN_FREQS, hand)
             eff_freq = _effective_freq(base_freq, "BTN", "open", stack_bb, 2, cfg)
             if eff_freq > 0 and rng.random() < eff_freq:
-                target = int(BIG_BLIND * cfg.open_size_bb)
+                target = int(_bb(state) * cfg.open_size_bb)
                 _action_to_return = {"action": "raise", "amount": safe_raise_amount(state, target)}
                 branch_fired = 'decide_preflop_hu_1625'
                 _log_decision(state, branch_fired, locals())
@@ -1635,7 +1653,7 @@ def decide_preflop_hu(state: dict, position: str, hand: str, cfg: Config,
     if aggressors == 1 and my_raises == 0:
         # We're BB facing BTN open (unchanged behavior).
         current_bet = state["current_bet"]
-        open_ratio = current_bet / BIG_BLIND
+        open_ratio = current_bet / _bb(state)
         
         if open_ratio < cfg.small_open_threshold_bb:
             call_freq_modifier = cfg.small_open_call_boost
@@ -1889,6 +1907,7 @@ def decide_postflop(state: dict, position: str, cfg: Config,
         eq = equity_vs_range(hole, board, v_range, n_sims=n_sims, rng=rng)
     else:
         eq = equity_vs_random(hole, board, n_sims=n_sims, n_opp=min(n_opp, 3), rng=rng)
+    LAST_EQ[:] = [state.get("hand_id"), street, len(log), eq]      # read by s9/ev_postflop.py (the base's own showdown-equity estimate of this decision)
 
     texture = board_texture(board)
     in_position = position in ("CO", "BTN")

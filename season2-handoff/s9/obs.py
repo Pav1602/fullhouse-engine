@@ -30,7 +30,7 @@ OPEN_BINS = (2.25, 2.75, 3.25, 4.5)    # opening raise in BB: <2.25, 2.5, 3, 3.2
 RR_PRE_BINS = (2.5, 3.25, 4.25)        # re-raise multiple of the bet faced
 RR_POST_BINS = (2.0, 2.75, 3.5)
 BET_BINS = POT_BUCKETS                 # bet / pot
-AUX_PREFIX = ("fbs_",)                 # alternative keying of an observation already counted: prediction only
+AUX_PREFIX = ("fbs_", "pb_", "lv_")    # alternative keying of an observation already counted (fbs_; lv_ = by raise level or blind seat, s9/lv_keys.py), or a count read by one rule only (pb_, s9/ev_postflop.py): prediction only
 
 
 def _bin(x, edges):
@@ -81,6 +81,10 @@ def model_key(base, hu, reg):
         if b == "pf_own_vs_rr2":            # 0.07 per 100 hands: merged into pf_own_vs_rr1
             b = "pf_own_vs_rr1"
         return b + "|" + reg
+    if b.startswith("pb_"):                 # answer to the first bet of a street in a heads-up spot (ev_stab, ev_cbet)
+        return b + "|hu"
+    if b.startswith("lv_"):                 # a preflop answer filed a second time, by the level of the player's own raise or by its blind seat (s9/lv_keys.py): regime kept, as the pf_ key it refines
+        return b + "|" + reg
     if b.startswith(("crash", "sz_")):
         return b.replace("_turn", "_late").replace("_river", "_late")
     # postflop: merge turn+river
@@ -124,6 +128,9 @@ def _observe(hand, raw):
     street_bettor = None                       # first bettor this street
     pos_idx = {b: i for i, b in enumerate(order)}
     pf_raiser_last = None
+    prev_ct = False                            # the street before this one (a postflop street) had no bet or raise
+    pf_call_at = {}                            # bot -> raises so far at its last preflop call (0 = a limp)
+    pf_callers1 = 0                            # preflop calls of the first raise so far
 
     def emit(bot, base, outc, hu):
         if raw:
@@ -135,6 +142,7 @@ def _observe(hand, raw):
         bot, st, act = a["bot_id"], a["street"], a["action"]
         put, pot_b, owed, stk = a["put_in"], a["pot_before"], a["to_call"], a["stack_before"]
         if st != street:                       # new street
+            prev_ct = st >= 2 and st == street + 1 and aggressor_cur is None
             aggressor_prev = aggressor_cur
             aggressor_cur = None
             street = st
@@ -177,11 +185,19 @@ def _observe(hand, raw):
                     blind = "bl" if bot in (sb, bb) else "nb"
                     late = "late" if (open_behind is not None and open_behind <= 3) else "early"
                     emit(bot, "pf_vs_raise_%s_%s" % (blind, late), o, hu)
+                    if blind == "bl":                  # the same answer filed by blind seat (prediction only; read by ev_steal=v3)
+                        emit(bot, "lv_vs_raise_%s_%s" % ("sb" if bot == sb else "bb", late), o, hu)
+                    if pf_callers1 >= 1 and bot not in pf_call_at:     # a squeeze opportunity: one raise, one or more callers, no chips of its own in beyond a blind; the raise share is the player's squeeze share (prediction only; read by ev_rr4_sq=v2, s9/sq_keys.py)
+                        emit(bot, "lv_sqopp", o, hu)
                 elif has_raised:
                     k = n_raises - own_last_raise_idx[bot]
                     emit(bot, "pf_own_vs_rr1" if k == 1 else "pf_own_vs_rr2", o, hu)
+                    if k == 1:                         # the same answer filed by the level of the player's own raise: 1 = its open, 2 = its re-raise, 3 = later (prediction only; read by ev_reraise=v13 with ev_lvkeys=on)
+                        emit(bot, "lv_own%d_vs_rr" % min(own_last_raise_idx[bot], 3), o, hu)
                 else:
                     emit(bot, "pf_vs_multi_notown", o, hu)
+                    if pf_call_at.get(bot) == 1:       # the same answer filed apart for a player who CALLED the first raise and now faces one or more raises over its call (prediction only; read by ev_rr4_sq=v2)
+                        emit(bot, "lv_caller_vs_rr", o, hu)
             if act_n == "raise":
                 if n_raises == 0:
                     emit(bot, "sz_open", _bin(raise_to / float(bbamt), OPEN_BINS), hu)
@@ -199,6 +215,10 @@ def _observe(hand, raw):
                 if bot == street_bettor or bot in own_last_raise_idx:
                     emit(bot, "rrbet_" + sname, o, hu)
                 else:
+                    if n_raises == 1 and hu:           # answer to the first bet of the street, heads-up: cbet (flop bet by the last raiser before the flop) or stab (turn or river after a checked-through street)
+                        spot = "cbet" if (st == 1 and street_bettor is not None and street_bettor == aggressor_prev) else ("stab" if (st >= 2 and prev_ct) else None)
+                        if spot:
+                            emit(bot, "pb_" + spot, o, hu)
                     pre_pot = pot_b - owed
                     r = (owed / float(pre_pot)) if pre_pot > 0 else 9.9
                     emit(bot, "fb_%s_p%d" % (sname, _bin(r, POT_BUCKETS)), o, hu)
@@ -226,6 +246,10 @@ def _observe(hand, raw):
             street_in[bot] = street_in.get(bot, 0) + put
             if st == 0 and n_raises == 0 and owed > 0:
                 n_limps += 1
+            if st == 0 and owed > 0:               # a preflop call (bookkeeping of the lv_sqopp / lv_caller_vs_rr keys only)
+                pf_call_at[bot] = n_raises
+                if n_raises == 1:
+                    pf_callers1 += 1
             cur_bet = max(cur_bet, street_in[bot])
     return out
 

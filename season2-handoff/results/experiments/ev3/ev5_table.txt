@@ -1,0 +1,37 @@
+## H1 crude squeeze hero vs five copies: gain over base hero at the same table (seeds 101-120)
+reference (five ev3g): 22.8 [17.2, 28.1]   new (five ev5a): -5.6 [-8.5, -3.1]   -> H1 PASS (bar: new gain <= +10, point)
+hero level: base -19.6 -> -19.3 at ev3g copies; squeezer 3.2 -> -24.9 at ev5a copies
+
+## H2 crude re-raise-back hero vs five copies of ev5b: fall of its gain (seeds 101-120)
+reference gain 32.9 [26.4, 39.3]   new gain 11.5 [6.6, 16.6]   fall 21.4 [12.8, 30.6] -> H2 PASS (bar: fall >= 6 and lower end > 0)
+
+## H3 ev5 hero minus ev3g hero (bar: not below -2; point estimate)
+| unit | ev5 - ev3g [95%] | level ev3g -> ev5 | bar |
+|---|---|---|---|
+| ghosts pooled | 2.3 [-0.5, 5.0] | 53.0 -> 55.2 | PASS |
+| house + reference pooled | -2.0 [-4.6, 0.7] | 70.0 -> 68.0 | PASS |
+| mirror ev2g | 5.2 [0.7, 9.2] | 42.7 -> 47.8 | PASS |
+| crude re-raisers | -3.3 [-6.3, -0.9] | 54.4 -> 51.1 | FAIL |
+| defender_call | 0.0 [0.0, 0.0] | 31.2 -> 31.2 | PASS |
+| defender_raise | 23.8 [10.0, 40.0] | -10.0 -> 13.8 | PASS |
+| sticky re-raiser | 0.0 [0.0, 0.0] | 11.2 -> 11.2 | PASS |
+| shifted shift1 | 3.5 [-1.8, 8.6] | 36.7 -> 40.2 | PASS |
+| shifted shift2 | 9.5 [4.2, 15.1] | 20.2 -> 29.7 | PASS |
+| shifted shift3 | 6.6 [1.1, 12.5] | 14.1 -> 20.7 | PASS |
+H3 FAIL
+
+## H4 counters (copies in the H1/H2 arms; ev5 hero in the H3 arms)
+a_sq (five ev5a copies, hero crude squeezer): {'ev4sq.fired': 2025, 'ev4sq.held_rule': 226, 'ev4sq.trig': 2502}  per 100 hands of the bots counted (174264 hands): fired 1.16, trig 1.44
+b_fb (five ev5b copies, hero crude re-raise-back): {'hold.fired': 2204, 'hold.held_rule': 7573, 'hold.trig': 10010}  per 100 hands of the bots counted (157145 hands): fired 1.40, trig 6.37
+u_ev5 hero, all H3 tables: {'ev4sq.fired': 772, 'ev4sq.held_rule': 201, 'ev4sq.trig': 1075}  per 100 hands of the bots counted (470226 hands): fired 0.16, trig 0.23
+u_ev5 hero, all H3 tables: {'hold.fired': 676, 'hold.held_rule': 6686, 'hold.trig': 7474}  per 100 hands of the bots counted (470226 hands): fired 0.14, trig 1.59
+us_ev5 hero, shifted tables: {'ev4sq.fired': 848, 'ev4sq.held_rule': 656, 'ev4sq.trig': 1649}  per 100 hands of the bots counted (191775 hands): fired 0.44, trig 0.86
+us_ev5 hero, shifted tables: {'hold.fired': 440, 'hold.held_rule': 1865, 'hold.trig': 2385}  per 100 hands of the bots counted (191775 hands): fired 0.23, trig 1.24
+
+opponents' answers when fired (hero's rr4sq / hold rows of the ev5 hero, and the copies' rows in the habit arms)
+a_sq copies, rr4sq: fired rows 2025; with answers 2025; all answered fold 0.899; first answer of the re-raiser {'fold': 1821, 'all_in': 204}; mean hand net per firing 980.0
+b_fb copies, hold: fired rows 2204; with answers 2116; all answered fold 0.968; first answer of the re-raiser {'fold': 2048, 'all_in': 58, None: 10}; mean hand net per firing 1034.5
+u_ev5 hero, rr4sq: fired rows 772; with answers 772; all answered fold 0.626; first answer of the re-raiser {'call': 119, 'fold': 515, 'raise': 43, 'all_in': 95}; mean hand net per firing 293.1
+u_ev5 hero, hold: fired rows 676; with answers 489; all answered fold 0.315; first answer of the re-raiser {'fold': 154, None: 81, 'call': 217, 'all_in': 36, 'raise': 1}; mean hand net per firing 421.1
+us_ev5 hero, rr4sq: fired rows 848; with answers 848; all answered fold 0.374; first answer of the re-raiser {'fold': 352, 'call': 293, 'raise': 168, 'all_in': 35}; mean hand net per firing 101.3
+us_ev5 hero, hold: fired rows 440; with answers 375; all answered fold 0.349; first answer of the re-raiser {'call': 135, 'raise': 10, 'fold': 131, None: 55, 'all_in': 44}; mean hand net per firing 2405.9

@@ -1,0 +1,12 @@
+avg(eval-pool) iter 10 gains: 0.01269 0.02367 0.02815  max 0.02815
+avg(eval-pool) iter 20 gains: 0.00344 0.00725 0.00910  max 0.00910
+avg(eval-pool) iter 30 gains: 0.00216 0.00336 0.00441  max 0.00441
+avg(eval-pool) iter 40 gains: 0.00153 0.00198 0.00279  max 0.00279
+avg(eval-pool) iter 50 gains: 0.00113 0.00133 0.00201  max 0.00201
+avg(eval-pool) iter 60 gains: 0.00089 0.00097 0.00157  max 0.00157
+avg(eval-pool) iter 70 gains: 0.00072 0.00076 0.00128  max 0.00128
+avg(eval-pool) iter 80 gains: 0.00060 0.00063 0.00109  max 0.00109
+avg(eval-pool) iter 90 gains: 0.00052 0.00054 0.00095  max 0.00095
+avg(eval-pool) iter 100 gains: 0.00046 0.00047 0.00085  max 0.00085
+FINAL train iter 100 gains: 0.00020 0.00031 0.00043  max 0.00043
+FINAL holdout iter 100 gains: 0.00046 0.00047 0.00085  max 0.00085
