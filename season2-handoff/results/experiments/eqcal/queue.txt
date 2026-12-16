@@ -7,10 +7,10 @@ jobs/x1_base.json
 jobs/x1v1_veto.json
 jobs/fit_rival2.json
 jobs/x2v1_veto.json
-jobs/q3v1_vcalls.json
-jobs/x1v1_vcalls.json
 jobs/x3_base.json
 jobs/x3v1_veto.json
+jobs/q3v1_vcalls.json
+jobs/x1v1_vcalls.json
 jobs/x2v1_vcalls.json
 jobs/x3v1_vcalls.json
 jobs/q4_base_ghost.json

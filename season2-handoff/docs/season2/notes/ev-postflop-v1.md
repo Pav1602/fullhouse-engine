@@ -1,6 +1,6 @@
 # ev-postflop v1: bet after a checked-through street, flop bet after raising first
 
-Status: code, tests, P1 and frozen builds done. Experiments P2 to P5 are queued, not finished (`results/experiments/ev3/queue_pb.txt`, log `queue_pb.log`, about 70 arms). No gain or harm is claimed yet. Gain bars are for the container.
+Status: all bars run on seeds 601-610 (P4 on 601-620). 0 matches had a time-out or error. Gain bars are for the container.
 
 ## Rule (`s9/ev_postflop.py`, flags `ev_stab`, `ev_cbet`, default off)
 Heads-up after the flop, no bet to us, base decision is check. `ev_stab`: turn after a checked-through flop, river after a checked-through turn. `ev_cbet`: flop, we made the last raise before the flop. Bet half the pot (B = P/2) when Q*P - (1-Q)*B > e*P, i.e. Q > (e + 0.5)/1.5. Q = (folds + m*C)/(n + C): n and folds are that opponent's own answers to a first bet in the spot (live key `pb_stab|hu` or `pb_cbet|hu`, recorded for every bettor by `s9/obs.py`), m the population rate below, C = 2 (`ev_tables.C_PRIOR`). e = the base's own showdown equity. A called bet counts as lost. Counters `pb.<flag>.*`: geo, trig, fired (by band, f/l, prior/obs), q_milli, n_obs, e_milli, ans.fold/call/raise/none.
@@ -28,3 +28,15 @@ P2 firing and answers per table family; P3 build minus ev3g at least -2 BB/100 (
 
 ## Caveats
 `test_skantbot8_debug_counters_default_path_only` failed once (12 of 12 matches failed) under load 25 to 40 with 12 parallel workers; a single match and then the test itself passed on rerun. That test runs `bots/skantbot8_debug`, which does not import `s9`.
+
+## Results (BB/100, 95% bootstrap over table-seed clusters; `results/experiments/ev3/analyze_pb.py`, `pb_summary.json`)
+P1 pass (0 of 10,405). P4 (seeds 601-620): `ev3sc` stab 2.71 per 100 hands before hand 50, 0.06 from hand 150 (pass), cbet 0.32 and 0.00 (pass); build minus ev3g -2.1 [-4.6, 0.4] (pass; ev3s and ev3c in `pb_summary.json`).
+P3 (build minus ev3g, point bar -2), n = 40 clusters ghosts, 60 house+reference, 40 per shifted step:
+| build | ghosts | house+ref | shift1 | shift2 | shift3 |
+|---|---|---|---|---|---|
+| ev3s | +3.0 [-1.2, 7.4] | +2.9 [-0.3, 6.3] | +4.2 [0.5, 7.8] | +2.6 [-1.5, 6.4] | +0.2 [-3.9, 4.9] |
+| ev3c | +0.7 [-3.0, 4.3] | +0.7 [-1.6, 3.1] | +0.4 [-2.6, 3.5] | +2.5 [-0.4, 5.3] | +3.0 [0.1, 5.6] |
+| ev3sc | +3.1 [-0.2, 6.5] | +2.8 [-0.9, 6.5] | +4.8 [0.9, 8.6] | +4.4 [0.0, 8.6] | +5.9 [1.7, 10.4] |
+All pass.
+P5 (excess gain of each crude hero over ev3g at five ev3sc against at five ev3g, bar 5; n = 10 seeds): ev3sc 1.4 [-2.7, 5.5] pass; atlas_fourbet 5.2 [-6.3, 17.9]; atlas_squeeze 7.8 [-5.4, 19.1]; atlas_reraise 9.1 [-4.6, 22.0]; atlas_steal_all 8.9 [-3.1, 19.3]; checkraise_any 11.8 [-1.3, 23.1]; defender_raise 18.9 [3.2, 34.1]. All six crude habits are above 5 at the point; only defender_raise has an interval above zero. P5 FAILS at the point estimate; intervals are wide (10 seeds).
+P2: both rules fire in every family; opponents' answers (fold/call/raise) per family are in `pb_summary.json` (for example ev3sc stab, ghosts: 1091 / 757 / 188; never-folds: 0 / 277 / 0).

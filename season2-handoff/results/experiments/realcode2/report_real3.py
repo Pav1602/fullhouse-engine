@@ -23,6 +23,9 @@ def extras(FA):
     if c["ev4sq.trig"] or sq:
         ans = Counter(x.get("x_resp") or "-" for x in sq)
         o.append("ev4sq (squeezed-pot defence): trig %.2f, fired %.2f per 100 (%d rows); hero action %s; first answer of the squeezer %s; net on fired hands %+.0f chips per firing = %+.2f BB/100 over all hero hands (raw whole-hand net, no counterfactual)" % (100.0 * c["ev4sq.trig"] / hh, 100.0 * c["ev4sq.fired"] / hh, len(sq), dict(Counter(x["our"] if isinstance(x["our"], str) else "raise" for x in sq)), dict(ans), statistics.fmean(x["net"] for x in sq) if sq else 0, sum(x["net"] for x in sq) / hh if hh else 0))
+    if c["eqc.trig"]:
+        ks = ("call", "raise", "bet", "rivhu")
+        o.append("eq_cal: triggers %.2f per 100 hero hands (%s); decisions changed %.2f per 100 (%s)" % (100.0 * c["eqc.trig"] / hh, ", ".join("%s %.2f" % (k, 100.0 * c["eqc.trig." + k] / hh) for k in ks), 100.0 * c["eqc.changed"] / hh, ", ".join("%s %.2f" % (k, 100.0 * c["eqc.changed." + k] / hh) for k in ks)))
     d3 = [x for x in R if x.get("kind") == "def3" and x.get("fired")]
     byc = {}
     for x in d3: byc.setdefault(x.get("case"), []).append(x)
@@ -40,3 +43,5 @@ for arm in sys.argv[1:]:
         sa = {s: FA[s] for s in sel}; sr = {s: FR[s] for s in sel}
         print("== %s %s: level %s bust %.3f | ev3g %s bust %.3f | diff %s (%d seeds) | records with error/timeout/failed in first pass %d, still excluded %d" % (arm, tn, F.fmt(F.level(sa)), F.bust(sa), F.fmt(F.level(sr)), F.bust(sr), F.fmt(d), n, araw, ab))
         print("\n".join(M.rungs(sa))); print("\n".join(extras(sa)))
+
+if "--vs" in sys.argv: pass

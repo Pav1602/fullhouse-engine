@@ -1,0 +1,52 @@
+# Gate 2 plan (candidate `ev8b` or `ev8c` against `ev3g`)
+
+Fixed before any validation match. Candidate = `results/experiments/ev3/frozen/<name>` (twin `<name>_debug`), reference = `results/experiments/ev3/frozen/ev3g`. Every run: `PYTHONHASHSEED=0`, hero id `hero`, same match ids in both arms, six rotations (g25: one match per seat), BB/100 = hero chips / hands, 95% bootstrap over seeds (4,000 resamples, RNG seed 20261216). Sealed is not opened. Nothing below has been run on a validation unit.
+
+## Bars (candidate minus `ev3g`, paired, BB/100, 95% interval), word for word
+- **G2-1** Validate set (last season's kinds), same units and match counts as the Gate 1 run, on seeds never used on those units: point estimate at least 0 and the interval's lower end at least -3. Report the worst unit.
+- **G2-2** Validation rival bots, in the container: tables of our bot plus `t02, t04, t07, t10` plus one develop rival bot cycling through `t01, t03, t05, t06, t08, t09, t11, t12` (8 lineups). 48 seeds; if the interval straddles the bar, one extension to 96 and no more. Bar: at least +5 with the interval above zero, and a bust rate no higher than `ev3g`'s.
+- **G2-3** Last season's real entries, container, tough table and soft field: point estimate not below -3 on either.
+- **G2-4** Mirror: the first sparring bot's level against five copies is at least 30 lower than against five `ev3g`, interval above zero; and no crude-habit hero gains more than +10 over the base hero against five copies. The second sparring bot's level is reported, not a bar.
+- **G2-5** Formats (8 and 10 seats, 25 and 50 BB, 800 hands), pooled: not below -3.
+- **G2-6** Counters, container, debug twin: every new module changes at least one decision per match on average.
+- **G2-7** Endgame: heads-up 300 BB pooled over the 24 opponents of the endgame bench: not below -3.
+- Pass only if all seven pass.
+
+## Units, seeds, commands
+`tools/gate2/run_gate2.sh results/experiments/ev3/frozen/<name>` runs g21h g21g g21c g22 g24b g25 twin at 6 matches at once (load gate 22), then `tools.gate2.gate2_report` writes `results/gate2/<name>/report.md` (one row per bar). The `ev3g_debug` arm is shared by both candidates (run ids `g2_ref_ev3g_<unit>`), the candidate arm is `g2_<name>_<unit>`. Library: `tools/gate2/lib.py`.
+
+| unit | what | seeds now | seeds already used on that unit (source: run folders) | mode |
+|---|---|---|---|---|
+| g21h | the 7 `validate_*` house scenarios (`house_v0.json`), 40 seeds, 1,680 matches/arm | 101-140 | 1-60 (base400/base800), 201-240 (Gate 1) | subprocess |
+| g21g | 4 `validate_ghost_*` (`ghost_validate_v0.json`), 24 seeds, 576/arm | 101-124 | 201-224 (Gate 1) | subprocess |
+| g21c | `validate_field/clones/strong_partial` (`field_gate1_v0.json`), 24 seeds, 432/arm | 101-124 | 201-224 (Gate 1) | container |
+| g22 / g22x | `forecast_val_v1.json` (8 lineups, rival = DEV[(s-1101) mod 8]), 48 seeds, 288/arm; extension 48 more | 1101-1148 / 1149-1196 | none (t02 t04 t07 t10 never seated with our code) | container |
+| g24b | five copies of the candidate, heroes `base_flags_off` (control), `atlas_reraise`, `atlas_fourbet`, `defender_raise`, `atlas_squeeze`, `atlas_stab` (the heroes that gained in `mirror-test.md` Part A), 20 seeds | 1301-1320 | develop seeds 1-40 only (mirror tables) | subprocess |
+| g25 | H800 (800 hands), D50 (5,000 chips), D25 (2,500), S8 (8 seats), S10 (10 seats; engine_2027, 50/100), ghost and house tables, 10 seeds | 1201-1210 | 61-70 (fmt V0-V6), 401-450 (fmt2), 501-548 (fmt3) | subprocess + fmt worker |
+
+Match counts per arm: G2-1 2,688; G2-2 288 (+288); G2-5 720; G2-4 120 per hero; twin 84 (release build against its debug twin, house seeds 101-102: chip results must be identical).
+
+## Where each bar's evidence comes from
+- G2-1, G2-2, G2-5, G2-4 (habit part), G2-6, twin: the runner (`results/runs/g2_*`). G2-6 reads the flag counters of the candidate's `_debug` twin in the g21c and g22 candidate matches.
+- G2-3: existing container records `results/runs/rc2_<name>_dbg_{develop_strong,develop_field}` against `rc2_ev3g_dbg_*` (seeds 49-72), paired by the report; nothing re-run.
+- G2-4 (sparring part): `docs/season2/notes/mirror-x01.md` section 5, row `<name>`, paired diff column (the note's "+-" read as the interval half-width).
+- G2-7: `results/experiments/fmt2/endgame_wide.py <name> ev3g` over `endgame/matches.jsonl`, line `ALL (24 opp)`; nothing re-run.
+
+## Rules fixed now
+- G2-2 extension: after 48 seeds, run seeds 1149-1196 once iff the bar is not passed and the interval's upper end is at least +5. No other extension.
+- "Not below -3" (G2-3, G2-5, G2-7) is read on the point estimate; the interval is reported.
+- G2-5 pooled = equal-weight mean of the five format units, seeds resampled within each unit.
+- A match with an error at any seat is re-run with the same spec; a unit with missing matches reports PENDING, not a number.
+
+## Rulings before the run (coordinator)
+1. The new 25 BB unit (2,500 chips at a 100 big blind) is accepted for G2-5.
+2. `ev_lvkeys` has no counter: for G2-6 its evidence is the number of stored decisions (the identity replay set) that differ between the candidate and the same flags with `ev_lvkeys` off; the bar is more than zero (report reads `results/gate2/<name>/lvkeys_replay.json` `{"differ": n}`; PENDING until supplied). Every other new module keeps the counter bar.
+3. The table of five copies of the candidate for the crude-habit heroes is accepted for G2-4.
+4. G2-7 stands as written: `chip_delta / 200` over 200 hands at a 100-chip big blind is BB/100 per nominal hand, the same unit as the bar; the report says "per nominal hand".
+5. The release-versus-debug twin check stays in the report. Hold: no Gate 2 unit starts until the coordinator names one build; only that candidate runs on the validate units.
+
+## What cannot be measured exactly as written
+1. "25 BB": no earlier unit exists; D25 is new (accepted, ruling 1).
+2. G2-6: `ev_lvkeys` is a switch with no counter (ruling 2: replay evidence); `ev_rr4` and `ev_reraise` flag counters count every decision the module returns, `ev4.fired`/`ev.fired` are listed beside them. Decision-changing counters exist for `eq_cal` (`eqc.changed`), `def3`, `hold`, `evs`, `ev4sq`.
+3. G2-4 crude-habit heroes: `mirror-test.md` used `ev2g` tables; here the table is five copies of the candidate, hence the new g24b unit (seeds 1301-1320).
+4. G2-3 and G2-4 sparring need rows for the candidate that may not exist yet (shown as PENDING).

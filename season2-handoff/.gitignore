@@ -66,3 +66,9 @@ sandbox_local/bin/
 results/experiments/eqcal/builds/
 results/experiments/mirror_x01/
 docs/season2/notes/mirror-x01.md
+
+# notes that describe holes not yet closed (local only)
+docs/season2/notes/river-size-pricing.md
+docs/season2/notes/r7_bet_sizing_information.md
+docs/season2/notes/rung-audit-pricing.md
+results/experiments/rungaudit/

@@ -163,6 +163,13 @@ def build(debug=False, old_seeding=False, tracker=False, flags=None, live_model=
             sys.path.remove(str(S2))
     if flags and "fmt_from_game" in flags:       # blinds and seat positions from the game (s9/fmt.py): bundled only with its flag
         keep.add("fmt")
+    if flags and "river_size" in flags:       # public river size (s9/river_size.py): self-contained, registers its flag on import, bundled only with its flag
+        keep.add("river_size")
+        sys.path.insert(0, str(S2))
+        try:
+            from s9 import river_size as _rs
+        finally:
+            sys.path.remove(str(S2))
     if flags and "pushfold" in flags:       # shove-or-fold tables (s9/pushfold.py): self-contained, registers its flag on import
         keep.add("pushfold")
         sys.path.insert(0, str(S2))

@@ -652,3 +652,80 @@ Decision (coordinator): nothing to build from it directly.
 
 ## Endgame bench (HU 300/100 BB, 3-handed 200 BB)
 Question: level of ev3g and skantbot8 in the endgame. `results/experiments/fmt2/endgame_run.py`, seeds 801-810 / 801-805 / 801-806, 1,584 matches, 0 errors. Result in `docs/season2/notes/format-robustness.md` "Endgame bench": HU 300 BB all families ev3g +57.6, skantbot8 +34.8; one opponent beats ev3g (HU 100 BB t06_equity). Measurement, no bar.
+
+## 2026-12-16 Forecast bust autopsy on full records of 96 matches (forecast-bust-autopsy.md)
+Question: which decisions commit the stack in ev3g's busts on the forecast develop field?
+Command: `make_jobs.py` -> `driver.py jobs.json raw 2` -> `classify.py raw` -> `report.py` -> `examples.py` (run in `results/experiments/forecast/bust/raw`; command in the note).
+Seeds: 401-416, six rotations; 96 matches, 400 hands; 0 errors or timeouts, nothing excluded.
+Result: level +6.4 [-3.9, +17.2] BB/100; bust rate 0.667 [0.573, 0.771] (container seeds 101-124: +14.4, 0.625). 64 busts. Post-flop own equity 0.63 against true 0.19 (38 busts); 33 of 38 had true equity below the price.
+Decision (coordinator): fix the equity estimate, no survival margin.
+
+## 2026-12-16 Bust autopsy phase 2: four rules priced on last season's tables (bust-autopsy-ev3g.md, Phase 2)
+Question: can a better equity estimate recover the true-equity ceiling, with and without a survival margin?
+Command: `results/experiments/bust/` `make_jobs3.py`, `analyze3.py`, `fit_e5.py`, `e5.py`; each match re-run with one override.
+Seeds: 201-206 (324 matches); CI over (table, seed); 0 excluded.
+Result (BB/100 [95%], no margin): E1 (a) +2.32 [+0.0, +4.6]; E5 (a) +2.07 [+0.5, +3.8]; E4 (c) -0.63 [-2.2, +0.8]; E1 (b) +0.13 [-0.8, +1.1]; E1 (d) +0.35 [-0.4, +1.4]; (a)+(b2)+(d) +1.56 [-1.2, +4.3]; with survival margin +4.35 [+0.2, +8.7]. True-equity ceiling (a)+(b)+(c) with margin +19.9. No version passes the bar.
+Decision (coordinator): preflop check rejected; calls rule taken forward as `eq_cal`. (The note does not name a preflop check.)
+
+## 2026-12-16 Container arms on the rival field: skantbot8, ev4, ev4p, ev3sc (forecast-field-v1.md, Items 1-4)
+Question: how do skantbot8, ev4, ev4p and ev3sc do on the forecast develop field and tough table, against ev3g?
+Command: `fcmore.py` (Item 1, per note); other arms command not recorded in the note.
+Seeds: develop field 101-124 (144 matches per arm); tough table 301-324 (144 matches).
+Result (BB/100 [95%]): skantbot8 -1.9 [-10.3, +7.3]; ev3g minus skantbot8 +16.3 [+4.3, +27.1]; ev4 +17.4 [+8.5, +26.4], ev4 minus ev3g +3.0 [-5.5, +12.4]; ev4p +20.3 [+10.6, +30.0], ev4p minus ev3g +5.9 [-4.0, +16.9]; ev3sc minus ev3g +1.2 [-7.0, +9.8]. Tough table: skantbot8 -13.7 [-17.9, -9.0]; ev3g minus skantbot8 +17.9 [+8.3, +27.8].
+Decision (coordinator): `ev3g` minus skantbot8 = +16.3 [4.3, 27.1]; `ev4p` reinstated.
+
+## 2026-12-16 First sparring bot against ev3g: x01_counter (pool/forecast/x01_counter/LEAKS.md, local)
+Question: which of ev3g's habits does the first sparring bot exploit?
+Command: `./queue.sh A bot.py "1..20" a` (in `pool/forecast/x01_counter/`; per note in LEAKS.md).
+Seeds: 1-20, x01 seat (seed-1) mod 6; 400 hands; 20 matches.
+Result: x01 +84.2 BB/100, 95% t-interval ±24.4 (n = 20). Errors and timeouts 0 across 117 matches.
+Decision: not stated in note.
+
+## 2026-12-16 Mirror bench against the first sparring bot (mirror-x01.md)
+Question: how do ev3g, ev6, ev4p, ev7b, ev8a, ev8b, ev8c fare against the sparring bot, and does a pinned hash seed change the result?
+Command: `results/experiments/mirror_x01/mirror.py <arm> <build_dir> <a|b> <lo> <hi>`; `run_all.sh`; `queue2.sh` (pinned, `PYTHONHASHSEED=0`); `analyze.py`.
+Seeds: table (a) 1-20, table (b) 1-10.
+Result (sparring BB/100, paired diff vs ev3g): ev3g +81.1 ± 25.5; ev6 -19.5 ± 28.9; ev4p -9.1 ± 36.6; ev7b -91.1 ± 32.3; ev8a -91.1 ± 29.4. Pinned: ev8b -110.8 ± 24.9; ev8c -88.3 ± 29.6. Run-to-run: the same seed gave sparring results from 19871 to 22831 chips, from hash-order dependence in `equity_mc`.
+Decision (coordinator): bar met by `ev7b`, `ev8a`, `ev8b`, `ev8c`; `PYTHONHASHSEED=0` for all new pairs.
+
+## 2026-12-16 Endgame bench: ev6, ev7, ev7b, ev8a, ev6q_veto (format-robustness.md, "Endgame bench")
+Question: do the hold rule and the later builds change the endgame (HU 300 BB, HU 100 BB, 3-handed 200 BB) against the forecast bots?
+Command: `endgame_run.py --workers 2 --build <folder>` then `endgame_compare.py <name>`; `endgame_wide.py` for ev8a.
+Seeds: HU 300 BB 801-810 (both orders); HU 100 BB 801-805; 3-handed 801-806 (three orders). 276 matches per build, 0 excluded.
+Result (pooled difference, BB/100 [95%]): ev6 minus ev3g HU 300 -0.4 [-4, +3]; ev7 minus ev6 -4.1 [-14, +5]; ev7b minus ev6 +0.9 [-5, +8]; ev8a minus ev3g HU 300 forecast +5.4 [-6, +17], all 24 opponents +5.0 [-2, +12]; ev6q_veto minus ev6 HU 300 all 24 +4.0 [+1, +7].
+Decision: not stated in note.
+
+## 2026-12-16 Hold rule v2 accepted (ev-engine-v3.md, "hold v2")
+Question: does `ev_hold=v2` (range = f x o, card-removal table) pass H2 to H4 on seeds 121-140?
+Command: `make_hold_table_v2.py`; `analyze_ev6.py`; `pytest_ev6.log` (30 passed).
+Seeds: 121-140 (shifted 121-130).
+Result: H2 gain vs five ev3g +28.0 [21.3, 34.6]; vs five ev6b +14.0 [8.2, 19.8]; fall 14.0 [5.5, 22.5] (PASS). H3 PASS on all 10 units (ev6 minus ev3g; crude re-raisers +0.1). H4 PASS (0 of 10,405 replies differ with flags off).
+Decision (coordinator): accepted as `ev6`.
+
+## 2026-12-16 eq_cal Q1 to Q3: calibrated equity and veto (eq-cal-v1.md)
+Question: is the calibrated equity table identical with flags off (Q1), calibrated (Q2), and does the veto pay on the rival field (Q3)?
+Command: `results/experiments/eqcal/` `extract.py`, `fit.py`, `analyze.py`; `pytest tests/test_eq_cal.py -k "corpus or frozen"`; driver `forecast/bust/driver.py`, `PYTHONHASHSEED=0`.
+Seeds: Q3 421-516 (96 seeds; 576 pairs); Q2 fitted on other families.
+Result: Q1 0 of 10,405 replies differ (PASS). Q2 reliability signed error +0.001 and +0.028 in both directions (PASS). Q3 veto minus ev6 +6.8 [+1.0, +12.4]; bust 0.563 to 0.477.
+Decision (coordinator): veto passes Q3 at 96 seeds, +6.8 [1.0, 12.4]; frozen as `ev6q_veto`.
+
+## 2026-12-16 seated_count bench (preflop-solver.md, "Short-handed and deep probe")
+Question: does the `seated_count` flag help `ev6`?
+Command: `results/experiments/solver/bench/analyze_seated.py` (`ev6_seated_on` minus frozen `ev6`, 6 rotations).
+Seeds: forecast field 461-484; ghost tables 461-470; 0 excluded.
+Result: forecast -2.6 [-8.7, +3.2] BB/100; ghost +0.9 [-4.4, +6.3].
+Decision (coordinator): unproven, off.
+
+## 2026-12-16 Second sparring bot against ev8b: x02_counter (pool/forecast/x02_counter/LEAKS.md, local)
+Question: which of ev8b's habits does the second sparring bot exploit?
+Command: `queue.sh A` (table a, in `pool/forecast/x02_counter/`).
+Seeds: 1-20; 20 matches; x02 busted in 6 of 20.
+Result: x02 +35.6 BB/100 ± 25.4 (95% t) at five copies of ev8b; ev8b copies busted in 63 of 100 seat-matches. 0 timeouts or errors in 130 matches.
+Decision: not stated in note.
+
+## 2026-12-16 River size pricing, step 1 (river-size-pricing.md)
+Question: does a public river-size rule cost at most 0.5 BB/100 on ghost, house and reference?
+Command: analysis only on stored records (`results/s9_equiv/records.jsonl.gz`, `results/real_analysis/postflop_exploits/s1_out.txt`); equity by eval7, 300 samples.
+Seeds: none (no new matches).
+Result: (c) not computable, stored bench records have no river rows. (a) half-pot bets mean equity 0.33, bets of 0.6 pot and up 0.88-0.89 (230 bets, reference bots). (b) real river fold rate rises from .40 at half pot to .60 at 0.9-1.3 pot.
+Decision: parked; step 2 not done; needs a river-bet collector run.

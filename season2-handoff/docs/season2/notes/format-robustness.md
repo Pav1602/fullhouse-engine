@@ -209,3 +209,22 @@ Command: `endgame_run.py --workers 2 --build results/experiments/ev3/frozen/ev7b
 | HU 100 t01 / t03 | +0.6 / -6.0 | +0.0 / +1.1 | +13.6 / +18.8 | 0.0 / -8.9 |
 | 3-handed pooled | +22.4 [-25, +66] | +16.9 [-13, +43] | +8.8 [-19, +36] | +45.6 [+15, +79] |
 Hero busts HU 300: ev7b 20, ev7 24, ev6 17, ev3g 15. Reading: `ev7b` - `ev6` at HU 300 = +0.9, above the -2 bar; t06 at HU 100 is +24.4 over `ev3g` (bar +15): both bars met. The `ev7` losses against t01 and t03 at HU 100 are gone (t01 +0.6, t03 -6.0 against -12.9 and -24.7). Bust count is still above `ev6` and `ev3g`, and no pooled interval excludes 0 except 3-handed against `ev3g`.
+
+**`ev8a` (hold rule + re-raise v2 + audit corrections).** 276 forecast matches plus 320 wide HU 300 BB matches (ghosts, reference, house; seeds 801-810, both orders); no exclusions. Commands: `endgame_run.py --workers 2 --build .../ev8a [--wide]`, `endgame_compare.py ev8a {ev3g,ev6,ev7b}`, `endgame_wide.py ev8a ev3g`.
+| Run | ev8a | vs ev3g | vs ev6 | vs ev7b |
+|---|---|---|---|---|
+| HU 300 forecast | +36.2 [+16,+52] | +5.4 [-6,+17] | +5.8 [-5,+17] | +4.9 [-3,+12] |
+| HU 100 pooled | +12.6 | -3.2 [-15,+5] | -2.5 [-7,+3] | -3.4 [-7,0] |
+| HU 100 t06 / t03 / t01 | -20.0 / -11.8 / -1.6 | +10.0 / -14.7 / -2.2 | | |
+| 3-handed pooled | +3.9 | +27.0 [-17,+74] | -1.7 | -18.6 [-63,+26] |
+HU 300 vs ev3g by family: forecast +5.4 [-6,+17], ghost +7.5 [-2,+20], reference +7.9 [-4,+23], house -3.4 [-18,+9], **all 24 opponents +5.0 [-2,+12]** (bar: not below -3, met). Busts 32 vs 26 (forecast 22 vs 15). Movers over 10: t06 +22.2, t12 +15.0, g_2ce77231 +10.1, g_047bba10 +31.0, g_2f5c5096 +25.7, g_d6097760 -15.2, aggressor +43.6, tight +12.6, loose -10.7, aggressive -16.5. Forecast repair bar (>= +5, interval above 0): not met (interval reaches -6).
+
+**`ev6q_veto` (ev6 + calibrated-equity veto at stack-risking decisions).** 276 forecast + 320 wide matches, plus 320 wide matches for `ev6` (needed for the paired parent comparison); no exclusions.
+| HU 300 vs ev6 | diff | busts [veto, ev6] |
+|---|---|---|
+| forecast | +13.5 [+6,+22] | [9, 17] |
+| ghost | -2.4 [-7,+2] | [7, 7] |
+| reference | -3.6 [-10,0] | [6, 4] |
+| house | +5.6 [+1,+10] | [1, 2] |
+| **all 24** | **+4.0 [+1,+7]** | [23, 30] |
+Against `ev3g` (HU 300): forecast +13.1 [+5,+22] (busts 9 vs 15), all 24 +3.6 [0,+7] (busts 23 vs 26). HU 100 pooled +0.2 vs ev6 (-0.5 vs ev3g); 3-handed pooled +15.2 [-6,+35] vs ev6, +43.9 [+34,+54] vs ev3g. Bars: all-family difference >= -3 met; forecast busts 9 < 17 met. Gain sits in the forecast family; ghosts and reference are flat to slightly negative (aggressor -18.2 vs ev6).

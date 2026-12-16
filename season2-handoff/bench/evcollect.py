@@ -27,6 +27,16 @@ def install(match_module=None):
         reply = orig(self, game_state)
         try:
             d = reply.get("_dbg") if isinstance(reply, dict) else None
+            if self.bot_id == "hero" and game_state.get("street") == "river" and isinstance(reply, dict) and reply.get("action") in ("raise", "all_in"):      # river bet or raise by the hero (logging only), docs/season2/notes/river-size-pricing.md
+                _stk, _b0, _owed, _pot = (game_state.get("your_stack") or 0), (game_state.get("your_bet_this_street") or 0), (game_state.get("amount_owed") or 0), (game_state.get("pot") or 0)
+                _to = (_stk + _b0) if reply.get("action") == "all_in" else (reply.get("amount") or 0)
+                with lock:
+                    _k = sum(1 for x in recs if x.get("kind") == "river_bet" and x.get("hand_id") == game_state.get("hand_id"))
+                    recs.append({"kind": "river_bet", "hand_id": game_state.get("hand_id"), "bot": self.bot_id, "river_idx": _k, "pot": _pot, "owed": _owed, "bet": _b0, "to": _to,
+                                 "share": ((_to - _b0 - _owed) / float(_pot + _owed) if _pot + _owed else None), "stack_behind": _stk + _b0 - _to, "hero_stack": _stk,
+                                 "players_in": sum(1 for p in game_state.get("players") or [] if not p.get("is_folded") and p.get("state") != "busted"),
+                                 "cards": list(game_state.get("your_cards") or []), "board": list(game_state.get("community_cards") or []), "changed": bool(d and d.get("river_size.to_size") or d and d.get("river_size.to_shove")),
+                                 "base_to": ("allin" if (d and d.get("river_size.to_shove")) else None)})
             if d and d.get("def3.trig"):                        # ev_def3: every trigger (our open re-raised once, base any), whatever the rule decided (kind "def3"); rung three's own row is still written below
                 row = {"kind": "def3", "hand_id": game_state.get("hand_id"), "bot": self.bot_id, "base": next((k[len("def3.base."):] for k in d if k.startswith("def3.base.")), None),
                        "fired": bool(d.get("def3.fired")), "case": "A" if d.get("def3.caseA") else ("B2" if d.get("def3.caseB2") else ("B" if d.get("def3.caseB") else ("C" if d.get("def3.caseC") else None))),
@@ -168,6 +178,39 @@ def install(match_module=None):
     return recs
 
 
+def _river_row(row, h, hero):
+    """What followed hero's river bet or raise: the first answer of each opponent still in (until hero acts again), whether it was called or raised, and, at a showdown with every hand shown,
+    hero's result against the revealed hands (1, 0.5, 0: on the river that is the true equity) and hero's made-hand class."""
+    ev = [e for e in h["events"] if e["type"] == "action" and e["street"] == "river"]
+    ks = [j for j, e in enumerate(ev) if e["bot_id"] == hero]
+    i = row.get("river_idx", 0)
+    first = {}
+    if len(ks) > i:
+        for e in ev[ks[i] + 1:]:
+            if e["bot_id"] == hero:
+                break
+            first.setdefault(e["bot_id"], e["action"])
+    row["resp"] = [[b, a] for b, a in first.items()]
+    row["called"] = any(a == "call" for a in first.values())
+    row["raised"] = any(a in ("raise", "all_in") for a in first.values())
+    row["all_fold"] = bool(first) and all(a == "fold" for a in first.values())
+    try:
+        import eval7
+        hc, bd = [eval7.Card(c) for c in row["cards"]], [eval7.Card(c) for c in row["board"]]
+        mine = eval7.evaluate(hc + bd)
+        row["hand_class"] = eval7.handtype(mine)
+        sd = [e for e in h["events"] if e["type"] == "showdown"]
+        if sd:
+            rev = sd[0].get("revealed") or {}
+            others = [v for b, v in rev.items() if b != hero and first.get(b) in ("call", "raise", "all_in")]
+            if others and len(sd[0].get("community_cards") or []) == 5:
+                vs = [eval7.evaluate([eval7.Card(c) for c in v] + [eval7.Card(c) for c in sd[0]["community_cards"]]) for v in others]
+                row["eq_called"] = 0.0 if any(v > mine for v in vs) else (0.5 if any(v == mine for v in vs) else 1.0)
+    except Exception:
+        pass
+    return row
+
+
 def _summarize_decisions(res, recs):
     hands = {h["hand_id"]: (i, h) for i, h in enumerate(res["hands"])}
     out = []
@@ -179,6 +222,9 @@ def _summarize_decisions(res, recs):
         prev = res["hands"][i - 1]["final_stacks"].get(hero, 10000) if i else 10000
         row["net"] = h["final_stacks"].get(hero, 0) - prev
         row["saw_flop"] = any(e["type"] == "street_start" and e["street"] == "flop" for e in h["events"])
+        if f.get("kind") == "river_bet":
+            out.append(_river_row(row, h, hero))
+            continue
         if f.get("kind") in ("rr4sq", "hold", "def3"):
             sd = [e for e in h["events"] if e["type"] == "showdown"]
             if sd and f.get("x") in (sd[0].get("revealed") or {}):

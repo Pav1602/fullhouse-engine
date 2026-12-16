@@ -7,3 +7,9 @@ $B --flags "$F" --name ev8a
 $B --debug --flags "$F" --name ev8a_debug
 $B --flags "$N" --name ev8a_nodef
 $B --debug --flags "$N" --name ev8a_nodef_debug
+# ev8b = ev8a + eq_cal=veto ; ev8c = ev7b flags + eq_cal=veto ; check = rebuild of frozen ev6q_veto
+$B --flags "$F,eq_cal=veto" --name ev8b
+$B --debug --flags "$F,eq_cal=veto" --name ev8b_debug
+$B --flags "ev_def3=v2,ev_hold=v2,ev_reraise=v12,ev_rr4=min:ind,ev_rr4_sq=on,ev_steal=on,guard_can_raise=on,stack_from_game=on,eq_cal=veto" --name ev8c
+$B --debug --flags "ev_def3=v2,ev_hold=v2,ev_reraise=v12,ev_rr4=min:ind,ev_rr4_sq=on,ev_steal=on,guard_can_raise=on,stack_from_game=on,eq_cal=veto" --name ev8c_debug
+$B --flags "eq_cal=veto,ev_hold=v2,ev_reraise=v12,ev_rr4=min:ind,ev_rr4_sq=on,ev_steal=on,guard_can_raise=on,stack_from_game=on" --name ev6q_veto_check

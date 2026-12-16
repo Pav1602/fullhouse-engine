@@ -23,7 +23,7 @@ def table(keyf, order, title):
     print("\n%s\n| band | firings | Y folded | called with showdown | realised win share | predicted e (same rows) | gap |\n|---|---|---|---|---|---|---|" % title)
     for b in order:
         rs = [p for p in rows if keyf(p) == b]
-        cw = [(win(p), p["dx"]["def3.fired.e_milli"] / 1000.0) for p in rs if (p["case"] in ("A", "C") or p.get("x_resp") in ("call", "all_in"))]
+        cw = [(win(p), p["dx"]["def3.fired.e_milli"] / 1000.0) for p in rs if (p["case"] in ("A", "C") or (p["case"] == "B" and p.get("x_resp") in ("call", "all_in")))]
         cw = [(w, e) for w, e in cw if w is not None]
         fo = sum(1 for p in rs if p["case"] == "B" and p.get("x_resp") == "fold")
         if cw: w, e = statistics.fmean(x for x, _ in cw), statistics.fmean(y for _, y in cw)
@@ -31,6 +31,9 @@ def table(keyf, order, title):
 print("arms", arms, "firings", len(rows), "cases", dict(collections.Counter(p["case"] for p in rows)))
 table(band_d, ["<=40 BB", "40-100 BB", ">100 BB"], "by depth (our total chips at the decision / 100; Y's stack is not in the row, so this is the hero's depth)")
 table(band_n, ["<6", "6-15", ">15"], "by observations behind x (answers of Y at the key)")
-cw = [(win(p), p["dx"]["def3.fired.e_milli"] / 1000.0) for p in rows if (p["case"] in ("A", "C") or p.get("x_resp") in ("call", "all_in"))]
+cw = [(win(p), p["dx"]["def3.fired.e_milli"] / 1000.0) for p in rows if (p["case"] in ("A", "C") or (p["case"] == "B" and p.get("x_resp") in ("call", "all_in")))]
 cw = [(w, e) for w, e in cw if w is not None]
-print("\npooled: called with showdown %d, realised %.3f, predicted %.3f" % (len(cw), statistics.fmean(w for w, _ in cw), statistics.fmean(e for _, e in cw)))
+import random
+gaps = [w - e for w, e in cw]
+rr = random.Random(5); bs = sorted(statistics.fmean(gaps[rr.randrange(len(gaps))] for _ in gaps) for _ in range(5000))
+print("\npooled: called with showdown %d, realised %.3f, predicted %.3f, gap %+.3f [95%% bootstrap over firings %+.3f, %+.3f]; firings by case %s" % (len(cw), statistics.fmean(w for w, _ in cw), statistics.fmean(e for _, e in cw), statistics.fmean(gaps), bs[125], bs[4875], dict(collections.Counter(p["case"] for p in rows))))

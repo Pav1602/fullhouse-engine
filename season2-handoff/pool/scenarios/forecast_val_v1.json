@@ -1,0 +1,793 @@
+{
+ "name": "forecast_val_v1",
+ "split": "validation",
+ "validation_bots": [
+  "t02_adaptive",
+  "t04_counter",
+  "t07_survivor",
+  "t10_value"
+ ],
+ "develop_rivals": [
+  "t01_theory",
+  "t03_rebuild",
+  "t05_antiaggro",
+  "t06_equity",
+  "t08_tables",
+  "t09_pressure",
+  "t11_weekend_a",
+  "t12_weekend_b"
+ ],
+ "seeds": [
+  1101,
+  1102,
+  1103,
+  1104,
+  1105,
+  1106,
+  1107,
+  1108,
+  1109,
+  1110,
+  1111,
+  1112,
+  1113,
+  1114,
+  1115,
+  1116,
+  1117,
+  1118,
+  1119,
+  1120,
+  1121,
+  1122,
+  1123,
+  1124,
+  1125,
+  1126,
+  1127,
+  1128,
+  1129,
+  1130,
+  1131,
+  1132,
+  1133,
+  1134,
+  1135,
+  1136,
+  1137,
+  1138,
+  1139,
+  1140,
+  1141,
+  1142,
+  1143,
+  1144,
+  1145,
+  1146,
+  1147,
+  1148,
+  1149,
+  1150,
+  1151,
+  1152,
+  1153,
+  1154,
+  1155,
+  1156,
+  1157,
+  1158,
+  1159,
+  1160,
+  1161,
+  1162,
+  1163,
+  1164,
+  1165,
+  1166,
+  1167,
+  1168,
+  1169,
+  1170,
+  1171,
+  1172,
+  1173,
+  1174,
+  1175,
+  1176,
+  1177,
+  1178,
+  1179,
+  1180,
+  1181,
+  1182,
+  1183,
+  1184,
+  1185,
+  1186,
+  1187,
+  1188,
+  1189,
+  1190,
+  1191,
+  1192,
+  1193,
+  1194,
+  1195,
+  1196
+ ],
+ "rule": "Builds pool/scenarios/forecast_val_v1.json: Gate 2 validation rival tables.  python3 pool/scenarios/make_forecast_val_v1.py\nTable for seed s (1101..1196): the four validation bots t02_adaptive, t04_counter, t07_survivor, t10_value plus ONE develop rival bot cycling through\nt01 t03 t05 t06 t08 t09 t11 t12 (rival = DEV[(s - 1101) mod 8], so 8 lineups, each used 6 times in the first 48 seeds and 12 times in 96); the hero is the sixth seat\n(all six rotations are run by the runner).  Seat order of the five opponents: random.Random(int(sha256(\"forecast_val_v1|<s>\")[:8], 16)).shuffle.\nUses only the directory NAMES of pool/forecast/ (names from the registry split); no bot source is opened and no bot is run.",
+ "lineups": {
+  "1101": [
+   "t07_survivor",
+   "t01_theory",
+   "t02_adaptive",
+   "t10_value",
+   "t04_counter"
+  ],
+  "1102": [
+   "t10_value",
+   "t03_rebuild",
+   "t02_adaptive",
+   "t04_counter",
+   "t07_survivor"
+  ],
+  "1103": [
+   "t10_value",
+   "t02_adaptive",
+   "t04_counter",
+   "t07_survivor",
+   "t05_antiaggro"
+  ],
+  "1104": [
+   "t04_counter",
+   "t02_adaptive",
+   "t10_value",
+   "t07_survivor",
+   "t06_equity"
+  ],
+  "1105": [
+   "t04_counter",
+   "t07_survivor",
+   "t02_adaptive",
+   "t08_tables",
+   "t10_value"
+  ],
+  "1106": [
+   "t10_value",
+   "t02_adaptive",
+   "t04_counter",
+   "t07_survivor",
+   "t09_pressure"
+  ],
+  "1107": [
+   "t04_counter",
+   "t02_adaptive",
+   "t11_weekend_a",
+   "t10_value",
+   "t07_survivor"
+  ],
+  "1108": [
+   "t04_counter",
+   "t12_weekend_b",
+   "t02_adaptive",
+   "t07_survivor",
+   "t10_value"
+  ],
+  "1109": [
+   "t02_adaptive",
+   "t07_survivor",
+   "t10_value",
+   "t01_theory",
+   "t04_counter"
+  ],
+  "1110": [
+   "t02_adaptive",
+   "t03_rebuild",
+   "t04_counter",
+   "t07_survivor",
+   "t10_value"
+  ],
+  "1111": [
+   "t04_counter",
+   "t05_antiaggro",
+   "t07_survivor",
+   "t02_adaptive",
+   "t10_value"
+  ],
+  "1112": [
+   "t04_counter",
+   "t07_survivor",
+   "t06_equity",
+   "t02_adaptive",
+   "t10_value"
+  ],
+  "1113": [
+   "t08_tables",
+   "t04_counter",
+   "t07_survivor",
+   "t10_value",
+   "t02_adaptive"
+  ],
+  "1114": [
+   "t07_survivor",
+   "t02_adaptive",
+   "t04_counter",
+   "t10_value",
+   "t09_pressure"
+  ],
+  "1115": [
+   "t07_survivor",
+   "t02_adaptive",
+   "t11_weekend_a",
+   "t10_value",
+   "t04_counter"
+  ],
+  "1116": [
+   "t07_survivor",
+   "t02_adaptive",
+   "t10_value",
+   "t04_counter",
+   "t12_weekend_b"
+  ],
+  "1117": [
+   "t07_survivor",
+   "t02_adaptive",
+   "t04_counter",
+   "t01_theory",
+   "t10_value"
+  ],
+  "1118": [
+   "t03_rebuild",
+   "t10_value",
+   "t07_survivor",
+   "t04_counter",
+   "t02_adaptive"
+  ],
+  "1119": [
+   "t05_antiaggro",
+   "t02_adaptive",
+   "t04_counter",
+   "t10_value",
+   "t07_survivor"
+  ],
+  "1120": [
+   "t04_counter",
+   "t02_adaptive",
+   "t06_equity",
+   "t10_value",
+   "t07_survivor"
+  ],
+  "1121": [
+   "t02_adaptive",
+   "t08_tables",
+   "t07_survivor",
+   "t10_value",
+   "t04_counter"
+  ],
+  "1122": [
+   "t02_adaptive",
+   "t10_value",
+   "t04_counter",
+   "t07_survivor",
+   "t09_pressure"
+  ],
+  "1123": [
+   "t11_weekend_a",
+   "t07_survivor",
+   "t10_value",
+   "t04_counter",
+   "t02_adaptive"
+  ],
+  "1124": [
+   "t02_adaptive",
+   "t04_counter",
+   "t10_value",
+   "t12_weekend_b",
+   "t07_survivor"
+  ],
+  "1125": [
+   "t04_counter",
+   "t10_value",
+   "t07_survivor",
+   "t01_theory",
+   "t02_adaptive"
+  ],
+  "1126": [
+   "t03_rebuild",
+   "t02_adaptive",
+   "t07_survivor",
+   "t10_value",
+   "t04_counter"
+  ],
+  "1127": [
+   "t04_counter",
+   "t10_value",
+   "t05_antiaggro",
+   "t02_adaptive",
+   "t07_survivor"
+  ],
+  "1128": [
+   "t10_value",
+   "t07_survivor",
+   "t02_adaptive",
+   "t06_equity",
+   "t04_counter"
+  ],
+  "1129": [
+   "t08_tables",
+   "t04_counter",
+   "t10_value",
+   "t07_survivor",
+   "t02_adaptive"
+  ],
+  "1130": [
+   "t04_counter",
+   "t02_adaptive",
+   "t09_pressure",
+   "t10_value",
+   "t07_survivor"
+  ],
+  "1131": [
+   "t04_counter",
+   "t10_value",
+   "t02_adaptive",
+   "t07_survivor",
+   "t11_weekend_a"
+  ],
+  "1132": [
+   "t07_survivor",
+   "t12_weekend_b",
+   "t04_counter",
+   "t10_value",
+   "t02_adaptive"
+  ],
+  "1133": [
+   "t04_counter",
+   "t01_theory",
+   "t10_value",
+   "t02_adaptive",
+   "t07_survivor"
+  ],
+  "1134": [
+   "t03_rebuild",
+   "t04_counter",
+   "t02_adaptive",
+   "t07_survivor",
+   "t10_value"
+  ],
+  "1135": [
+   "t05_antiaggro",
+   "t07_survivor",
+   "t10_value",
+   "t02_adaptive",
+   "t04_counter"
+  ],
+  "1136": [
+   "t10_value",
+   "t07_survivor",
+   "t04_counter",
+   "t06_equity",
+   "t02_adaptive"
+  ],
+  "1137": [
+   "t08_tables",
+   "t04_counter",
+   "t02_adaptive",
+   "t10_value",
+   "t07_survivor"
+  ],
+  "1138": [
+   "t10_value",
+   "t07_survivor",
+   "t09_pressure",
+   "t02_adaptive",
+   "t04_counter"
+  ],
+  "1139": [
+   "t04_counter",
+   "t11_weekend_a",
+   "t07_survivor",
+   "t10_value",
+   "t02_adaptive"
+  ],
+  "1140": [
+   "t02_adaptive",
+   "t12_weekend_b",
+   "t07_survivor",
+   "t10_value",
+   "t04_counter"
+  ],
+  "1141": [
+   "t07_survivor",
+   "t01_theory",
+   "t10_value",
+   "t04_counter",
+   "t02_adaptive"
+  ],
+  "1142": [
+   "t04_counter",
+   "t03_rebuild",
+   "t07_survivor",
+   "t02_adaptive",
+   "t10_value"
+  ],
+  "1143": [
+   "t10_value",
+   "t05_antiaggro",
+   "t02_adaptive",
+   "t07_survivor",
+   "t04_counter"
+  ],
+  "1144": [
+   "t02_adaptive",
+   "t04_counter",
+   "t07_survivor",
+   "t10_value",
+   "t06_equity"
+  ],
+  "1145": [
+   "t02_adaptive",
+   "t08_tables",
+   "t10_value",
+   "t07_survivor",
+   "t04_counter"
+  ],
+  "1146": [
+   "t04_counter",
+   "t02_adaptive",
+   "t07_survivor",
+   "t09_pressure",
+   "t10_value"
+  ],
+  "1147": [
+   "t04_counter",
+   "t10_value",
+   "t02_adaptive",
+   "t11_weekend_a",
+   "t07_survivor"
+  ],
+  "1148": [
+   "t02_adaptive",
+   "t04_counter",
+   "t12_weekend_b",
+   "t07_survivor",
+   "t10_value"
+  ],
+  "1149": [
+   "t07_survivor",
+   "t02_adaptive",
+   "t10_value",
+   "t01_theory",
+   "t04_counter"
+  ],
+  "1150": [
+   "t10_value",
+   "t03_rebuild",
+   "t07_survivor",
+   "t04_counter",
+   "t02_adaptive"
+  ],
+  "1151": [
+   "t05_antiaggro",
+   "t07_survivor",
+   "t10_value",
+   "t04_counter",
+   "t02_adaptive"
+  ],
+  "1152": [
+   "t06_equity",
+   "t10_value",
+   "t04_counter",
+   "t02_adaptive",
+   "t07_survivor"
+  ],
+  "1153": [
+   "t02_adaptive",
+   "t08_tables",
+   "t04_counter",
+   "t10_value",
+   "t07_survivor"
+  ],
+  "1154": [
+   "t09_pressure",
+   "t04_counter",
+   "t07_survivor",
+   "t02_adaptive",
+   "t10_value"
+  ],
+  "1155": [
+   "t11_weekend_a",
+   "t10_value",
+   "t04_counter",
+   "t02_adaptive",
+   "t07_survivor"
+  ],
+  "1156": [
+   "t10_value",
+   "t12_weekend_b",
+   "t04_counter",
+   "t07_survivor",
+   "t02_adaptive"
+  ],
+  "1157": [
+   "t01_theory",
+   "t10_value",
+   "t02_adaptive",
+   "t07_survivor",
+   "t04_counter"
+  ],
+  "1158": [
+   "t02_adaptive",
+   "t10_value",
+   "t07_survivor",
+   "t04_counter",
+   "t03_rebuild"
+  ],
+  "1159": [
+   "t07_survivor",
+   "t10_value",
+   "t04_counter",
+   "t02_adaptive",
+   "t05_antiaggro"
+  ],
+  "1160": [
+   "t07_survivor",
+   "t06_equity",
+   "t02_adaptive",
+   "t10_value",
+   "t04_counter"
+  ],
+  "1161": [
+   "t04_counter",
+   "t07_survivor",
+   "t02_adaptive",
+   "t08_tables",
+   "t10_value"
+  ],
+  "1162": [
+   "t04_counter",
+   "t09_pressure",
+   "t10_value",
+   "t07_survivor",
+   "t02_adaptive"
+  ],
+  "1163": [
+   "t02_adaptive",
+   "t04_counter",
+   "t11_weekend_a",
+   "t10_value",
+   "t07_survivor"
+  ],
+  "1164": [
+   "t12_weekend_b",
+   "t02_adaptive",
+   "t04_counter",
+   "t07_survivor",
+   "t10_value"
+  ],
+  "1165": [
+   "t02_adaptive",
+   "t01_theory",
+   "t10_value",
+   "t07_survivor",
+   "t04_counter"
+  ],
+  "1166": [
+   "t02_adaptive",
+   "t10_value",
+   "t03_rebuild",
+   "t07_survivor",
+   "t04_counter"
+  ],
+  "1167": [
+   "t07_survivor",
+   "t02_adaptive",
+   "t10_value",
+   "t05_antiaggro",
+   "t04_counter"
+  ],
+  "1168": [
+   "t10_value",
+   "t04_counter",
+   "t06_equity",
+   "t07_survivor",
+   "t02_adaptive"
+  ],
+  "1169": [
+   "t04_counter",
+   "t02_adaptive",
+   "t07_survivor",
+   "t08_tables",
+   "t10_value"
+  ],
+  "1170": [
+   "t07_survivor",
+   "t10_value",
+   "t02_adaptive",
+   "t09_pressure",
+   "t04_counter"
+  ],
+  "1171": [
+   "t02_adaptive",
+   "t07_survivor",
+   "t11_weekend_a",
+   "t10_value",
+   "t04_counter"
+  ],
+  "1172": [
+   "t10_value",
+   "t07_survivor",
+   "t02_adaptive",
+   "t12_weekend_b",
+   "t04_counter"
+  ],
+  "1173": [
+   "t07_survivor",
+   "t01_theory",
+   "t04_counter",
+   "t10_value",
+   "t02_adaptive"
+  ],
+  "1174": [
+   "t03_rebuild",
+   "t07_survivor",
+   "t10_value",
+   "t04_counter",
+   "t02_adaptive"
+  ],
+  "1175": [
+   "t10_value",
+   "t04_counter",
+   "t07_survivor",
+   "t02_adaptive",
+   "t05_antiaggro"
+  ],
+  "1176": [
+   "t04_counter",
+   "t10_value",
+   "t02_adaptive",
+   "t06_equity",
+   "t07_survivor"
+  ],
+  "1177": [
+   "t07_survivor",
+   "t04_counter",
+   "t02_adaptive",
+   "t08_tables",
+   "t10_value"
+  ],
+  "1178": [
+   "t04_counter",
+   "t02_adaptive",
+   "t07_survivor",
+   "t09_pressure",
+   "t10_value"
+  ],
+  "1179": [
+   "t07_survivor",
+   "t11_weekend_a",
+   "t02_adaptive",
+   "t10_value",
+   "t04_counter"
+  ],
+  "1180": [
+   "t12_weekend_b",
+   "t02_adaptive",
+   "t10_value",
+   "t07_survivor",
+   "t04_counter"
+  ],
+  "1181": [
+   "t07_survivor",
+   "t10_value",
+   "t04_counter",
+   "t02_adaptive",
+   "t01_theory"
+  ],
+  "1182": [
+   "t03_rebuild",
+   "t07_survivor",
+   "t04_counter",
+   "t10_value",
+   "t02_adaptive"
+  ],
+  "1183": [
+   "t02_adaptive",
+   "t05_antiaggro",
+   "t07_survivor",
+   "t10_value",
+   "t04_counter"
+  ],
+  "1184": [
+   "t02_adaptive",
+   "t06_equity",
+   "t04_counter",
+   "t10_value",
+   "t07_survivor"
+  ],
+  "1185": [
+   "t02_adaptive",
+   "t10_value",
+   "t08_tables",
+   "t07_survivor",
+   "t04_counter"
+  ],
+  "1186": [
+   "t07_survivor",
+   "t02_adaptive",
+   "t04_counter",
+   "t10_value",
+   "t09_pressure"
+  ],
+  "1187": [
+   "t02_adaptive",
+   "t10_value",
+   "t07_survivor",
+   "t04_counter",
+   "t11_weekend_a"
+  ],
+  "1188": [
+   "t04_counter",
+   "t07_survivor",
+   "t10_value",
+   "t02_adaptive",
+   "t12_weekend_b"
+  ],
+  "1189": [
+   "t01_theory",
+   "t04_counter",
+   "t10_value",
+   "t02_adaptive",
+   "t07_survivor"
+  ],
+  "1190": [
+   "t03_rebuild",
+   "t10_value",
+   "t07_survivor",
+   "t02_adaptive",
+   "t04_counter"
+  ],
+  "1191": [
+   "t07_survivor",
+   "t02_adaptive",
+   "t10_value",
+   "t05_antiaggro",
+   "t04_counter"
+  ],
+  "1192": [
+   "t02_adaptive",
+   "t04_counter",
+   "t07_survivor",
+   "t06_equity",
+   "t10_value"
+  ],
+  "1193": [
+   "t04_counter",
+   "t08_tables",
+   "t10_value",
+   "t02_adaptive",
+   "t07_survivor"
+  ],
+  "1194": [
+   "t09_pressure",
+   "t02_adaptive",
+   "t07_survivor",
+   "t10_value",
+   "t04_counter"
+  ],
+  "1195": [
+   "t07_survivor",
+   "t11_weekend_a",
+   "t10_value",
+   "t04_counter",
+   "t02_adaptive"
+  ],
+  "1196": [
+   "t10_value",
+   "t04_counter",
+   "t12_weekend_b",
+   "t07_survivor",
+   "t02_adaptive"
+  ]
+ }
+}

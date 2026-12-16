@@ -26,7 +26,7 @@ def clusters(D):
         if not bad(r): c[(tb, s)][rot] = r
     return {k: v for k, v in c.items() if len(v) == 6}
 def main():
-    a = [x for x in sys.argv[1:] if not x.startswith("--")]; field, ref, others = a[0], a[1], a[2:]
+    a = [x for x in sys.argv[1:] if not x.startswith("--") and ":" not in x]; field, ref, others = a[0], a[1], a[2:]
     D = {b: load(field, b) for b in [ref] + others}; C = {b: clusters(D[b]) for b in D}
     print("field %s; build: clean clusters (table,seed) / bad records after retries" % field)
     for b in D: print("  %-18s %d clusters, %d unresolved-bad" % (b, len(C[b]), sum(1 for r in D[b].values() if bad(r))))
@@ -41,6 +41,23 @@ def main():
         ks = sorted(set(C[ref]) & set(C[b]))
         d = lambda fn: boot([x - y for x, y in zip(stat(b, ks, fn), stat(ref, ks, fn))])
         print("%s - %s: n=%d seeds-clusters  full %s   hands1-100 %s   bust diff %+.3f" % (b, ref, len(ks), f(d(full)), f(d(h100)), statistics.fmean(x - y for x, y in zip(stat(b, ks, bust), stat(ref, ks, bust)))))
-    if field == "rival":
-        print("two-peak check (per-seed mean of hero BB/100, %s - %s): " % (others[0], ref) if others else "")
+    # contribution to BB/100 (chips/400) of the hands dealt to 6-5, 4-3 and 2 players (alive = stack > 0 before the hand)
+    def split(r):
+        ids = list(r["per_hand_net"]); st = {b: 10000 for b in ids}; out = [0.0, 0.0, 0.0]
+        for h in range(len(r["per_hand_net"]["hero"])):
+            n = sum(1 for b in ids if st[b] > 0)
+            if st["hero"] > 0 and n >= 2: out[0 if n >= 5 else 1 if n >= 3 else 2] += r["per_hand_net"]["hero"][h] / 400
+            for b in ids: st[b] += r["per_hand_net"][b][h]
+        return out
+    for pair in ([(b, ref) for b in others] + [(x.split(":")[0], x.split(":")[1]) for x in sys.argv if ":" in x and not x.startswith("--")]):
+        A_, B_ = pair
+        if A_ not in C or B_ not in C: continue
+        ks = sorted(set(C[A_]) & set(C[B_]))
+        for i, nm in enumerate(("6-5 players", "4-3 players", "2 players")):
+            print("  split %s - %s, hands dealt to %s: %s" % (A_, B_, nm, f(boot([statistics.fmean(split(C[A_][k][rot])[i] for rot in range(6)) - statistics.fmean(split(C[B_][k][rot])[i] for rot in range(6)) for k in ks]))))
+    for b in D:
+        first = sum(1 for (tb, s_, rot), r in D[b].items() if False)
+        main_p = S2 / "results/runs" / ("ev8_%s_%s" % (field, b) ) / "matches.jsonl"
+        nb = sum(1 for l in main_p.read_text().splitlines() if bad(json.loads(l))) if main_p.exists() else 0
+        print("  %s: records in first pass with status!=ok or a bot error at any seat (excluded and re-run): %d" % (b, nb))
 main()
