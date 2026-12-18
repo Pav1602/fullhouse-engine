@@ -32,7 +32,7 @@ One entry per experiment: the question, the command, the seeds, the result with 
 - Result: `seed` is null in all 107 files that have the key; `my_decisions` is an empty list in all 50,237 hands that have it. A brute-force search of seeds 0 to 1.5 million against one known board found nothing. Note: `docs/season2/notes/real-data-seed-reconstruction.md`.
 - Decision: dead. Real data gives all actions for 345 bots and hole cards at showdown only (5,961 hands, 292 bots).
 
-## Flop over-folding diagnosis (flopfold)
+## 2026-12-16 Flop over-folding diagnosis (flopfold; `flopfold-diagnosis.md`; date from git log, commit 17712a4)
 Question: why does the base fold to flop bets 11.2/100 vs field 3.3, and what is it worth? Command and seeds: see `docs/season2/notes/flopfold-diagnosis.md` section 7; develop tables only, seeds 1-8, 400 hands, 8 workers, runs `flopfold_main`, `flopfold_nonarrow`. Result: estimate bias -0.068 (range narrowing, legacy_base.py 1154-1201); blanket call -4.4 BB/100 [-5.4,-3.3]; achievable gain +1.1 [0.5,1.8]. Decision: no code change; real-data gap not reproduced on house agents.
 
 ## E005. Does the state tracker rebuild real-engine matches with zero mismatches? (15 Dec 2026)
@@ -554,7 +554,7 @@ Seeds: split seed 20261215; bootstrap seeds 3, 5, 7, 11.
 Result: passes on TEST: HU turn probe after a checked-through flop +5.4 [2.9, 7.7]; HU delayed river +5.2 [3.7, 7.1]; HU flop c-bet +3.3 [1.7, 5.2]; folds to big flop/turn bets and to river third barrels +3.6 to +3.8. Fails: value sizing, turn barrel, raise-bluff, float, donk, multiway. Bet size does not stay flat: fold rises .33 to .64 with size.
 Decision: first postflop rule to build is the HU bet after a checked-through street; no per-opponent adaptation (first 100 hands add +0.015 [-0.021, 0.056] pots per bluff).
 
-## fmt_from_game: blinds and seats (ev3h)
+## 2026-12-16 fmt_from_game: blinds and seats (ev3h; `format-robustness.md`; date from git log, commit 922fdbf)
 Question: do blinds, seat positions and the 100-chip value tables carry to other blinds and 2-10 seats. Code `s9/fmt.py`; tests `tests/test_fmt_from_game.py`; bench `results/experiments/fmt2/fmt2_run.py` (seeds 401-410, 400 hands, engine_2027). Identity 0 of 10,405; scale x2 0 of 2,739; bench ev3h - ev3g: a +1.7, b -14.0, c -8.4, d +8.1 BB/100 (all intervals through 0); bars (-2 each, b within 5 of standard edge) failed on point estimates. Decision: not shipped as default; more seeds at b and c first. Details: `docs/season2/notes/format-robustness.md`, section "Blinds and seats".
 
 ## 2026-12-16 Postflop rules ev_stab / ev_cbet (ev-postflop-v1.md)
@@ -650,7 +650,7 @@ Seeds: not applicable.
 Result (derived from sources): call needs equity 52.4% (5 bb/100 edge, 200 hands, 100 bb) and 58.3% (10 bb/100, 400 hands, 100 bb). A 4-response portfolio beat each single response by at least 19.9% (732.5 vs 368.7 mbb/h against matched mimics); a 13-response one did worse.
 Decision (coordinator): nothing to build from it directly.
 
-## Endgame bench (HU 300/100 BB, 3-handed 200 BB)
+## 2026-12-16 Endgame bench (HU 300/100 BB, 3-handed 200 BB; `format-robustness.md`; date from git log, commit a7d8f81)
 Question: level of ev3g and skantbot8 in the endgame. `results/experiments/fmt2/endgame_run.py`, seeds 801-810 / 801-805 / 801-806, 1,584 matches, 0 errors. Result in `docs/season2/notes/format-robustness.md` "Endgame bench": HU 300 BB all families ev3g +57.6, skantbot8 +34.8; one opponent beats ev3g (HU 100 BB t06_equity). Measurement, no bar.
 
 ## 2026-12-16 Forecast bust autopsy on full records of 96 matches (forecast-bust-autopsy.md)
@@ -729,3 +729,73 @@ Command: analysis only on stored records (`results/s9_equiv/records.jsonl.gz`, `
 Seeds: none (no new matches).
 Result: (c) not computable, stored bench records have no river rows. (a) half-pot bets mean equity 0.33, bets of 0.6 pot and up 0.88-0.89 (230 bets, reference bots). (b) real river fold rate rises from .40 at half pot to .60 at 0.9-1.3 pot.
 Decision: parked; step 2 not done; needs a river-bet collector run.
+
+## 2026-12-16 Endgame bench for ev8b and ev8c (format-robustness.md, "ev8b and ev8c")
+Question: do ev8b and ev8c avoid harm in the endgame against ev3g?
+Command: not recorded in the note for this step (matches already stored; endgame scripts `endgame_run.py`, `endgame_compare.py` per the section).
+Seeds: HU 300 BB 801-810 (both orders); HU 100 BB 801-805; 3-handed 801-806 (three orders); 276 forecast and 320 wide matches per build; nothing re-run, no exclusions.
+Result (level BB/100; difference vs ev3g): ev8b HU 300 +46.6 (+15.7 [+6, +27]), HU 100 +14.5 (-1.3), 3-handed +21.0 (+44.2), all 24 opponents at HU 300 +8.4 [+3, +14]; ev8c HU 300 +42.0 (+11.2 [+2, +20]), HU 100 +16.8 (+0.9), 3-handed +33.3 (+56.5), all 24 at HU 300 +4.3 [0, +8]. ev8b minus ev8c HU 300 +4.5 [-2, +11].
+Decision (coordinator): both pass no-harm at heads-up 300 BB (+8.4 [3, 14] and +4.3 [0, 8] against ev3g); the two are about level in the endgame.
+
+## 2026-12-16 Candidates ev8b and ev8c head to head on the rival field, seeds 501-548 (INTERIM; results/experiments/ev8/)
+Question: which candidate is better on the rival field?
+Command: `results/experiments/ev8/queue1.sh` (`run_ev8.py --field rival --seeds 501-548`); `queue3.sh` (rival seeds 501-548 for the ev8b, ev8c arms). `ev8-combined.md` does not exist; no analysis output found in `results/experiments/ev8/`.
+Seeds: 501-548.
+Result (figures from the coordinator's message; not found in any note or output file checked): ev8b minus ev8c +6.4 [0.8, 12.4]; ev8b minus ev3g +8.9 [2.1, 16.1]; ev8c minus ev3g +2.5 [-2.7, 8.0]; bust rates .594, .507, .545.
+Decision (coordinator): reading favours ev8b; no-harm units pending; extension to 120 seeds queued. Interim.
+
+## 2026-12-16 Mirror bench round 2: second sparring bot against ev3g and ev8c (mirror-x01.md, section 6; local)
+Question: what does the second sparring bot (x02) earn against five ev8b, and what do the baselines earn?
+Command: `queue3.sh` (`mirror.py <arm> <build> a 1 20 --hero <bot.py> --mid x02`), `PYTHONHASHSEED=0`, one match at a time; rung counters from `rungs.py x02_vs_ev8bdbg`.
+Seeds: table (a) 1-20; match_id `x02_s<seed>`.
+Result (BB/100 ± 95%): x02 against five ev8b +35.6 ± 25.5; x02 against five ev3g +15.4 ± 18.8; x02 against five ev8c +27.5 ± 21.4; t06_equity against five ev8b +1.3 ± 25.6; ev3g against five ev8b -9.8 ± 17.3. One preflop rung loses against folding per firing against this bot (figures in the local note).
+Decision (coordinator): the gain is knowledge of our source; one preflop rung is the first fix (which one, and its numbers, in the local note).
+
+## 2026-12-16 Postflop rules P3 and P5 (ev-postflop-v1.md, Results)
+Question: do the stab and c-bet rules harm (P3), and does a crude habit exploit the build beyond a bar of 5 (P5)?
+Command: `run_arm_pb.py`; `analyze_pb.py` (`pb_summary.json`).
+Seeds: 601-620; shifted tables 601-610; 400 hands, six rotations.
+Result: P3 (build minus ev3g, point bar -2) all pass: ev3sc ghosts +3.1 [-0.2, +6.5], house and reference +2.8 [-0.9, +6.5], shift1 +4.8 [+0.9, +8.6]. P5 (excess gain over ev3g at five ev3sc; bar 5; 10 seeds): ev3sc 1.4 [-2.7, 5.5] (pass); atlas_fourbet 5.2 [-6.3, 17.9]; atlas_squeeze 7.8 [-5.4, 19.1]; atlas_reraise 9.1 [-4.6, 22.0]; atlas_steal_all 8.9 [-3.1, 19.3]; checkraise_any 11.8 [-1.3, 23.1]; defender_raise 18.9 [3.2, 34.1] (fails).
+Decision (coordinator): parked (fail the crude-habit test).
+
+## 2026-12-16 River bet size: build, identity and bars R2 to R4 (river-size-pricing.md; local)
+Question: does a public river-size rule (`river_size=pub`) change only river amounts, and can it be benched against fixed bars?
+Command: not recorded in the note (tests `tests/test_river_size.py`; bundles `results/experiments/ev8r/frozen/`).
+Seeds: not recorded in the note for the identity check; bars use 20 seeds (R2) and 24 seeds (R4).
+Result (headline from the coordinator's message; the figures were not found in the note text checked): flag off 0 of 10,405 replies differ; flag on 101 differ, all river amounts. Bars: R2 `ev8r` minus `ev8b` not below -2 on ghost and house plus reference; R3 each sparring bot at most +10 against five `ev8r`; R4 rival field `ev8r` minus `ev8b` not below -3.
+Decision (coordinator): built, not benched.
+
+## 2026-12-16 Pricing of the self-auditing rung, E43 (rung-audit-pricing.md; local)
+Question: does a per-opponent stop rule on each preflop rung's chip account save chips?
+Command: `nice -n 19 .venv/bin/python results/experiments/rungaudit/extract.py`; `analyze.py`; `PYTHONHASHSEED=0 ... run_x02.py` (36 new sparring-2 matches); `analyze3.py`.
+Seeds: sparring-2 matches per `run_x02.py` (seed list not recorded in the note); replay on stored records.
+Result (BB/100): rival best +0.01 [-0.02, +0.06] (re-raise back); first sparring bot +4.53 [+1.78, +7.96] (steal, z = 1.0); last season's kinds steal stop -2.25 [-2.39, -2.11].
+Decision (coordinator): rejected; one rung's measurement of an opponent's response is being traced (numbers in the local note).
+
+## 2026-12-16 Gate 2 kit and plumbing check (docs/season2/gate2-plan.md; results/gate2/plumbing/report.md)
+Question: does the Gate 2 plumbing report every paired difference as exactly zero when ev3g_debug is run against itself?
+Command: plumbing run ids `g2p_ev3g_<unit>` / `g2p_ref_ev3g_<unit>`; command not recorded in the note. Full runner: `tools/gate2/run_gate2.sh results/experiments/ev3/frozen/<name>`.
+Seeds: one seed, 50 hands (plumbing); units g21h, g21g, g21c, g22, g25, g24b.
+Result: every unit max absolute paired difference 0.0; chip deltas and per-hand nets identical; 0 hero errors. PLUMBING: PASS. Bars G2-1 to G2-7 fixed in the plan (validate, rival container 48 seeds, real entries, mirror, formats, counters, endgame).
+Decision (coordinator): ready; on hold until one build is named.
+
+## 2026-12-16 Research round 7: safe exploitation, self-audit, bet-sizing information (r7_safe_exploitation_and_self_audit.md; r7_bet_sizing_information.md; local)
+Question: which research ideas can we build from, for bounding exploitability, stop rules and size information?
+Command: research only; not recorded in the note.
+Seeds: not applicable.
+Result: three most usable ideas: a CUSUM frequency stop rule per exploit (kill test: recover at least half the chips after a change at hand 150); a capped exploit mixture with at least 10% safe share; a fold-by-size probe in the first 60 hands. Bet-sizing note: a one-size river rule from public facts (shove if the stack-to-pot ratio is 1.5 or less, else a capped geometric size).
+Decision: not stated in note.
+
+## 2026-12-18 Upstream check (upstream-check-2026-12-18.md)
+Question: has the organisers' repository or site changed since 16 December?
+Command: anonymous WebFetch of the commits, pulls, branches pages and the site and FAQ; no command recorded as a script.
+Seeds: not applicable.
+Result: latest commit still a80b269 (24 May 2026); open PR #7 "Engine correctness fixes for 2027" (created 20 Nov 2026); no season 2 text found; site: London Q1 2027, Munich Q2 2027.
+Decision: unchanged.
+
+## 2026-12-16 Operations: bench shutdown and resume (coordinator's message; no note found)
+Question: what happened to the running benches at shutdown?
+Command: not recorded in the note (stopping was done by the operator).
+Seeds: not applicable; finished matches kept, unfinished ones re-run on the same seeds.
+Result: all benches stopped at shutdown on 16 December about 21:08 UTC and resumed on 18 December. The note `format-robustness.md` records the resume for ev8b and ev8c.
+Decision: not stated in note.

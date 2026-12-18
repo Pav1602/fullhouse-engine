@@ -1,7 +1,7 @@
 import atexit, importlib.util, json, os, random, sys, time, zlib
 
-_BASE = int(os.environ.get("BENCH_SHIM_BASE", "2251327951"))   # env only set in docker-pool mode
-_REAL = os.environ.get("BENCH_SHIM_REAL", '/home/gsgill/Projects/Poker-bot/fullhouse-engine/season2-handoff/pool/virtual/ghosts/bots/g_afb2caa6/bot.py')
+_BASE = int(os.environ.get("BENCH_SHIM_BASE", "2454836888"))   # env only set in docker-pool mode
+_REAL = os.environ.get("BENCH_SHIM_REAL", '/home/gsgill/Projects/Poker-bot/fullhouse-engine/season2-handoff/pool/house/nlhe6-neutral-e1-s1/bot.py')
 _TIMING = os.path.join(os.path.dirname(os.path.abspath(__file__)), "timing.json")
 _stats = {"n": 0, "sum_s": 0.0, "max_s": 0.0}
 

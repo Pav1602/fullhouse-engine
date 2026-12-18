@@ -34,6 +34,17 @@ MAE (the original bar, withdrawn): 0.285 and 0.312, own 0.27-0.40. Even an unshr
 ## Q4 last season's tables, seeds 421-440 (one table per seed per family, six rotations)
 Q4_BLOCK
 
+## Runs (all in `results/experiments/eqcal/`; every arm `PYTHONHASHSEED=0`, `driver.py:11`)
+Jobs: `make_jobs.py ARM HERO FAMILY LO HI jobs/NAME.json`. Run: `queue.sh [queuefile]` → `driver.py jobs/NAME.json runs/NAME 2` (nice 19, 2 workers per queue; Q4 resumed on 18 Dec with two queues, 4 matches at once, completing the interrupted `q4_vcalls_ghost` match by match). Analysis: `analyze.py BASE_DIRS ARM_DIRS…` and `q4.sh`.
+| arm | hero build | seeds (dirs) |
+|---|---|---|
+| ev6 Q3 | `ev3/frozen/ev6_debug` | 421-444 `q3_base`, 445-450 `x1_base`, 451-468 `fit_rival`, 469-498 `fit_rival2`, 499-516 `x3_base` |
+| veto Q3 | `builds/q3v1_veto_debug` (noRival_v1) | 421-516 `q3v1_veto`, `x1v1_veto`, `x2v1_veto`, `x3v1_veto` |
+| veto_calls Q3 | `builds/q3v1_vcalls_debug` | 421-516 `q3v1_vcalls`, `x1v1_vcalls`, `x2v1_vcalls`, `x3v1_vcalls` |
+| Q4 ghost | ev6_debug / `q4_noGhost_{veto,vcalls}_debug` | 421-440 `q4_{base,veto,vcalls}_ghost` |
+| Q4 house+ref | ev6_debug / `q4_noHouseRef_{veto,vcalls}_debug` | 421-440 `q4_{base,veto,vcalls}_{house,ref}` |
+Results: `q3v1_96.json`, `q3vc_96.json`, `q3vc_minus_veto_96.json`, `q4_ghost.json`, `q4_houseref.json`, `q2_rel.txt`.
+
 ## Q5 (veto, rival field, 96 seeds)
 Triggers per 100 hero hands: 4.13 (own bets 2.61, calls 0.96, raises 0.29, heads-up river calls 0.28). Overrides: 1.49 (bets cut or checked 1.05, calls folded 0.33, river calls 0.10, raises 0.01). Mean at triggers: own estimate 0.703, calibrated 0.551, price 0.426. Bust rate 0.563 → 0.477. Big winning hands (net ≥ half the hand-start stack): offline, the veto would change a decision in 47 of 170 (28%) of ev6's big wins (seeds 421-444; any change, including a cut bet that might still win). Big wins per 100 hero hands: 0.64 (ev6) and 0.59 (veto). First-order value of the folded calls alone on the base records: +2.8 ± 2.9 BB/100.
 

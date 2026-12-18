@@ -53,6 +53,7 @@ def main():
         A_, B_ = pair
         if A_ not in C or B_ not in C: continue
         ks = sorted(set(C[A_]) & set(C[B_]))
+        print("%s - %s: n=%d  full %s   hands1-100 %s   bust diff %+.3f" % (A_, B_, len(ks), f(boot([x - y for x, y in zip(stat(A_, ks, full), stat(B_, ks, full))])), f(boot([x - y for x, y in zip(stat(A_, ks, h100), stat(B_, ks, h100))])), statistics.fmean(x - y for x, y in zip(stat(A_, ks, bust), stat(B_, ks, bust)))))
         for i, nm in enumerate(("6-5 players", "4-3 players", "2 players")):
             print("  split %s - %s, hands dealt to %s: %s" % (A_, B_, nm, f(boot([statistics.fmean(split(C[A_][k][rot])[i] for rot in range(6)) - statistics.fmean(split(C[B_][k][rot])[i] for rot in range(6)) for k in ks]))))
     for b in D:

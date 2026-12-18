@@ -1,2 +1,3 @@
 hash-seed settings: f9_ev7b/f7_ev6/f9b_ev7b/f9b_ev6/d3_*/x01_ev7b: unset; u7_*, us7_* and later blocks: PYTHONHASHSEED=0
 f9c_* (seeds 189-212): PYTHONHASHSEED=0 both arms
+after the 22:00 UTC 16 Dec shutdown: u7_ev7b, u7_ev6, us7_*, f9c_* re-run from scratch with 4 workers, PYTHONHASHSEED=0 unchanged

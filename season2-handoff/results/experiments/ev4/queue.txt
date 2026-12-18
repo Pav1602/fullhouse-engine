@@ -1,2 +1,2 @@
+nice -n 19 .venv/bin/python results/experiments/ev4/run_arm4.py a_ev4b results/experiments/ev3/frozen/ev4b_debug ghost4,develop_one_neutral,develop_one_tight,develop_one_loose,develop_one_aggressive,develop_mixed --seeds 701-710
 nice -n 19 .venv/bin/python results/experiments/ev4/run_arm4.py a_ev4c results/experiments/ev3/frozen/ev4c_debug ghost4,develop_one_neutral,develop_one_tight,develop_one_loose,develop_one_aggressive,develop_mixed --seeds 701-710
-nice -n 19 .venv/bin/python results/experiments/ev4/run_arm4.py q_ev5a2_shift results/experiments/ev3/frozen/ev5a2_debug shift123 --seeds 701-710

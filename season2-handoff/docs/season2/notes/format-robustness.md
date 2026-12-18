@@ -228,3 +228,10 @@ HU 300 vs ev3g by family: forecast +5.4 [-6,+17], ghost +7.5 [-2,+20], reference
 | house | +5.6 [+1,+10] | [1, 2] |
 | **all 24** | **+4.0 [+1,+7]** | [23, 30] |
 Against `ev3g` (HU 300): forecast +13.1 [+5,+22] (busts 9 vs 15), all 24 +3.6 [0,+7] (busts 23 vs 26). HU 100 pooled +0.2 vs ev6 (-0.5 vs ev3g); 3-handed pooled +15.2 [-6,+35] vs ev6, +43.9 [+34,+54] vs ev3g. Bars: all-family difference >= -3 met; forecast busts 9 < 17 met. Gain sits in the forecast family; ghosts and reference are flat to slightly negative (aggressor -18.2 vs ev6).
+
+**`ev8b` and `ev8c` (resumed after the 16 December shutdown).** Inventory: all 276 forecast and 320 wide matches per build were already stored (480 HU 300, 80 HU 100, 36 three-handed rows each); nothing re-run, no exclusions.
+| Build | HU 300 forecast (vs ev3g) | HU 100 | 3-handed | mean of three levels | HU 300 all 24 vs ev3g | busts all 24 (build, ev3g) |
+|---|---|---|---|---|---|---|
+| ev8b | +46.6 (+15.7 [+6,+27]) | +14.5 (-1.3) | +21.0 (+44.2) | +27.4 | +8.4 [+3,+14] | 24, 26 |
+| ev8c | +42.0 (+11.2 [+2,+20]) | +16.8 (+0.9) | +33.3 (+56.5) | +30.7 | +4.3 [0,+8] | 27, 26 |
+`ev8b` minus `ev8c`: HU 300 +4.5 [-2,+11] (busts 14 vs 15), HU 100 -2.2 [-6,+2] (22 vs 19), 3-handed -12.3 [-42,+15] (11 vs 9); all 24 at HU 300 +4.1 [-1,+9]. Mean of the three levels favours `ev8c` by 3.3 (just over the 3 BB/100 tie line, driven by 3-handed noise). Both meet the no-harm bar.

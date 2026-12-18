@@ -9,7 +9,7 @@ Part A  the fit rows of each rung (crude probes: they act at every trigger, so n
   re-raise back  results/experiments/ev3/runs/meas_probe_min.jsonl.gz (seeds 1-16), rows as results/experiments/ev3/make_rr4_tables2.py.
   Per bucket: rows; share answered by a fold; fold value and continue value as MEASURED in the bucket against the STORED table value for the same rows (rung one: L and K per chip;
   steal: chips; re-raise back: per chip); the value of the probe per row over folding (any two cards); and the table's error per row = measured - stored, taking the answers as they came.
-Part B  what the rungs realised when they FIRED in the test arms of this session (seeds 701-720, shifted tables 701-710; builds ev3g and ev4; frozen bundles), by depth:
+Part B  what the rungs realised when they FIRED in the test arms of this session (seeds 701-720, shifted tables 701-710; builds ev3g, ev4 and ev4p; frozen bundles), by depth:
   firings per 100 hero hands; value per firing over the base action (base fold: net + chips already in, exact; rung one with a base call: net - the table's V_call; re-raise back with a
   base call: over folding, so too high); the same as BB/100 of the match with a 95% interval (bootstrap over (table, seed) clusters, 10,000 draws, seed 7); the share of firings after
   which the hero had no chips left. Also per build and family: the share of hero hands by the hero's own stack, the hero's net per 100 hands at that stack, and the busts.
@@ -162,7 +162,8 @@ FAM = [("ghost tables", lambda t: t.startswith("develop_ghost_")), ("shifted tab
 
 def part_b():
     say("\nPART B  what the rungs realised when they fired, test arms of this session (seeds 701-720, shifted 701-710), by effective stack")
-    for build, arms in (("ev3g", ["k_ev3g_ghost", "k_ev3g_shift", "k_ev3g_house"]), ("ev4", ["k_ev4_ghost", "k_ev4_shift", "k_ev4_house"])):
+    for build, arms in (("ev3g", ["k_ev3g_ghost", "k_ev3g_shift", "k_ev3g_house"]), ("ev4", ["k_ev4_ghost", "k_ev4_shift", "k_ev4_house"]),
+                        ("ev4p", ["k_ev4p_ghost", "k_ev4p_shift", "k_ev4p_house"])):
         recs = []
         for n in arms:
             recs += lib3.load(n) or []

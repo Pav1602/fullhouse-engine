@@ -44,7 +44,11 @@ def make_specs(field, seeds, hero, build):
         for n in names:
             assert scn[n]["split"] in ("develop", "reference") and not n.startswith(("validate_", "sealed_")), n
             for s in seeds:
-                opp = [str((S2 / p).resolve()) for p in lineup(scn[n], s, reg)]
+                try:
+                    lu = lineup(scn[n], s, reg)
+                except KeyError:                  # precomputed ('listed') ghost tables only reach seed 160: lineup of seed s-480 (21-40 for 501-520), deck seed s
+                    lu = lineup(scn[n], s - 480, reg)
+                opp = [str((S2 / p).resolve()) for p in lu]
                 oids = dedupe_ids([Path(o).name for o in opp])
                 for rot in range(6):
                     specs.append(MatchSpec(bots=opp[:rot] + [hero] + opp[rot:], ids=oids[:rot] + ["hero"] + oids[rot:], seed=s, hands=400, match_id="e3_%s_s%d_r%d" % (n, s, rot),
@@ -65,7 +69,7 @@ def main():
     ap.add_argument("--block", type=int, default=4, help="seeds per call")
     ap.add_argument("--retries", type=int, default=2)
     a = ap.parse_args()
-    assert a.workers <= 3
+    assert a.workers <= 8
     lo, hi = [int(x) for x in a.seeds.split("-")]
     seeds = list(range(lo, hi + 1))
     builds = [b.split("=", 1) for b in a.builds]
