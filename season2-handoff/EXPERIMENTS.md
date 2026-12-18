@@ -847,3 +847,143 @@ Command: `tools/gate2/run_gate2.sh results/experiments/ev3/frozen/ev8b`; then `t
 Seeds: as in the plan's unit table (g24b seeds 1301-1320; other units as in the plan, not copied here).
 Result: pending. The gate's operator writes the result at the end.
 Decision: started on 18 December; complete this entry at the end of the gate.
+
+## 2026-12-18 Black-box sparring bot x03: four runs (pool/forecast/x03_blackbox/FINDINGS.md; local)
+Question: how much does a black-box sparring bot that adapts from play alone gain against five copies of ev8b, and what does it learn?
+Command: `tools/measure.sh` via `tools/run.py` (official `sandbox/match.py:run_match`, subprocess, `PYTHONHASHSEED=0`); tables `tools/analyze.py --counters`, `tools/perseat.py`.
+Seeds: (a) 1-20; (b), (c), (d) 1-10; (d) extended 1-20.
+Result (BB/100 [95%]): (a) x03 with five ev8b +11.7 [-8.6, +32.0]; (b) +18.6 [-24.6, +61.9]; (c) -9.2 [-44.0, +25.5]; (d) base only with five ev8b -14.8 [-31.7, +2.1]; (d) extended -16.8 [-25.4, -8.3]. Gain from adapting, paired (a) minus (d): +28.5 [+9.7, +47.3] (seeds 1-20); +28.8 [+4.7, +52.9] (seeds 1-10).
+Decision (coordinator): heads the fix list; two causes priced before any build.
+
+## 2026-12-18 Call-side pricing: decision-time rule (docs/season2/notes/call-side-pricing.md; local)
+Question: does a decision-time rule for calls, using the bettor's frequency bands, earn on the rival field?
+Command: `nice -n 19 .venv/bin/python results/experiments/callside/price.py` (about 90 s; `--cached` redoes the analysis).
+Seeds: rival 421-516 (576 matches); ghost 421-440 (q4 base); house plus reference 421-440.
+Result (BB/100, 95% bootstrap over matches): rival, river and all-in at margin 0: +0.09 [-0.63, +0.85]; rival, all streets at margin 0.10: +1.40 [+1.06, +1.80]. Bars +2.0 and +4.0 (both fail).
+Decision (coordinator): not built as an earner.
+
+## 2026-12-18 Preflop-call pricing, two passes (docs/season2/notes/preflop-call-pricing.md; local)
+Question: does a call made preflop lose against folding, and would a fold rule or a raiser-frequency rule pay?
+Command: `preflop_calls.py` (pass 1), `preflop_calls_cbet.py` (pass 2).
+Seeds: not recorded in the note.
+Result (BB/100 or BB per call): value per preflop call +0.22 (rival), +1.43 (ghost), +1.80 (house plus reference) BB. Fold rule: +1.76 [-0.34, +3.90] rival; -1.24 ghost; -1.01 house plus reference. Second pass by the raiser's flop-bet frequency: +0.62 [-1.01, +2.49] rival; -0.82 ghost; -0.29 house plus reference.
+Decision (coordinator): not built (IDEAS E48).
+
+## 2026-12-18 Trims of our own bets, first-order (results/experiments/eqcal/trims_summary.txt)
+Question: what do our bet trims (checks instead of bets) cost, first-order, against calls and raises?
+Command: `results/experiments/eqcal/trims.py`; output `trims_summary.txt`.
+Seeds: rival 421-516 (576 matches, 130,537 hero hands); no-harm 720 matches (226,388 hands).
+Result (BB/100): trims total -4.53 (rival), -2.60 (no-harm) in the file. Coordinator-reported: calls and raises side +3.6 / +0.1 / +1.4 and trims -4.5 [-6.4, -2.8] / -3.2 / -2.3 (interval and split not found in the file).
+Decision (coordinator): build `ev8d` without trims and test it.
+
+## 2026-12-18 ev8d on real entries in the container (docs/season2/notes/real-code-bench-2.md, "ev8d")
+Question: does `ev8d` (ev8b with calls-only defence, no bet trims) hold up on real entries, against ev8b?
+Command: container runs, `fcmore.py`, `report_real3.py` (queue scripts in `results/experiments/realcode2/ev8x/`).
+Seeds: 73-96, both tables; 144 matches per table; 0 failed.
+Result (level, bust; minus ev8b [95%]): tough -4.8 [-13.8, +3.4] (ev8d +73.0, bust .271); soft +0.6 [-3.1, +4.3] (ev8d +75.7, bust .181). Bar: not below -2.0 at the point on both tables: fail on tough.
+Decision (coordinator): `ev8d` not adopted; trims stay; IDEAS E49.
+
+## 2026-12-18 Seven builds on real entries in the container (docs/season2/notes/real-code-bench-2.md, "Builds against ev3g")
+Question: how do seven candidate builds do against ev3g on real entries, tough table and soft field?
+Command: container runs as in the note (`fcmore.py`, `report_real3.py`, `vs.py`); resumed after the 16 December shutdown.
+Seeds: 73-96, both tables.
+Result (minus ev3g, BB/100 [95%]; tough / soft): ev8b +16.5 [+6.4, +26.7] / +5.4 [-3.0, +14.3]; ev8c +11.2 [+2.0, +20.2] / +6.5 [+0.4, +13.0]; ev8a -1.0 / +1.9; ev6 -4.1 [-9.2, +0.6] / +0.7; ev7b -4.3 / +0.1; ev4p -1.9 / -0.9; ev5a2 -1.5 [-4.2, +0.8] / -1.7 (fails its bar).
+Decision (coordinator): Gate 2 bar G2-3 met by ev8b; squeeze defence not adopted.
+
+## 2026-12-18 eq_cal=veto2 against veto (docs/season2/notes/eq-cal-v1.md, "veto2")
+Question: does the bettor-frequency band as a table dimension (veto2) change anything against veto?
+Command: `s9/eq_cal2.py`, `fit2.py`, `bf_rows.py`; match runs stopped at 94 of 576 (`q3v2_veto2`).
+Seeds: 421-516 (rival); ghost and house plus reference units per the note.
+Result (veto2 minus veto, BB/100): -0.37, -0.07, +0.04 (every interval includes zero); the top band remains negative at the point on ghost (-0.11) and house plus reference (-0.03); band bar fails.
+Decision (coordinator): parked.
+
+## 2026-12-18 Call defence, reliability and first-order values for two mixture forms (docs/season2/notes/eq-cal-v1.md, section 2; results/experiments/eqcal/mix_report*.json)
+Question: do the two mixture forms of the call defence calibrate, and what are their first-order values?
+Command: `mix.py`; outputs `mix_report_v1.json` (both forms) and `mix_report.json` (bothq); C = 2.
+Seeds: rival 421-516, ghost and house plus reference 421-440, sparring 1-20 (replay).
+Result: reliability tables and first-order values in the two JSON files (figures not copied here). Decision inputs: frozen `ev9a` (ev8d plus `both`) and `ev9b` (ev8d plus `bothq`), with debug twins.
+Decision (coordinator): freeze `ev9a` and `ev9b`.
+
+## 2026-12-18 Call defence at five copies against the sparring bot x03 (docs/season2/notes/mirror-x01.md, sections 7, 7b, 8; local)
+Question: does the call defence gain against five copies of each build when x03 plays the odd seat, and what does each crude bettor earn?
+Command: five-copy tables per `mirror-x01.md` sections 7 and 8 (`mirror.py`); not recorded in full here.
+Seeds: x03 table (a) 1-20; crude bettors n = 20.
+Result (gain, BB/100 +/- 95%): ev8d +22.5 +/- 15.9; ev9a +5.7 +/- 8.7; ev9b +8.8 +/- 13.1. Crude bettors: +5.0 +/- 18.7, +7.5 +/- 15.7, +1.4 +/- 20.8 (all pass the bar of +5 at the point; intervals include zero).
+Decision (coordinator): five-copy table retired as the deciding bench for defences; pressure table decides.
+
+## 2026-12-18 Call defence in matches, realised result (results/experiments/eqcal/c1report.py, tipsplit.json, aftercall.json; docs/season2/notes/eq-cal-v1.md, section 4)
+Question: do the call defence's realised results in play pay on the rival field?
+Command: `results/experiments/eqcal/c1report.py`; tables `tipsplit.json`, `aftercall.json`.
+Seeds: rival 501-548; 94 matches run, then stopped.
+Result (BB/100 [95%]): overall -4.2 [-11.0, +2.5] (94 matches); interim at 77 matches -6.6 [-13.6, +0.2] (coordinator-reported). Per call: tipped calls -2.43 BB; the note's tipped row gives -0.75 [-1.39, -0.21] in its second column (the coordinator labels it static).
+Decision (coordinator): parked in all forms (IDEAS E18, E50).
+
+## 2026-12-18 Formula audit, final: bars C1 to C5 and single-correction arms (docs/season2/notes/ev-formula-audit.md; results/experiments/ev4/ev4_table.txt)
+Question: do the corrected rules pass their bars C1 to C5, and what does each correction do alone?
+Command: `results/experiments/ev4/` tables (offline re-scoring; the table file lists C2 to C5).
+Seeds: C2 701-710 (shifted); C3 701-720; C4 mirror tables; C5 counters.
+Result: C2 FAIL (ev4 step 1 +3.7 [-2.8, +10.4], step 2 +1.9); C3 FAIL; C4 FAIL (ev4b minus ev3g -6.5 [-15.0, +2.0]; steal ratio 0.55); C5 counters PASS. C1 figures and the single-correction arms are not in the table read (coordinator-reported).
+Decision (coordinator): `ev8f` (`ev8b` with the older steal rule) queued with its reading.
+
+## Gate 2: `ev8b` against `ev3g` on validation units (18 December 2026)
+Question: does `ev8b` pass the seven bars of `docs/season2/gate2-plan.md` (fixed before the run)? First time our builds meet the validate units since Gate 1 and the first time ever for `t02, t04, t07, t10`.
+Command: `tools/gate2/run_gate2.sh results/experiments/ev3/frozen/ev8b g21h,g21g,g21c,g22,g24b,g25,twin 6` (`PYTHONHASHSEED=0` exported for every arm; container units 3 workers), report `results/gate2/ev8b/report.md`. Runs `results/runs/g2_ref_ev3g_*`, `g2_ev8b_*`.
+Seeds: house 101-140, ghost 101-124, container 101-124, validation rivals 1101-1148 (no extension run), habit table 1301-1320, formats 1201-1210. G2-3 and the sparring part of G2-4 and G2-7 are read from other benches (G2-3 as reported by the coordinator).
+Result: G2-1 +10.3 [+7.7, +13.0] (worst unit container validate_strong_partial +3.9 [-5.7, +14.0]); G2-2 +7.5 [+1.0, +13.7], bust 0.635 vs 0.674; G2-3 tough +16.5 [+6.4, +26.7], soft +5.4 [-3.0, +14.3]; G2-4 sparring gap -110.8 +- 24.9, gains over the base hero for the three crude-habit heroes -2.9 [-5.3, -0.7], +15.7 [+8.9, +23.8] and +3.4 [-1.8, +9.2] (which hero is which is in the local report); G2-5 +7.4 [+4.8, +9.8]; G2-6 counters per match eq_cal 3.42, ev_def3 1.26, ev_hold 0.20, ev_rr4_sq 0.28, ev_rr4 0.00 (flag) / 0.93 (ev4.fired), ev_reraise 36.5, ev_steal 52.2, ev_lvkeys 21 replay decisions differ; G2-7 +8.4 [+3, +14]. Twin check 84 of 84 identical. 0 matches excluded for errors or time-outs; every run complete (G2-1 2,688 per arm, G2-2 288, G2-5 720).
+Decision (coordinator, 18 December, evening): Gate 2 FAILS on its first attempt, by its bars as written. Pass: G2-1, G2-2, G2-3, G2-5, G2-7, which are every performance bar on units the candidate had never met. Fail: G2-4 on one of the three crude-habit heroes (+15.7 against a limit of +10; the sparring half of G2-4 passes, the first sparring bot busting in 20 of 20 matches at five copies, 110.8 lower than against five `ev3g`); G2-6 on three modules that change fewer than one decision per match (0.20, 0.28 and 0.93), with one flag counter reading 0.00 that has to be explained. Sealed set not opened. Next: a second attempt with an improved build on fresh seeds (`docs/season2/gate2-plan.md`, section "Second attempt"). `ev8b` stays the best build we hold.
+
+## 2026-12-18 Adaptive sparring bot at an ordinary table: the cost to the candidate (mirror-x01.md, sections 9 and 9b; local)
+Question: how much does an adapting sparring bot that never read our code cost each build at an ordinary table (one copy of our build, that bot, four rival bots), and which half of the bot does the damage?
+Command: pressure table `x03_pressure/x03p.py`, `analyze_x03p.py`, `item1.py`, `item3.py`; split arms `variant_lines_only` and `variant_mirror_only`; `PYTHONHASHSEED=0`, two matches at a time. Each arm run with adapting on and with adapting off ("base only"); damage = off minus on, paired.
+Seeds: 1401-1420, six rotations, 120 matches per cell; the two split arms ran 20 seeds each (240 matches in all). 0 errors or time-outs, none excluded.
+Result (BB/100, 95% half-width over 20 seeds): damage ev8b +19.6 +/- 13.1 (level +19.9 adapting, +39.5 off); ev3g +6.2 +/- 11.0 (+6.8 against +12.9); ev8d +19.1 +/- 14.8; ev9a +16.0 +/- 12.0; ev9b +18.5 +/- 16.8. Split for ev8b: bets-only half costs +9.7 +/- 12.4, defence-only half +13.9 +/- 14.6. The candidate's own bust count is 60 of 120 with adapting on against 48 with it off. Replays on the debug twin gave identical chip results to the stored arms. Bar fixed beforehand: a defended build passes if damage is at most half of ev8b's (+9.8); ev9a and ev9b do not. Where the attacker's chips come from is in the local note only.
+Decision (coordinator): the hole is material and heads the fix list (IDEAS E44). Four fixes priced or built, none adopted (see the next three entries and the call-more builds above). New rule: a defence is judged on our own seat's damage, not on what the attacker loses.
+
+## 2026-12-18 Own-attempt belief for the exploits, E51 (docs/season2/notes/exploit-lag-pricing.md; local)
+Question: would a belief about each opponent's answers to OUR raises (shrunk toward its answers to others, weight fitted by empirical Bayes) recover what the adapting bot takes?
+Command: `results/experiments/explag/` (`make_twin.py`, `driver.py`, `fit_kappa.py`, `replay.py`, `check_identity.py`); `PYTHONHASHSEED=0`, subprocess, two at a time.
+Seeds: adaptive arm 1401-1420 (120 matches), mirror-only arm 1401-1410 (60), develop units 20 matches each (rival 101-120, ghost 1-20, house plus reference 1-20). 240 matches, 0 excluded. Identity of play checked: 180 of 180 arm matches equal the stored ones.
+Result (saved BB/100 [95%], variant B): adaptive arm -1.63 [-3.08, -0.40]; mirror-only -1.00 [-2.24, +0.47]; rival -0.60; ghost -0.86; house plus reference +0.44. Fitted weights 5.7 and 4.8; gain over the pooled belief only 0.003 to 0.004 log-likelihood per row. Bar: at least +1.5 in the adaptive arm and cost at most 0.3 per develop unit: fails both.
+Decision (coordinator): rejected on its fixed reading. With E46 this closes belief corrections as a route (IDEAS E51).
+
+## 2026-12-18 "A call as a plan" build ev9e, E50 (docs/season2/notes/eq-cal-v1.md, section 7; results/experiments/eqcal/p1.json, p1rep.json, pool40.json)
+Question: does pricing a flop or turn call at the cost of reaching showdown (`ev9e` = `ev8b` + `eq_cal=veto_plan`) cut the damage from the adapting bot without harming other fields?
+Command: `results/experiments/eqcal/p1.sh`, `p1rep.sh`, `p2.sh` (`pressrep.py`, `pool40.py`, `c1real.py --save-hands`); `PYTHONHASHSEED=0`.
+Seeds: P1 1401-1420, replication 1421-1440 (pooled 40, six rotations); P2 rival 501-548 (hash seed unset), ghost and house plus reference 501-520 (hash seed 0).
+Result: P1 first set failed one bar (adapting-bot lines from our seat 2.77 against bar at most 2.12 in the lines-only arm); replication passed both bars in both arms. Pooled 40 seeds: added calls +3.58 [2.55, 4.62] BB/100 (adaptive) and +2.30 [0.83, 3.67] (lines-only). Our own seat, `ev9e` minus `ev8b`: +0.3 +/- 5.9 and +1.9 +/- 7.9; the attacker lost 3.0 +/- 3.5 and 0.3 +/- 3.3. P2 realised value of added calls: rival +0.06 [-2.68, +2.95], ghost +4.93 [+3.23, +6.76], house plus reference -1.06 [-1.96, -0.16] against a bar of -1.0: FAIL. Match level `ev9e` minus `ev8b`: -1.1 [-5.3, 3.1], +2.8 [-0.3, 6.0], -1.8 [-4.0, 0.4].
+Decision (coordinator): rejected at P2; no replication; call side closed for this round (IDEAS E50, E18). Lesson recorded: per-call measures can pass while our seat's total does not move.
+
+## 2026-12-18 ev8f (older steal rule put back) and leave-one-out arms (docs/season2/notes/ev8-combined.md, last two sections)
+Question: does the older steal rule beat the candidate's (`ev8f` = `ev8b` with `ev_steal=on`), and do the audit fixes and the re-raise answer earn their place?
+Command: `results/experiments/ev8/` arms `ev8f`, `ev8a_noaudit`, `ev8a_nodef`; hash seed unset for rival 501-548, 0 for the units.
+Seeds: rival 501-548; ghost and house plus reference 501-520. 0 excluded.
+Result: `ev8f` minus `ev8b`: rival -2.5 [-8.5, +3.8], ghost -1.1 [-4.4, +2.0], house plus reference -2.3 [-5.0, +0.2] (pooled units about -1.8; reading needed +1.0 pooled and not below -1.0 on rival). Leave-one-out against `ev8a` (rival 48 seeds): without the audit corrections -5.8 [-12.4, +1.1] (bust difference +0.059); without the re-raise answer -0.8 [-2.9, +1.4] (bust +0.003).
+Decision (coordinator): `ev_steal=v3` stays. Audit fixes stay (also +6.0 [1.9, 10.3] over 120 seeds in `ev8b` minus `ev8c`). Note: the re-raise answer's arm interval includes zero and the note calls both arms superseded; it stays on its own bars as a defence, not as an earner.
+
+## 2026-12-18 Fresh stacks every hand: first reading (docs/season2/notes/format-reset-stacks.md; results/experiments/reset/interim_rival8.txt; IDEAS E53)
+Question: how do `ev3g` and `ev8b` do if every seat is reset to 10,000 chips before every hand (the format the organisers' research code uses, not known to be the contest's)?
+Command: `bench/reset_runner.py` (tests `tests/test_reset_runner.py`, 3 passed); `results/experiments/reset/run_reset.py`, `queue.sh`, `analyze_reset.py`, `interim.py`; `PYTHONHASHSEED=0`, two matches at once.
+Seeds: rival field 1501-1508 (complete for both builds; queue continues to 1524), six rotations, 19,200 hands per build.
+Result (BB/100 [95%]): `ev3g` -44.6 [-85.0, -4.2]; `ev8b` -9.6 [-51.0, +31.8]; paired `ev8b` minus `ev3g` +35.0 [+22.2, +47.7]. `ev3g` on the same seeds in normal play +12.5 (IDEAS E53). Like for like from normal play (80 to 120 BB, 942 hands) `ev3g` -33.4, standard error 35.2 (interim file). Fixed reading (i): worry confirmed if `ev8b` is under +5 on the rival field: confirmed. Reading (ii) (reset qualifies as a screen if its standard error per hand is at most 60% of normal play's): the note still says pending; the interim file gives 13.5 and 12.4 BB per hand in reset against 9.9 reported in the note for normal play, so it looks like a fail. Finding: our tracker chains each hand's stacks from the previous hand, fails its own check in this mode and skips 386 of 400 hands, so the adaptive layer did not run (`ev8b/bot.py:3431`, `:4119`; IDEAS E53).
+Decision (coordinator): a fix that re-anchors on the request, `ev8t`, is being built, with an audit of other format assumptions (`results/experiments/reset/ev8t/`). Note: the note's "Results: pending" line is stale against the interim file and E53.
+
+## 2026-12-18 Stack-value slices and knockout value, E54 (docs/season2/notes/stack-value-slices.md; results/experiments/stackvalue/; local)
+Question: is a stack worth more than its chips in the first 50 hands or when we cover the other player, and what is a knockout worth?
+Command: offline on stored records, no matches: `cd season2-handoff; nice -n 19 .venv/bin/python results/experiments/stackvalue/{a_reproduce,model,d_decisions,report}.py` (`model.py --build ev8b --boots 200`).
+Seeds: stored matches, ev8b (cross-check ev3g): 720 rival, 480 stand-ins, 720 house plus reference, 144 tough, 144 soft.
+Result: first 50 hands, full-stack all-in break-even 0.546 [0.483, 0.624] on the rival field (interval holds 0.5; 0.49 on `ev3g` records), 0.738 on stand-ins, 0.751 on tough. When we cover, break-even is above one half in every band (late: 0.57, 0.61, 0.58), opposite to the guess. Knockout value only excludes zero in two cells (rival early +25.5 [5.8, 42.5]; tough late +29.9 [11.2, 43.7]) and the rival one falls to +0.7 on `ev3g` records. Value model held-out R2 0.01 on the rival field. Earlier figures 0.617 and 0.740 reproduce exactly.
+Decision (coordinator): rejected on its fixed reading (IDEAS E54); no knockout value established.
+
+## 2026-12-18 Own-range audit tool, E52 (IDEAS E52; being built)
+Question: can we compute our own range in every spot exactly (every card pair through our own bot) and so list the spots an attacker would find?
+Command: none yet; the tool is being built.
+Seeds: none.
+Result: none. Kill test fixed beforehand (IDEAS E52): the audit's top five spots on `ev3g` must contain the first sparring bot's two main lines, and on `ev8b` must reproduce the black-box bot's measured fold rates in its two best lines within .05.
+Decision: pending; entry to be completed when the tool reports.
+
+## 2026-12-18 Gate 2 second attempt: plan written and bar G2-6 amended (docs/season2/gate2-plan.md, "Second attempt")
+Question: how is the second attempt run, and what changes after the first attempt failed?
+Command: none; plan text written after the fail and before any second-attempt match.
+Seeds: fresh ranges not yet written; the plan requires every unit to use seeds the first attempt did not use.
+Result: no result. Plan: second candidate is `ev8b` plus a fix for the failed habit plus any correctness fix that leaves standard play identical decision for decision. Bars G2-1 to G2-5 and G2-7 unchanged. G2-6 amended after a fail, stated in the plan: earners (`eq_cal`, `ev_reraise`, `ev_steal`, `ev_lvkeys` by replay count) change at least one decision per match on the ordinary units; defences (`ev_hold`, `ev_def3`, `ev_rr4`, `ev_rr4_sq`, and the new fix) change at least one decision per match on the crude-habit unit of the habit they answer and that habit's hero passes G2-4; any 0.00 counter explained with file and line or removed. If the second attempt fails, work stops and Guneet is asked.
+Decision (coordinator): second attempt follows with the improved build on fresh seeds. Sealed set not opened (`SEALED_LOG.md` has no look after 16 December 04:31 for Gate 1).

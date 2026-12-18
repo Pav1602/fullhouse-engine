@@ -13,6 +13,8 @@ wrap that one method from the bench side, no vendored file is edited:
 The wrapper removes `_dbg` from the reply before the engine sees it. bench/runner.py
 installs it in a worker when BENCH_COLLECT_DBG=1 and stores the summary under "dbg".
 """
+import json
+import os
 import threading
 
 
@@ -47,6 +49,28 @@ class Collector:
                 for k, v in sorted(self.bots.items())}
 
 
+def _dec_log(bot_id, game_state, reply):
+    """BENCH_DEC_LOG=<dir>: append one line per request of bot `hero` (hand_id, action, amount) to <dir>/<match id>.jsonl, to compare two builds decision for decision. Off when unset."""
+    sd = os.environ.get("BENCH_STATE_LOG")      # BENCH_STATE_LOG=<dir>: also the full request of every hero decision, <dir>/<match id>.states.jsonl (replay of a match through a bundle in-process)
+    if sd and bot_id == "hero" and isinstance(game_state, dict):
+        try:
+            mid = str(game_state.get("hand_id")).rsplit("_h", 1)[0]
+            with open(os.path.join(sd, mid + ".states.jsonl"), "a") as f:
+                f.write(json.dumps(game_state) + "\n")
+        except Exception:
+            pass
+    d = os.environ.get("BENCH_DEC_LOG")
+    if not d or bot_id != "hero" or not isinstance(game_state, dict) or game_state.get("type") != "action_request":
+        return
+    try:
+        hid = str(game_state.get("hand_id"))
+        mid = hid.rsplit("_h", 1)[0]
+        with open(os.path.join(d, mid + ".jsonl"), "a") as f:
+            f.write(json.dumps([hid, game_state.get("street"), game_state.get("amount_owed"), reply.get("action") if isinstance(reply, dict) else None, reply.get("amount") if isinstance(reply, dict) else None]) + "\n")
+    except Exception:
+        pass
+
+
 def install(match_module=None):
     """Wrap BotProcess.act once; returns the Collector (idempotent per module)."""
     if match_module is None:
@@ -60,6 +84,7 @@ def install(match_module=None):
     def act(self, game_state):
         reply = orig(self, game_state)
         col.record(self.bot_id, reply)
+        _dec_log(self.bot_id, game_state, reply)
         return reply
 
     cls.act = act

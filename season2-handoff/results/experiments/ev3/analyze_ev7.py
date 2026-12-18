@@ -92,7 +92,7 @@ if what in ("d3", "all"):
         print("gain vs five ev6 %s; vs five ev7 %s; fall %s -> D3 %s (bar: fall >= 5 with lower end > 0, or both gains <= 0)" % (ci(boot(g6.values())), ci(boot(g7.values())), ci(fall), "PASS" if ok else "FAIL"))
         print("errors:", errs("d3_cr_ev6", "d3_cr_ev7b", "d3_base_ev6", "d3_base_ev7b"))
 if what in ("d4", "all"):
-    A, B, SA, SB = load("u7_ev7"), load("u7_ev6"), load("us7_ev7"), load("us7_ev6")
+    A, B, SA, SB = load("u7_ev7b"), load("u7_ev6"), load("us7_ev7b"), load("us7_ev6")
     UN = {"ghosts pooled": UNITS["ghost4"], "house + reference pooled": UNITS["house5ref"], "mirror ev2g": UNITS["mirror_ev2g"], "crude re-raisers": UNITS["crude_reraisers"],
           "defender_call": UNITS["defender_call"], "defender_raise": UNITS["defender_raise"], "sticky re-raiser": {"develop_mirror_sticky_reraiser"}}
     rows_ = []
@@ -104,7 +104,7 @@ if what in ("d4", "all"):
     if rows_:
         print("\n## D4 ev7 - ev6 (seeds 141-160; shifted 141-150)\n| unit | diff [95%] | bar |\n|---|---|---|")
         for u, d, bar in rows_: print("| %s | %s | %s (%+d) |" % (u, ci(d), "PASS" if d[0] >= bar else "FAIL", bar))
-        print("errors:", errs("u7_ev7", "u7_ev6", "us7_ev7", "us7_ev6"))
+        print("errors:", errs("u7_ev7b", "u7_ev6", "us7_ev7b", "us7_ev6"))
 if what in ("d2", "all"):
     allr = []; per = []
     for n in ("f9_ev7b", "u7_ev7", "us7_ev7"):

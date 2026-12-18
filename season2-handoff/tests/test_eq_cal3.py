@@ -1,5 +1,5 @@
 """eq_cal=both (s9/eq_cal3.py): the call side's bands, cell index, stack-risk scope and rule; the dispatcher that leaves every other
-eq_cal value alone; the bundler; switch-off identity (a both build whose call table never calls answers exactly like the frozen ev8d on
+eq_cal value alone; the bundler; switch-off identity (a both build whose equity tables are zero, so it never calls, answers exactly like the frozen ev8d on
 the 10,405-request corpus); and a counters smoke on the corpus.
 
   .venv/bin/python -m pytest tests/test_eq_cal3.py -q -p no:warnings
@@ -58,45 +58,130 @@ def _state(street="flop", pot=1000, owed=300, stack=9000, n_opp=1):
 
 
 # ------------------------------------------------------------------------------------------------ pieces
-def test_bands_and_index():
-    assert [E3.eqc3_own_band(x) for x in (None, 0.05, 0.1, 0.35, 0.49, 0.5, 0.9)] == [6, 0, 1, 3, 4, 5, 5]
+def _a(street, bot, action, put_in, to_call, pot_before):
+    return {"street": street, "bot_id": bot, "action": action, "put_in": put_in, "to_call": to_call, "pot_before": pot_before}
+
+
+def test_bands_and_classes():
+    assert [E3.eqc3_raw_band(x) for x in (0.0, 0.09, 0.1, 0.55, 0.99, 1.0)] == [0, 0, 1, 5, 9, 9]
     assert [E3.eqc3_size_band(x) for x in (0.3, 0.5, 0.51, 1.0, 1.01)] == [0, 0, 1, 1, 2]
-    assert E3.eqc3_fb_band(9, 0.9) == 5 and E3.eqc3_fb_band(10, 0.2) == 0 and E3.eqc3_fb_band(10, 0.5) == 4
-    assert tuple(T3.EQC3_DIMS) == (7, 3, 3, 6, 2) and len(T3.EQC3_TAB) == 7 * 3 * 3 * 6 * 2
-    assert E3.eqc3_index(0, 0, 0, 0, False) == 0 and E3.eqc3_index(6, 2, 2, 5, True) == len(T3.EQC3_TAB) - 1
-    assert all(0 <= v <= 1000 for v in T3.EQC3_TAB)
+    assert [E3.eqc3_zclass(x) for x in (0.2, 1 / 3.0, 0.5, 0.67, 1.0, 3.0)] == [-1, 0, 0, 1, 2, 2]
+    assert len(T3.EQC3_EV) == E3.EQC3_NRAW * 3 * 3 * 2 and len(T3.EQC3_EA) == E3.EQC3_NRAW * 3 * 2
+    assert len(T3.EQC3_V) == 6 and all(len(r) == 3 and r[0] >= r[1] >= r[2] for r in T3.EQC3_V)
 
 
-def test_rule_calls_only_folds_in_scope():
-    acts = []
+def test_raw_equity_is_deterministic():
+    x = E3.eqc3_raw(["Ah", "Kd"], ["2c", "7s", "Jd"])
+    assert x == E3.eqc3_raw(["Ah", "Kd"], ["2c", "7s", "Jd"]) and 0.4 < x < 0.8
+    assert E3.eqc3_raw(["As", "Ah"], ["Ad", "Ac", "Kd", "2c", "3h"]) > 0.99
+
+
+def test_scan_spots_and_counts():
+    pre = [_a("preflop", "R", "raise", 300, 100, 150), _a("preflop", "C", "call", 200, 200, 450)]
+    flop = [_a("flop", "C", "check", 0, 0, 650), _a("flop", "R", "raise", 650, 0, 650), _a("flop", "C", "call", 650, 650, 1300)]
+    turn = [_a("turn", "C", "check", 0, 0, 1950), _a("turn", "R", "check", 0, 0, 1950)]
+    river = [_a("river", "C", "raise", 300, 0, 1950), _a("river", "R", "fold", 0, 300, 2250)]
+    sc = E3.eqc3_scan(pre + flop + turn + river, 150)
+    assert [(b, S, bet) for _, b, S, bet, _ in sc] == [("C", 1, False), ("R", 0, True), ("C", 3, False), ("R", 3, False), ("C", 4, True)]
+    cnt = {}
+    E3.eqc3_count_hand(pre + flop + turn + river, 150, cnt)
+    assert cnt["R"][0] == [1, 1, 1, 1] and cnt["C"][4] == [1, 0, 0, 0] and cnt["C"][1] == [1, 0, 0, 0]
+    assert E3.eqc3_facing(pre + flop[:2], 150, "flop", "C") == ("R", 0, 1.0)
+    assert E3.eqc3_facing(pre + flop[:2] + [_a("flop", "X", "raise", 2000, 650, 1300)], 150, "flop", "C") is None
+
+
+def test_mixture():
+    assert E3.eqc3_mix(0.2, 0.5, 0.3, 0, 0, 2.0) == (0.2, 0.3)                 # no record: f = v, e = e_v
+    e, f = E3.eqc3_mix(0.2, 0.5, 0.3, 20, 20, 2.0, "bothq")                    # always bets
+    q = (f - 0.3) / 0.7
+    assert abs(f - (20 + 0.6) / 22) < 1e-12 and abs(e - (0.2 + (1 - 0.3 / f) * q * 0.3)) < 1e-12
+    e2, _ = E3.eqc3_mix(0.2, 0.5, 0.3, 20, 20, 2.0)                            # both (ev9a): the full mixture
+    assert abs(e2 - ((0.3 / f) * 0.2 + (1 - 0.3 / f) * 0.5)) < 1e-12 and e2 > e
+    for form in ("both", "bothq"):                                              # f -> 1: v e_v + (1 - v) e_a in both forms
+        e1, _ = E3.eqc3_mix(0.2, 0.5, 0.3, 10 ** 9, 10 ** 9, 2.0, form)
+        assert abs(e1 - (0.3 * 0.2 + 0.7 * 0.5)) < 1e-6
+    assert E3.eqc3_mix(0.2, 0.5, 0.3, 1, 20, 2.0)[0] == 0.2                    # bets less than the field: e_v
+
+
+def test_rule_scope():
+    acts = [_a("preflop", "v0", "raise", 300, 100, 150), _a("preflop", "me", "call", 200, 200, 450), _a("flop", "v0", "raise", 650, 0, 650)]
+    tabs = ([[300, 200, 100]] * 6, [100] * len(T3.EQC3_EV), [900] * len(T3.EQC3_EA))
+    st = dict(_state(pot=1300, owed=650, stack=9700), your_cards=["Ah", "Kd"], community_cards=["2c", "7s", "Jd"])
     fold = {"action": "fold"}
-    # price = 300 / 1300 = .23; equity band low but the table value decides: force via the index's value
-    st = _state()
-    new, info = E3.eqc3_decide(st, fold, acts, "me", 10000, 1000, {}, 0.35)
-    assert info and not info["risk"] and abs(info["price"] - 300 / 1300.0) < 1e-9
-    assert (new == {"action": "call"}) == (info["cal"] >= info["price"])
-    # stack-risk: inv0 + owed > a quarter of the hand-start stack -> nothing, flagged
-    new, info = E3.eqc3_decide(_state(owed=1000, pot=3000), fold, acts, "me", 10000, 2000, {}, 0.35)
-    assert new is None and info == {"risk": True}
+    # e_v = .1 < price .33: no call without a record; an opponent who always bets pushes e towards e_a = .9
+    new, info = E3.eqc3_decide(st, fold, acts, 150, "me", 10000, 300, {}, tabs=tabs, c=2.0)
+    assert new is None and info["mixed"] and info["S"] == 0 and abs(info["e"] - 0.1) < 1e-12
+    cnt = {"v0": [[30, 30, 30, 30]] + [[0, 0, 0, 0]] * 5}
+    new, info = E3.eqc3_decide(st, fold, acts, 150, "me", 10000, 300, cnt, tabs=tabs, c=2.0)
+    assert new == {"action": "call"} and info["e"] > info["price"]
+    # stack-risk: inv0 + owed > a quarter of the hand-start stack
+    assert E3.eqc3_decide(st, fold, acts, 150, "me", 10000, 2000, cnt, tabs=tabs, c=2.0) == (None, {"risk": True})
     # not a fold, nothing owed, preflop: untouched
-    assert E3.eqc3_decide(st, {"action": "call"}, acts, "me", 10000, 1000, {}, 0.35) == (None, None)
-    assert E3.eqc3_decide(_state(owed=0), fold, acts, "me", 10000, 1000, {}, 0.35) == (None, None)
-    assert E3.eqc3_decide(_state(street="preflop"), fold, acts, "me", 10000, 1000, {}, 0.35) == (None, None)
+    assert E3.eqc3_decide(st, {"action": "call"}, acts, 150, "me", 10000, 300, cnt, tabs=tabs) == (None, None)
+    assert E3.eqc3_decide(dict(st, amount_owed=0), fold, acts, 150, "me", 10000, 300, cnt, tabs=tabs) == (None, None)
+    assert E3.eqc3_decide(dict(st, street="preflop"), fold, acts, 150, "me", 10000, 300, cnt, tabs=tabs) == (None, None)
 
 
-def test_rule_reads_the_bettor_and_multiway():
-    acts = [{"street": "flop", "bot_id": "v0", "action": "raise", "put_in": 300, "to_call": 0}]
-    cnt = {"v0": [20, 12]}
-    _, a = E3.eqc3_decide(_state(), {"action": "fold"}, acts, "me", 10000, 1000, cnt, 0.35)
-    _, b = E3.eqc3_decide(_state(), {"action": "fold"}, acts, "me", 10000, 1000, {}, 0.35)
-    _, c = E3.eqc3_decide(_state(n_opp=2), {"action": "fold"}, acts, "me", 10000, 1000, {}, 0.35)
-    assert a["fb"] == 4 and b["fb"] == 5 and c["idx"] == b["idx"] + 1
+def test_tip_calls_only_where_the_frequency_tips_it():
+    acts = [_a("preflop", "v0", "raise", 300, 100, 150), _a("preflop", "me", "call", 200, 200, 450), _a("flop", "v0", "raise", 650, 0, 650)]
+    st = dict(_state(pot=1300, owed=650, stack=9700), your_cards=["Ah", "Kd"], community_cards=["2c", "7s", "Jd"])
+    fold = {"action": "fold"}
+    hot = {"v0": [[30, 30, 30, 30]] + [[0, 0, 0, 0]] * 5}
+    low = ([[300, 200, 100]] * 6, [100] * len(T3.EQC3_EV), [900] * len(T3.EQC3_EA))     # e_v .1 < price .33
+    high = ([[300, 200, 100]] * 6, [500] * len(T3.EQC3_EV), [900] * len(T3.EQC3_EA))    # e_v .5 >= price
+    for form in ("veto_tip", "veto_tipq"):
+        assert E3.eqc3_decide(st, fold, acts, 150, "me", 10000, 300, hot, tabs=low, c=2.0, form=form)[0] == {"action": "call"}   # tipped
+        assert E3.eqc3_decide(st, fold, acts, 150, "me", 10000, 300, {}, tabs=low, c=2.0, form=form)[0] is None                  # no record
+        assert E3.eqc3_decide(st, fold, acts, 150, "me", 10000, 300, hot, tabs=high, c=2.0, form=form)[0] is None                # static: fold stands
+    assert E3.eqc3_decide(st, fold, acts, 150, "me", 10000, 300, hot, tabs=high, c=2.0, form="both")[0] == {"action": "call"}
+    # the mixture of tip is both's, of tipq bothq's
+    _, i1 = E3.eqc3_decide(st, fold, acts, 150, "me", 10000, 300, hot, tabs=low, c=2.0, form="veto_tip")
+    _, i2 = E3.eqc3_decide(st, fold, acts, 150, "me", 10000, 300, hot, tabs=low, c=2.0, form="both")
+    _, i3 = E3.eqc3_decide(st, fold, acts, 150, "me", 10000, 300, hot, tabs=low, c=2.0, form="veto_tipq")
+    _, i4 = E3.eqc3_decide(st, fold, acts, 150, "me", 10000, 300, hot, tabs=low, c=2.0, form="bothq")
+    assert i1["e"] == i2["e"] and i3["e"] == i4["e"] and i1["e"] != i3["e"]
+
+
+def test_rebet_scan_and_price2():
+    hand = [_a("preflop", "R", "raise", 300, 100, 150), _a("preflop", "me", "call", 200, 200, 450),
+            _a("flop", "me", "check", 0, 0, 650), _a("flop", "R", "raise", 400, 0, 650), _a("flop", "me", "call", 400, 400, 1050),
+            _a("turn", "me", "check", 0, 0, 1450), _a("turn", "R", "check", 0, 0, 1450),
+            _a("river", "me", "raise", 500, 0, 1450), _a("river", "R", "call", 500, 500, 1950)]
+    assert E3.eqc3_rebet_hand(hand) == [("R", False)]                       # called on the flop, checked the turn; river bet by me not a chance
+    hand2 = hand[:5] + [_a("turn", "me", "check", 0, 0, 1450), _a("turn", "R", "raise", 900, 0, 1450), _a("turn", "me", "fold", 0, 900, 2350)]
+    assert E3.eqc3_rebet_hand(hand2) == [("R", True)]                       # the turn bet was not called: no second chance
+    assert E3.eqc3_last_aggressor(hand2, "turn", "me") == "R"
+    # price2: b = 0 gives the plain price; b = 1 a pot bet now and a pot bet next street: (P + 3P) / (3P + 2 * 3P) = 4/9
+    p2, pr = E3.eqc3_price2(500, 500, 100000, 1000, 0.0)
+    assert abs(p2 - pr) < 1e-12 and abs(pr - 500 / 1500.0) < 1e-12
+    p2, _ = E3.eqc3_price2(500, 500, 100000, 1000, 1.0)
+    assert abs(p2 - (500 + 1500) / (1500 + 3000.0)) < 1e-12
+    # no stack left behind the call: the second bet cannot come, price2 = price
+    p2, pr = E3.eqc3_price2(500, 500, 500, 1000, 1.0)
+    assert abs(p2 - pr) < 1e-12
+
+
+def test_plan_rule():
+    acts = [_a("preflop", "v0", "raise", 300, 100, 150), _a("preflop", "me", "call", 200, 200, 450), _a("flop", "v0", "raise", 650, 0, 650)]
+    st = dict(_state(pot=1300, owed=650, stack=9700), your_cards=["Ah", "Kd"], community_cards=["2c", "7s", "Jd"])
+    fold = {"action": "fold"}
+    tabs = ([[300, 200, 100]] * 6, [380] * len(T3.EQC3_EV), [380] * len(T3.EQC3_EA))     # e = .38; price .333; price2 at b = 1: .444
+    call = lambda rb, b0: E3.eqc3_decide(st, fold, acts, 150, "me", 10000, 300, {}, tabs=tabs, c=2.0, form="veto_plan", rb_cnt=rb, rebet0=b0)
+    assert call({}, 0.0)[0] == {"action": "call"}                                      # nobody re-bets: plain price
+    assert call({"v0": [50, 50]}, 0.5)[0] is None                                       # always bets again: two-bet price beats e
+    new, info = call({"v0": [50, 50]}, 0.5)
+    assert info["b"] > 0.95 and info["price2"] > info["price"]
+    river = dict(st, street="river", community_cards=["2c", "7s", "Jd", "4h", "9s"])
+    acts_r = acts[:2] + [_a("river", "v0", "raise", 650, 0, 650)]
+    n2, i2 = E3.eqc3_decide(river, fold, acts_r, 150, "me", 10000, 300, {}, tabs=tabs, c=2.0, form="veto_plan", rb_cnt={"v0": [50, 50]}, rebet0=0.5)
+    assert n2 == {"action": "call"} and i2["price2"] == i2["price"]                   # the river keeps the plain price
+    assert E3.eqc3_decide(st, fold, acts, 150, "me", 10000, 2600, {}, tabs=tabs, c=2.0, form="veto_plan") == (None, {"risk": True})
 
 
 def test_dispatcher_keeps_every_other_value_and_the_flag_check():
     fn = dict(FT._REGISTRY)["eq_cal"]
     assert getattr(fn, "_eqc3", False) and [n for n, _ in FT._REGISTRY].count("eq_cal") == 1
-    for v in ("both", "off", "veto", "veto_calls", "sub"):
+    for v in ("both", "bothq", "veto_tip", "veto_tipq", "veto_plan", "off", "veto", "veto_calls", "sub"):
         FT.validate_flag("eq_cal", v)
     with pytest.raises(ValueError):
         FT.validate_flag("eq_cal", "all")
@@ -144,15 +229,16 @@ def _replay(args):
 
 
 def test_switch_off_answers_like_the_frozen_ev8d(tmp):
-    """Identity: a both build whose call table is all zeros never calls, so it must answer exactly like ev8d (veto_calls)."""
+    """Identity: a both build whose equity tables are all zeros never calls, so it must answer exactly like ev8d (veto_calls)."""
     if not RECORDS.exists() or not FROZEN_EV8D.exists():
         pytest.skip("records or frozen ev8d missing")
     off = tmp / "eqc3_zero_tables"
     off.mkdir(exist_ok=True)
     text, _ = B.build(live_model=True, tracker=True, flags=dict(EV8D_FLAGS, eq_cal="both"))
-    start = text.index("EQC3_TAB = (")
-    end = text.index(")\n", start) + 2
-    text = text[:start] + "EQC3_TAB = %r\n" % ((0,) * len(T3.EQC3_TAB),) + text[end:]
+    for name, n in (("EQC3_EV", len(T3.EQC3_EV)), ("EQC3_EA", len(T3.EQC3_EA))):
+        start = text.index(name + " = (")
+        end = text.index(")\n", start) + 2
+        text = text[:start] + name + " = %r\n" % ((0,) * n,) + text[end:]
     b = off / "bot.py"
     b.write_text(text, encoding="utf-8")
     by, mids = _records()
@@ -184,6 +270,56 @@ def test_both_debug_fires_on_the_corpus(tmp):
             for k, v in (r.get("_dbg") or {}).items():
                 if k.startswith("eqc") or k.startswith("eq_cal"):
                     tot[k] = tot.get(k, 0) + v
-    REPORT["both_corpus_counters_3_matches"] = {k: v for k, v in tot.items() if not k.startswith("eqc.cell") and k != "eqc3.cell"}
+    REPORT["both_corpus_counters_3_matches"] = {k: v for k, v in tot.items() if not k.startswith("eqc.cell") and not k.endswith("_milli")}
     assert tot.get("eqc3.hands", 0) > 0 and tot.get("eqc3.cand", 0) > 0
     assert "eq_cal.error" not in tot and "eqc3.ingest_error" not in tot
+
+
+def test_rebuilt_both_answers_like_the_frozen_ev9a(tmp):
+    """eq_cal3.py gained the bothq form after ev9a was frozen; `both` must still answer exactly as the frozen ev9a."""
+    F9 = S2 / "results" / "experiments" / "ev3" / "frozen" / "ev9a" / "bot.py"
+    if not RECORDS.exists() or not F9.exists():
+        pytest.skip("records or frozen ev9a missing")
+    b = _write(tmp / "both_now", live_model=True, tracker=True, flags=dict(EV8D_FLAGS, eq_cal="both"))
+    by, mids = _records()
+    jobs = [(m, by[m], x) for m in mids for x in (F9, b)]
+    with ProcessPoolExecutor(max_workers=2) as ex:
+        res = list(ex.map(_replay, jobs))
+    n = d = 0
+    for i in range(0, len(res), 2):
+        (_, a), (_, c) = res[i:i + 2]
+        for x, y in zip(a, c):
+            n += 1
+            d += x != y
+    REPORT["both_rebuilt_vs_frozen_ev9a"] = {"requests": n, "differing": d}
+    assert n >= 10_000 and d == 0
+
+
+FROZEN_EV8B = S2 / "results" / "experiments" / "ev3" / "frozen" / "ev8b" / "bot.py"
+
+
+def test_tip_builds_with_no_tipping_answer_like_ev8b(tmp):
+    """Switch-off for veto_tip and veto_tipq: with e_a = e_v = 0 nothing is ever tipped, so the build answers exactly like frozen ev8b (eq_cal=veto)."""
+    if not RECORDS.exists() or not FROZEN_EV8B.exists():
+        pytest.skip("records or frozen ev8b missing")
+    by, mids = _records()
+    for form in ("veto_tip", "veto_tipq", "veto_plan"):
+        text, _ = B.build(live_model=True, tracker=True, flags=dict(EV8D_FLAGS, eq_cal=form))
+        for name, n in (("EQC3_EV", len(T3.EQC3_EV)), ("EQC3_EA", len(T3.EQC3_EA))):
+            start = text.index(name + " = (")
+            end = text.index(")\n", start) + 2
+            text = text[:start] + name + " = %r\n" % ((0,) * n,) + text[end:]
+        d = tmp / ("zero_" + form)
+        d.mkdir(exist_ok=True)
+        (d / "bot.py").write_text(text, encoding="utf-8")
+        jobs = [(m, by[m], x) for m in mids for x in (FROZEN_EV8B, d / "bot.py")]
+        with ProcessPoolExecutor(max_workers=2) as ex:
+            res = list(ex.map(_replay, jobs))
+        n = dd = 0
+        for i in range(0, len(res), 2):
+            (_, a), (_, c) = res[i:i + 2]
+            for x, y in zip(a, c):
+                n += 1
+                dd += x != y
+        REPORT[form + "_zero_table_vs_frozen_ev8b"] = {"requests": n, "differing": dd}
+        assert n >= 10_000 and dd == 0

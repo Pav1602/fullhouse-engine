@@ -432,6 +432,8 @@ class Tracker:
         self._total = None
         self._first_window = True
         self._v2 = False
+        self.reanchor = False        # live.py sets it from the build flag `reanchor`: chained start stacks that disagree with the request are replaced by the request's
+        self._reanchored = False
         self._lost_now = False
         self._new_gap = []
 
@@ -712,6 +714,7 @@ class Tracker:
             rec.stub = True
             return
         rec.sb_nom, rec.bb_nom = sb_nom, bb_nom
+        broken = False
         if is_cur:
             solved = self._solve_v(rec, ctx)
             if solved is not None:
@@ -719,8 +722,17 @@ class Tracker:
                     if v is None:
                         continue
                     if S.get(p) is not None and S[p] != v:
-                        rec.self_fail_add("chain_vs_request:%s" % p, self)
+                        if self.reanchor:
+                            broken = True       # stacks did not carry over: the request is the truth for this hand
+                        else:
+                            rec.self_fail_add("chain_vs_request:%s" % p, self)
                     S[p] = v
+                if broken:
+                    for p, v in solved.items():
+                        if v is None:
+                            S[p] = None         # a chained value is no better than a guess once the chain is shown wrong
+                    chain_ok = False            # no carried-over lows either (rec.low below)
+                    self._reanchored = True
         rec.S = S
         if rec.h == 0 and all(v is not None for v in S.values()) and rec.ids_cert \
                 and self._total is None:

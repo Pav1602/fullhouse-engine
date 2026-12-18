@@ -1,4 +1,4 @@
-"""eq_cal=both: everything eq_cal=veto_calls does, plus a call side read against THIS bettor. After the flop, facing a bet, when the
+"""eq_cal=both / bothq (veto_calls first) / veto_tip / veto_tipq (veto first): everything eq_cal=veto_calls does, plus a call side read against THIS bettor. After the flop, facing a bet, when the
 base folds and the decision is not stack-risk, call if e >= price (owed / pot after calling). Margin 0. Never raises; never changes an
 action that is not a fold; a fold made by the veto itself is left alone. Bundled only with `eq_cal=both` (tools/bundle.py); s9/eq_cal.py
 and its table are unchanged. Notes: docs/season2/notes/eq-cal-v1.md. Tables: s9/eq_cal3_tables.py (results/experiments/eqcal/mix.py).
@@ -13,9 +13,20 @@ pot (chips it adds / pot before it); the largest class it reaches is used. v = t
 bot's prior weight (ev_tables.C_PRIOR): f = (bets + C v) / (opportunities + C). An opportunity = acting on a street before anyone bet.
   e_v = calibrated true equity at the base's folds facing a bet (EQC3_EV: raw-equity band, street, bet size band, heads-up/multiway).
   e_a = calibrated true equity at hero's decisions after an opponent checked (EQC3_EA: raw-equity band, street, heads-up/multiway).
-  f <= v: e = e_v; else e = (v/f) e_v + (1 - v/f) e_a.
+  f <= v: e = e_v; else (both, ev9a) e = (v/f) e_v + (1 - v/f) e_a, or (bothq, ev9b) e = e_v + (1 - v/f) q (e_a - e_v),
+  q = (f - v) / (1 - v) (the extra bets are the best checked hands first). See eqc3_mix.
   The mixture is used when the bet is the only bet or raise on the street and reaches a third of the pot; otherwise e = e_v.
 Raw equity: hero's equity against one random hand on this board, 600 deals from a generator seeded by the cards (eqc3_raw; deterministic).
+
+Design A (veto_tip, veto_tipq; ev9d, ev9c): everything eq_cal=veto does (trims included), then the call side calls only when the static
+value says fold and this bettor's frequency tips it: e_v < price <= e, with e from the plain (veto_tip) or corrected (veto_tipq) mixture.
+Where e_v >= price the base's fold stands.
+
+Plan (veto_plan; ev9e): everything eq_cal=veto does, then at every non-stack-risk base fold facing a bet after the flop: e from the
+corrected mixture (bothq); on the flop and turn call if e >= price2 = (1 - b) price + b (c1 + c2) / (P1 + 2 c2), c2 = the same pot
+fraction bet again on the next street (capped at the stack left), b = the bettor's re-bet frequency after being called (eqc3_rebet_hand,
+earlier hands of the match) shrunk to the field rate EQC3_REBET with weight C_PRIOR; on the river call if e >= price. Applies again at
+every later decision; no state is kept within the hand.
 
 On import this module re-binds the registered `eq_cal` feature in place (same priority) to a dispatcher: `both` runs here, every other
 value runs the original eq_cal function unchanged; the flag check accepts `both` as well.
@@ -41,8 +52,18 @@ try:
     from s9.eq_cal3_tables import EQC3_V as _EQC3_V, EQC3_EV as _EQC3_EV, EQC3_EA as _EQC3_EA
 except ImportError:
     _EQC3_V = _EQC3_EV = _EQC3_EA = None
+try:
+    from s9.eq_cal3_tables import EQC3_REBET as _EQC3_REBET
+except ImportError:
+    _EQC3_REBET = None
 
 EQC3_Z = (1.0 / 3.0, 2.0 / 3.0, 1.0)
+EQC3_FORMS = ("both", "bothq", "veto_tip", "veto_tipq", "veto_plan")
+EQC3_MIX_OF = {"veto_tip": "both", "veto_tipq": "bothq", "veto_plan": "bothq"}     # which mixture each value uses
+EQC3_TIP_FORMS = ("veto_tip", "veto_tipq")
+EQC3_PLAN_FORMS = ("veto_plan",)
+EQC3_BASE_OF = {"veto_tip": "veto", "veto_tipq": "veto", "veto_plan": "veto"}     # the eq_cal value run first (default veto_calls)
+_EQC3_RB = {}           # bot_id -> [chances, re-bets]: called after the last bet of a flop/turn street, then acted first-bet-or-raise on the next
 EQC3_NRAW = 10
 EQC3_NSIZE = 3
 EQC3_NDEAL = 600
@@ -150,12 +171,59 @@ def eqc3_facing(actions, blinds_total, street, me):
     return bets[0][1], bets[0][2], bets[0][4]
 
 
-def eqc3_mix(e_v, e_a, v, bets, opps, c):
-    """-> (e, f). f = (bets + c v) / (opps + c); f <= v: e_v; else (v/f) e_v + (1 - v/f) e_a."""
+def eqc3_rebet_hand(actions):
+    """[(bot, re-bet?)] for one hand's tracker actions: on the flop and turn, the street's last bet or raise was called (a call after it,
+    no raise after it), and the bettor acted on the next street: a chance; a re-bet if that first action was a bet or raise."""
+    out = []
+    for st, nx in (("flop", "turn"), ("turn", "river")):
+        on = [a for a in actions if a.get("street") == st]
+        ag = [i for i, a in enumerate(on) if a.get("action") != "fold" and eqc_aggressive(a.get("action"), a.get("put_in"), a.get("to_call"))]
+        if not ag:
+            continue
+        b = on[ag[-1]].get("bot_id")
+        if not any(a.get("action") == "call" for a in on[ag[-1] + 1:]):
+            continue
+        mine = [a for a in actions if a.get("street") == nx and a.get("bot_id") == b]
+        if mine:
+            a = mine[0]
+            out.append((b, a.get("action") != "fold" and eqc_aggressive(a.get("action"), a.get("put_in"), a.get("to_call"))))
+    return out
+
+
+def eqc3_last_aggressor(actions, street, me):
+    b = None
+    for a in actions:
+        if a.get("street") == street and a.get("bot_id") != me and a.get("action") != "fold" \
+                and eqc_aggressive(a.get("action"), a.get("put_in"), a.get("to_call")):
+            b = a.get("bot_id")
+    return b
+
+
+def eqc3_price2(owed_full, owed, stack, pot, b):
+    """Two-bet price: (1 - b) price + b (c1 + c2) / (P1 + 2 c2); c2 = the same pot fraction on the next street, capped at the stack left."""
+    pe = pot - (owed_full - owed)
+    price = owed / float(pe + owed)
+    r = owed_full / float(max(1, pot - owed_full))
+    P1 = pe + owed
+    c2 = min(r * P1, max(0, stack - owed))
+    return (1.0 - b) * price + b * (owed + c2) / float(P1 + 2 * c2), price
+
+
+def eqc3_mix(e_v, e_a, v, bets, opps, c, form="both"):
+    """-> (e, f). f = (bets + c v) / (opps + c). f <= v: e = e_v. Else
+      both  (ev9a): e = (v/f) e_v + (1 - v/f) e_a: the extra bets are the field's checking hands, all alike.
+      bothq (ev9b): e = e_v + (1 - v/f) q (e_a - e_v), q = (f - v) / (1 - v): the extra bets come from the best of the hands the field
+                    would check first, so equity against them starts at e_v and reaches e_a's level only as f approaches 1.
+    At f = 1 both give v e_v + (1 - v) e_a."""
     f = (bets + c * v) / (opps + c) if (opps + c) > 0 else v
     if f <= v or f <= 0:
         return e_v, f
     w = v / f
+    if form == "bothq":
+        if v >= 1.0:
+            return e_v, f
+        q = min(1.0, (f - v) / (1.0 - v))
+        return e_v + (1.0 - w) * q * (e_a - e_v), f
     return w * e_v + (1.0 - w) * e_a, f
 
 
@@ -167,7 +235,7 @@ def eqc3_ea_index(rawb, street_i, multi):
     return (rawb * 3 + street_i) * 2 + (1 if multi else 0)
 
 
-def eqc3_decide(state, base, actions, blinds_total, me, S0, inv0, cnt, tabs=None, c=None, raw=None):
+def eqc3_decide(state, base, actions, blinds_total, me, S0, inv0, cnt, tabs=None, c=None, raw=None, form="both", rb_cnt=None, rebet0=None):
     """The call side on one request whose base action is a fold. -> (override or None, info or None). Pure (raw computed if None)."""
     V, EV, EA = tabs if tabs is not None else (_EQC3_V, _EQC3_EV, _EQC3_EA)
     c = _EQC3_C if c is None else c
@@ -196,10 +264,24 @@ def eqc3_decide(state, base, actions, blinds_total, me, S0, inv0, cnt, tabs=None
             rec = cnt.get(bettor)
             o, b = (rec[S][0], rec[S][1 + z]) if rec else (0, 0)
             e_a = EA[eqc3_ea_index(rb, si, multi)] / 1000.0
-            e, f = eqc3_mix(e_v, e_a, v, b, o, c)
+            e, f = eqc3_mix(e_v, e_a, v, b, o, c, EQC3_MIX_OF.get(form, form))
             mixed = True
     price = owed / float(pot - (owed_full - owed) + owed)
     info = {"risk": False, "e": e, "e_v": e_v, "price": price, "raw": raw, "f": f, "v": v, "S": S, "mixed": mixed}
+    if form in EQC3_PLAN_FORMS:                    # a call as a plan: flop and turn priced for one more bet of the same pot fraction
+        if street in ("flop", "turn"):
+            rb0 = _EQC3_REBET if rebet0 is None else rebet0
+            bt = eqc3_last_aggressor(actions, street, me)
+            n, g = (rb_cnt if rb_cnt is not None else _EQC3_RB).get(bt, (0, 0)) if bt is not None else (0, 0)
+            bb = (g + c * rb0) / (n + c)
+            p2, _ = eqc3_price2(owed_full, owed, stack, pot, bb)
+            info.update(b=bb, price2=p2, b_n=n)
+        else:
+            p2 = price
+            info.update(price2=p2)
+        return ({"action": "call"} if e >= p2 else None), info
+    if form in EQC3_TIP_FORMS:                     # design A: call only where this bettor's frequency tips the static answer
+        return ({"action": "call"} if e_v < price <= e else None), info
     return ({"action": "call"} if e >= price else None), info
 
 
@@ -219,6 +301,10 @@ def _eqc3_ingest(L, current):
             v = L.tr.get_hand(h)
             if v is not None and v.get("complete") and not v.get("ambiguous_actions") and isinstance(v.get("actions"), list):
                 eqc3_count_hand(v["actions"], _eqc3_blinds(v), _EQC3_CNT)
+                for bb, g in eqc3_rebet_hand(v["actions"]):
+                    s_ = _EQC3_RB.setdefault(bb, [0, 0])
+                    s_[0] += 1
+                    s_[1] += 1 if g else 0
                 _EQC3_SEEN.add(h)
                 _eqc3_fired("eqc3.hands")
             elif current - h > _EQC3_GIVE_UP:
@@ -227,15 +313,15 @@ def _eqc3_ingest(L, current):
         _eqc3_fired("eqc3.ingest_error")
 
 
-def _eqc3_run(state, ctx, base, orig):
+def _eqc3_run(state, ctx, base, orig, form="both"):
     L = _EQC3_LIVE
     v = hv = None
     if L is not None and L._ok():
         v, hv = _eqc_view(L)
         if v is not None:
             _eqc3_ingest(L, v.get("hand_num"))
-    r = orig(state, ctx, base, "veto_calls")
-    if r is not None or _EQC3_EV is None or v is None:
+    r = orig(state, ctx, base, EQC3_BASE_OF.get(form, "veto_calls"))
+    if r is not None or _EQC3_EV is None or v is None or (form in EQC3_PLAN_FORMS and _EQC3_REBET is None):
         return r
     if not isinstance(base, dict) or base.get("action") != "fold" or state.get("street") not in EQC_STREETS or _int(state.get("amount_owed")) <= 0:
         return None
@@ -244,7 +330,7 @@ def _eqc3_run(state, ctx, base, orig):
     if S0 <= 0 or inv0 < 0 or S0 - inv0 != _int(state.get("your_stack")):
         _eqc3_fired("eqc3.view_bad")
         return None
-    new, info = eqc3_decide(state, base, v["actions"], _eqc3_blinds(hv), me, S0, inv0, _EQC3_CNT)
+    new, info = eqc3_decide(state, base, v["actions"], _eqc3_blinds(hv), me, S0, inv0, _EQC3_CNT, form=form)
     if info is None:
         return None
     if info["risk"]:
@@ -260,13 +346,17 @@ def _eqc3_run(state, ctx, base, orig):
         _eqc3_fired("eqc3.spot." + str(info["S"]))
         if info["v"]:
             _eqc3_fired("eqc3.fv_milli", int(round(1000 * info["f"] / info["v"])))
+    if "price2" in info:
+        _eqc3_fired("eqc3.price2_milli", int(round(1000 * info["price2"])))
+    if "b" in info:
+        _eqc3_fired("eqc3.b_milli", int(round(1000 * info["b"])))
     if new is not None:
         _eqc3_fired("eqc3.call." + str(state.get("street")))
     return new
 
 
 def _check_eqc3(value):
-    if str(value) != "both":
+    if str(value) not in EQC3_FORMS:
         _check_eqc(value)
 
 
@@ -274,8 +364,8 @@ def _eqc3_install():
     for i, (name, fn) in enumerate(_EQC3_REGISTRY):
         if name == "eq_cal" and not getattr(fn, "_eqc3", False):
             def _eq_cal_dispatch3(state, ctx, base, param, _orig=fn):
-                if str(param) == "both":
-                    return _eqc3_run(state, ctx, base, _orig)
+                if str(param) in EQC3_FORMS:
+                    return _eqc3_run(state, ctx, base, _orig, str(param))
                 return _orig(state, ctx, base, param)
             _eq_cal_dispatch3._eqc3 = True
             _EQC3_REGISTRY[i] = ("eq_cal", _eq_cal_dispatch3)

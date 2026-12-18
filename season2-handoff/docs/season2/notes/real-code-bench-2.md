@@ -114,3 +114,15 @@ Twin check, seeds 73-75, plain vs debug, per-hand results of all six seats: TOUG
 `eq_cal` per 100 hero hands, triggers / decisions changed: `ev8b` tough 3.56 / 1.29 (call .66/.23, raise .20/.01, bet 2.56/1.00, river hu .14/.05); `ev8b` soft 2.21 / 0.63; `ev8c` tough 3.30 / 1.13, soft 2.41 / 0.76.
 
 Squeeze defence (`ev4sq`) fires per 100 and value per fire over folding (net + chips already in): v1 (`ev5a`, `ev6`) tough 0.23, -312 / -296 chips; soft 0.13, -517 / -486. `ev5a2` (v2): tough 0.11, +178; soft 0.05, -47. Bar for `ev5a2` (not below -1.0 at the point on both tables, per-fire value not negative): **fail** (-1.5, -1.7; soft per-fire -47). In `ev6` the squeeze fires cost about -0.7 BB/100 of its -4.1 tough difference (raw net, no counterfactual).
+
+## `ev8d` (`ev8b` with `eq_cal=veto_calls`, no bet trims) against `ev8b`, real entries (seeds 73-96, 3 workers)
+`ev8d_debug` sha256 4d8c512c... (in `frozen.sha256`). 144 matches per table, 0 failed, 0 with a time-out or error at any seat. Raw: `realcode2/ev8x/rc2_ev8d_dbg_*`.
+
+| table | `ev8d` level (bust) | `ev8b` level (bust) | `ev8d` minus `ev8b` [95%] |
+|---|---|---|---|
+| tough | +73.0 (.271) | +77.8 (.229) | **-4.8 [-13.8, +3.4]** |
+| soft | +75.7 (.181) | +75.1 (.194) | +0.6 [-3.1, +4.3] |
+
+Bar (not below -2.0 at the point on both tables): **fail** on tough. The interval on tough includes zero. `eq_cal` changes per 100 hero hands in `ev8d`: tough 0.25 (calls 0.21, bets 0), soft 0.13.
+
+Step 2 (valuing the trims decision by decision) cannot be done from these records: in the stored `ev8b` arm the hero played the trimmed action (a check), so the opponents' reply to the original bet is not in the record; the `eqcal/trims.py` method needs a base arm where the bet was played. `ev8d` plays the original bet but does not log "would have trimmed" for bets (`eqc.*` computes the calibrated value and the quarter-stack rule only for calls in `veto_calls`; bets are counted by kind only), so the fate of the would-be trimmed bets is not recoverable from this arm either. Skipped as instructed. The paired difference above is the only direct evidence: the trims, with the 1.00 trims per 100 hands in `ev8b`, are worth about +4.8 BB/100 on tough (not resolved) and nothing on soft.

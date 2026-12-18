@@ -29,6 +29,7 @@ import json as _json
 import time as _time
 
 from s9.counters import fired as _lfired
+from s9.features import reanchor_on as _reanchor_on
 from s9.obs import from_tracker_view as _from_tracker_view, observe_hand as _observe_hand, is_aux as _is_aux
 from s9.oppmodel import OppModel as _OppModel
 from s9.tracker import Tracker as _LiveTracker
@@ -112,6 +113,7 @@ class LiveModel:
         try:
             self.model = _OppModel(spec if spec is not None else _load_spec())
             self.tr = _LiveTracker()
+            self.tr.reanchor = _reanchor_on()
         except Exception:
             self.healthy = False
             self.errors += 1
@@ -129,7 +131,10 @@ class LiveModel:
             self.req = state
             was_degraded = self.tr.degraded
             err0 = self.tr.stats.get("errors", 0)
+            self.tr._reanchored = False
             self.tr.update(state)
+            if self.tr._reanchored:
+                _lfired("live.reanchor")
             if self.tr.stats.get("errors", 0) > err0:
                 _lfired("live.tracker_error", self.tr.stats["errors"] - err0)
             if self.tr.degraded and not was_degraded:

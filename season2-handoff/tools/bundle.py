@@ -19,7 +19,7 @@ Flags (recorded in the header together with a sha256 of the body):
                   are byte-identical to what they were before this option existed.
   --eqcal-table P with eq_cal=...: bundle the table module P instead of s9/eq_cal_tables.py (experiment builds)
   --eqcal2-table P with eq_cal=veto2: bundle P instead of s9/eq_cal2_tables.py (s9/eq_cal2.py is bundled only for veto2)
-  eq_cal=both bundles s9/eq_cal3.py and s9/eq_cal3_tables.py (veto_calls plus the call side)
+  eq_cal=both|bothq|veto_tip|veto_tipq|veto_plan bundles s9/eq_cal3.py and s9/eq_cal3_tables.py (veto_calls plus the call side)
   --with-tracker  include s9/tracker.py if present (default: left out; the anchor build is
                   the legacy base alone, and the tracker currently fails the contract check)
 Output is deterministic: no timestamps, sorted traversal.
@@ -249,7 +249,7 @@ def build(debug=False, old_seeding=False, tracker=False, flags=None, live_model=
             if str(flags["eq_cal"]) == "veto2":     # s9/eq_cal2.py and its own table, only for this value (eq_cal.py is unchanged)
                 keep |= {"eq_cal2", "eq_cal2_tables"}
                 from s9 import eq_cal2 as _eqc2
-            if str(flags["eq_cal"]) == "both":      # s9/eq_cal3.py (veto_calls + the call side) and its own table, only for this value
+            if str(flags["eq_cal"]) in ("both", "bothq", "veto_tip", "veto_tipq", "veto_plan"):   # s9/eq_cal3.py (veto_calls + the call side) and its own table, only for these values
                 keep |= {"eq_cal3", "eq_cal3_tables"}
                 from s9 import eq_cal3 as _eqc3
         finally:

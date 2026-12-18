@@ -20,10 +20,12 @@ def load(field, build):
             r = json.loads(l); t = r["spec"]["tag"]; k = (t["table"], t["seed"], t["rot"])
             if k not in best or (bad(best[k]) and not bad(r)) or suf: best[k] = r if (not bad(r) or bad(best.get(k, r))) else best[k]
     return best
+import os
+SEEDS = tuple(int(x) for x in os.environ.get('SEEDS', '0-99999').split('-'))
 def clusters(D):
     c = defaultdict(dict)
     for (tb, s, rot), r in D.items():
-        if not bad(r): c[(tb, s)][rot] = r
+        if not bad(r) and SEEDS[0] <= s <= SEEDS[1]: c[(tb, s)][rot] = r
     return {k: v for k, v in c.items() if len(v) == 6}
 def main():
     a = [x for x in sys.argv[1:] if not x.startswith("--") and ":" not in x]; field, ref, others = a[0], a[1], a[2:]

@@ -256,3 +256,15 @@ Next, from `STATUS.md`:
 ## 11. Coverage
 
 This record covers 96 of 96 entries in `EXPERIMENTS.md`, counted by heading. Entries named in the tables: #1 to #96 (a few share a row). Two facts are not in `EXPERIMENTS.md` and come from `STATUS.md` and `IDEAS.md`: the self-auditing exploit rejection and the squeezed-pot defence version 2 test.
+
+## 18 December, evening
+
+Gate 2 gave its answer. It failed on its first attempt. The candidate `ev8b` passed every bar about winning against our reference build `ev3g`, on opponents it had never met: last season's kinds +10.3, rival bots never seen before +7.5 (and fewer busts), real entries +16.5 at the tough table and +5.4 at the soft one, other formats +7.4, heads-up endgame +8.4. It failed two other bars. One of three crude-habit opponents gained +15.7 against a limit of +10. And three defence modules changed fewer than one decision per match. The sealed set stayed shut. The plan now has a "Second attempt" section. It amends the counter bar after the fail and says so openly: a defence only has to fire when its habit is being used.
+
+The same evening we looked hard at the biggest known weakness. A sparring bot that never read our code and learns from play alone costs the candidate about 20 BB/100 at an ordinary table. We tried four fixes. Two builds that call more did not cut the damage enough. A belief that tracks how each opponent answers our own raises lost (-1.63). A "call as a plan" build passed its sparring bars but missed the no-harm bar (-1.06 against -1.0), and our own seat gained almost nothing (+0.3). Lesson: judge a defence by our own seat's damage, not by what the attacker loses.
+
+Putting the older steal rule back lost on all three units, so the candidate's rule stays. The audit fixes stay too.
+
+Guneet's three ideas were run. An own-range audit tool is being built. A bench with fresh stacks every hand is built. Its first reading is bad for both builds (`ev3g` -44.6, `ev8b` -9.6), and `ev8b` is far ahead of `ev3g` (+35.0). It showed that our tracker skips nearly every hand in that mode, so a fix, `ev8t`, is being built. The stack-value idea was rejected.
+
+Still true: the repository is public, so the final build should stay out of it. Next: the second attempt at Gate 2 on fresh seeds.

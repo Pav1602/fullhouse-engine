@@ -1,0 +1,16 @@
+reset mode, rival field, complete seeds for both builds: 8 1501 - 1508
+  ev3g  level -44.6 [-85.0, -4.2] BB/100   SD/hand 13.53 BB (19200 hands)
+  ev8b  level -9.6 [-51.0, +31.8] BB/100   SD/hand 12.35 BB (19200 hands)
+  ev8b - ev3g paired over 8 seeds: +35.0 [+22.2, +47.7]
+
+reset ev3g: 19200 hands. VPIP 55.9%  PFR 42.3%  overall -44.6 BB/100 (hands-SE 9.8)
+  by position BB/100 (VPIP%%): SB -36 (73%)  BB -66 (50%)  early(UTG) -12 (29%)  HJ -43 (54%)  CO -26 (54%)  BTN -85 (76%)
+  per 100 hands: entered (VPIP) -66 over 10740 hands (56% of hands) | folded preflop -21 over 8097 | neither (BB checked) +56 over 363
+
+reset ev8b: 19200 hands. VPIP 50.8%  PFR 38.3%  overall -9.6 BB/100 (hands-SE 8.9)
+  by position BB/100 (VPIP%%): SB -23 (72%)  BB -28 (51%)  early(UTG) -7 (21%)  HJ +24 (32%)  CO +25 (50%)  BTN -48 (79%)
+  per 100 hands: entered (VPIP) -4 over 9745 hands (51% of hands) | folded preflop -18 over 9101 | neither (BB checked) +51 over 354
+
+standard ev3g (6 in, 80-120 BB): 942 hands. VPIP 54.2%  PFR 41.9%  overall -33.4 BB/100 (hands-SE 35.2)
+  by position BB/100 (VPIP%%): SB -118 (72%)  BB -71 (49%)  early(UTG) -12 (36%)  HJ -7 (49%)  CO -12 (48%)  BTN +20 (71%)
+  per 100 hands: entered (VPIP) -46 over 511 hands (54% of hands) | folded preflop -21 over 414 | neither (BB checked) +52 over 17

@@ -1,0 +1,17 @@
+arms ['f9_ev7b', 'f9b_ev7b', 'f9c_ev7b', 'u7_ev7b', 'us7_ev7b', 'x01_ev7b'] firings 6668 cases {'B': 1333, 'B2': 4669, 'A': 501, 'C': 165}
+
+by depth (our total chips at the decision / 100; Y's stack is not in the row, so this is the hero's depth)
+| band | firings | Y folded | called with showdown | realised win share | predicted e (same rows) | gap |
+|---|---|---|---|---|---|---|
+| <=40 BB | 937 | 251 | 261 | 0.626 | 0.453 | +0.174 |
+| 40-100 BB | 893 | 24 | 117 | 0.551 | 0.481 | +0.071 |
+| >100 BB | 4838 | 534 | 444 | 0.497 | 0.454 | +0.043 |
+
+by observations behind x (answers of Y at the key)
+| band | firings | Y folded | called with showdown | realised win share | predicted e (same rows) | gap |
+|---|---|---|---|---|---|---|
+| <6 | 902 | 75 | 97 | 0.526 | 0.443 | +0.083 |
+| 6-15 | 2562 | 283 | 253 | 0.549 | 0.469 | +0.080 |
+| >15 | 3204 | 451 | 472 | 0.548 | 0.454 | +0.093 |
+
+pooled: called with showdown 822, realised 0.546, predicted 0.457, gap +0.088 [95% bootstrap over firings +0.056, +0.121]; firings by case {'B': 1333, 'B2': 4669, 'A': 501, 'C': 165}

@@ -34,7 +34,7 @@ def validate_flag(name, value):
         if str(value) not in ("on", "off"):
             raise ValueError("%s must be on or off, got %r" % (GUARD_FREE_CHECK_FLAG, value))
         return
-    if name in (GUARD_CAN_RAISE_FLAG, STACK_FROM_GAME_FLAG, FMT_FROM_GAME_FLAG, SEATED_COUNT_FLAG):
+    if name in (GUARD_CAN_RAISE_FLAG, STACK_FROM_GAME_FLAG, FMT_FROM_GAME_FLAG, SEATED_COUNT_FLAG, REANCHOR_FLAG):
         if str(value) not in ("on", "off"):
             raise ValueError("%s must be on or off, got %r" % (name, value))
         return
@@ -81,6 +81,14 @@ SEATED_COUNT_FLAG = "seated_count"
 
 def seated_count_on():
     return str(FLAGS.get(SEATED_COUNT_FLAG, "off")) == "on"
+
+
+# reanchor=on: s9/tracker.py replaces chained hand-start stacks by the ones the request shows when they disagree (stacks reset or topped up between hands); default off.
+REANCHOR_FLAG = "reanchor"
+
+
+def reanchor_on():
+    return str(FLAGS.get(REANCHOR_FLAG, "off")) == "on"
 
 
 def fmt_from_game_on():

@@ -77,3 +77,14 @@ docs/season2/notes/call-side-pricing.md
 results/experiments/callside/
 docs/season2/notes/preflop-call-pricing.md
 results/experiments/eqcal/callside_*
+docs/season2/notes/exploit-lag-pricing.md
+docs/season2/notes/self-range-audit.md
+results/experiments/selfrange/
+docs/season2/notes/exploit-lag-pricing.md
+
+# gate reports and fix notes stay local
+results/gate2/ev8b/
+docs/season2/notes/gate2-fix-fourbet.md
+results/experiments/g2fix/
+results/experiments/explag/
+results/experiments/eqcal/press/

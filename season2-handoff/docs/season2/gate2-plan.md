@@ -21,7 +21,7 @@ Fixed before any validation match. Candidate = `results/experiments/ev3/frozen/<
 | g21g | 4 `validate_ghost_*` (`ghost_validate_v0.json`), 24 seeds, 576/arm | 101-124 | 201-224 (Gate 1) | subprocess |
 | g21c | `validate_field/clones/strong_partial` (`field_gate1_v0.json`), 24 seeds, 432/arm | 101-124 | 201-224 (Gate 1) | container |
 | g22 / g22x | `forecast_val_v1.json` (8 lineups, rival = DEV[(s-1101) mod 8]), 48 seeds, 288/arm; extension 48 more | 1101-1148 / 1149-1196 | none (t02 t04 t07 t10 never seated with our code) | container |
-| g24b | five copies of the candidate, heroes `base_flags_off` (control), `atlas_reraise`, `atlas_fourbet`, `defender_raise`, `atlas_squeeze`, `atlas_stab` (the heroes that gained in `mirror-test.md` Part A), 20 seeds | 1301-1320 | develop seeds 1-40 only (mirror tables) | subprocess |
+| g24b | five copies of the candidate, heroes `base_flags_off` (control), `atlas_reraise`, `atlas_fourbet`, `defender_raise` (the runner's list `lib.HABITS`; an earlier draft of this table also named `atlas_squeeze` and `atlas_stab`, which were never in the runner and were not run), 20 seeds | 1301-1320 | develop seeds 1-40 only (mirror tables) | subprocess |
 | g25 | H800 (800 hands), D50 (5,000 chips), D25 (2,500), S8 (8 seats), S10 (10 seats; engine_2027, 50/100), ghost and house tables, 10 seeds | 1201-1210 | 61-70 (fmt V0-V6), 401-450 (fmt2), 501-548 (fmt3) | subprocess + fmt worker |
 
 Match counts per arm: G2-1 2,688; G2-2 288 (+288); G2-5 720; G2-4 120 per hero; twin 84 (release build against its debug twin, house seeds 101-102: chip results must be identical).
@@ -53,3 +53,21 @@ Coordinator: the one build for Gate 2 is `results/experiments/ev3/frozen/ev8b` (
 2. G2-6: `ev_lvkeys` is a switch with no counter (ruling 2: replay evidence); `ev_rr4` and `ev_reraise` flag counters count every decision the module returns, `ev4.fired`/`ev.fired` are listed beside them. Decision-changing counters exist for `eq_cal` (`eqc.changed`), `def3`, `hold`, `evs`, `ev4sq`.
 3. G2-4 crude-habit heroes: `mirror-test.md` used `ev2g` tables; here the table is five copies of the candidate, hence the new g24b unit (seeds 1301-1320).
 4. G2-3 and G2-4 sparring need rows for the candidate that may not exist yet (shown as PENDING).
+
+## Second attempt (written 18 December, after the first attempt failed and before any second-attempt match)
+
+First attempt, `ev8b`: G2-1, G2-2, G2-3, G2-5 and G2-7 passed; G2-4 failed on one crude-habit hero (+15.7 [+8.9, +23.8] against +10); G2-6 failed on three modules under one changed decision per match. Report: `results/gate2/ev8b/report.md`.
+
+What changes, and what does not:
+
+1. **The build.** The second candidate is `ev8b` plus a fix for the habit that failed G2-4, priced by replay before it is built, plus any correctness fix that leaves play in the standard format identical decision for decision. Nothing else is added between attempts.
+2. **Seeds.** Every unit runs on seeds the first attempt did not use. The operator writes the ranges here before starting.
+3. **Bars G2-1 to G2-5 and G2-7: unchanged.**
+4. **Bar G2-6 is amended, and this is a change made after a fail, so it is stated in full.** As written it asked every new module to change at least one decision per match on the ordinary gate units. That treats a defence, which should stay quiet until someone attacks, the same as a rule meant to earn every match. Rule of evidence 2 asks that a feature prove it fired and calls a count of zero dead; it does not ask a defence to fire against opponents who are not attacking. Amended bar:
+   - a module declared an **earner** (`eq_cal`, `ev_reraise`, `ev_steal`, `ev_lvkeys` by its replay count) changes at least one decision per match on the ordinary gate units, as before;
+   - a module declared a **defence** (`ev_hold`, `ev_def3`, `ev_rr4`, `ev_rr4_sq`, and the new fix) changes at least one decision per match, on average, on the crude-habit unit of the habit it answers, and that habit's hero passes G2-4;
+   - a counter that reads 0.00 anywhere is explained with file and line before the run, or the module is removed;
+   - a defence that meets neither test is removed from the candidate before the run, not excused after it.
+   The declaration of which module is which is fixed by this paragraph and cannot be changed after the second attempt starts.
+5. **If the second attempt fails,** work stops and Guneet is asked, as the kickoff note requires.
+

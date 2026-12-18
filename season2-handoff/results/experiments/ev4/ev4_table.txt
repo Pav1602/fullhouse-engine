@@ -56,8 +56,8 @@ C5  counters of the corrected rules, hero, per 100 hero hands (count)   and each
         C5 counters PASS
   each correction alone, minus ev3g (house and ghost tables seeds 701-710, reference table seeds 701-720):
   ev4a  ev_reraise=v13     house 1.6 [-3.6, 7.2] (50 clusters) | reference -0.6 [-8.5, 7.8] (20 clusters) | ghost 4.2 [-1.2, 9.5] (40 clusters)
-  ev4b  ev_steal=v3        house pending | reference -2.9 [-10.6, 4.9] (20 clusters) | ghost -3.5 [-10.6, 2.8] (8 clusters, ARM NOT FINISHED: 40 expected)
-  ev4c  ev_rr4=min:ind:c   house pending | reference 7.2 [0.9, 14.7] (20 clusters) | ghost pending
+  ev4b  ev_steal=v3        house -3.0 [-7.5, 1.3] (50 clusters) | reference -2.9 [-10.6, 4.9] (20 clusters) | ghost -0.4 [-5.2, 4.4] (40 clusters)
+  ev4c  ev_rr4=min:ind:c   house -0.2 [-1.6, 1.2] (50 clusters) | reference 7.2 [0.9, 14.7] (20 clusters) | ghost 0.8 [-0.6, 1.9] (40 clusters)
 
 Squeezed-pot rule (ev_rr4_sq): ev5a2 = v2 (the engine's weight), ev5a2m = v2m (the measured prior total); seeds 701-720, shifted tables 701-710
   ev5a2  H1 crude squeezer minus base hero: against five ev3g 17.5 [11.6, 23.0] (20 clusters) -> against five ev5a2 -5.3 [-8.1, -2.7] (20 clusters)   (bar: at most +10)  PASS
