@@ -45,6 +45,9 @@ Match counts per arm: G2-1 2,688; G2-2 288 (+288); G2-5 720; G2-4 120 per hero; 
 4. G2-7 stands as written: `chip_delta / 200` over 200 hands at a 100-chip big blind is BB/100 per nominal hand, the same unit as the bar; the report says "per nominal hand".
 5. The release-versus-debug twin check stays in the report. Hold: no Gate 2 unit starts until the coordinator names one build; only that candidate runs on the validate units.
 
+## Candidate named (18 December 2026)
+Coordinator: the one build for Gate 2 is `results/experiments/ev3/frozen/ev8b` (twin `ev8b_debug`), chosen by the rule fixed beforehand on develop evidence only (against `ev8c`: +6.4 [0.8, 12.4] develop rival field, +4.7 [0.6, 8.7] ghost unit, +6.5 [3.3, 9.7] house plus reference). Start now exactly as in this plan. Machine: about 20 other matches running; cap 6 subprocess matches; container units (g21c, g22) use our own pool with 3 workers (another operator has 4). `results/gate2/ev8b/lvkeys_replay.json` exists (`{"differ": 21}`). G2-3 stays PENDING for the coordinator to fill. Order: G2-1, G2-2 (extension only by the fixed rule), G2-4 habit table, G2-5, G2-6. A match with a time-out or error is excluded and re-run once (count reported). The load gate (22) is replaced by the cap (`G2_GATE=1000`) because the machine is above 22 with other operators' jobs.
+
 ## What cannot be measured exactly as written
 1. "25 BB": no earlier unit exists; D25 is new (accepted, ruling 1).
 2. G2-6: `ev_lvkeys` is a switch with no counter (ruling 2: replay evidence); `ev_rr4` and `ev_reraise` flag counters count every decision the module returns, `ev4.fired`/`ev.fired` are listed beside them. Decision-changing counters exist for `eq_cal` (`eqc.changed`), `def3`, `hold`, `evs`, `ev4sq`.

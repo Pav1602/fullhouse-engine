@@ -19,7 +19,7 @@ T95 = {23: 2.069, 19: 2.093, 15: 2.131}
 
 
 def load_dir(d):
-    """d: a run directory, or several joined by commas (merged; keyed by seed and rotation)."""
+    """d: a run directory, or several joined by commas (merged; keyed by seed, rotation and table: house and ref share seeds)."""
     out = {}
     hands = 0
     cnt = {}
@@ -45,7 +45,7 @@ def load_dir(d):
             pass
         net = {h["n"]: h["final"].get("hero", 0) - h["start"]["hero"] for h in r["hands"] if "hero" in h["start"]}
         big = sum(1 for h in r["hands"] if "hero" in h["start"] and h["final"].get("hero", 0) - h["start"]["hero"] >= h["start"]["hero"] / 2)
-        out[(r["seed"], r["tag"]["rot"])] = {"score": r["final_stacks"]["hero"] - 10000, "bust": r["final_stacks"]["hero"] <= 0, "errs": errs,
+        out[(r["seed"], r["tag"]["rot"], r["tag"].get("table"))] = {"score": r["final_stacks"]["hero"] - 10000, "bust": r["final_stacks"]["hero"] <= 0, "errs": errs,
                                               "hero_hands": hero_hands, "big": big, "table": r["tag"].get("table"), "trig_hands": trig_hands | offline, "net": net}
         hands += hero_hands
     return out, cnt, hands

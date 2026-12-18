@@ -1,0 +1,38 @@
+== rival matches 576 hero hands 130537 trims 1309 total BB/100 -4.53
+  folded                     n  544  per trim  -15.2 BB  total  -6.32 BB/100
+  called                     n  660  per trim   +1.7 BB  total  +0.88 BB/100
+  raised                     n  105  per trim  +11.2 BB  total  +0.90 BB/100
+  >33%                       n  578  per trim   -7.9 BB  total  -3.50 BB/100
+  10-33%                     n  731  per trim   -1.8 BB  total  -1.03 BB/100
+  river                      n  416  per trim  -12.9 BB  total  -4.12 BB/100
+  flop                       n  383  per trim   -2.1 BB  total  -0.61 BB/100
+  turn                       n  510  per trim   +0.5 BB  total  +0.20 BB/100
+  folded/>33%                n  236  per trim  -26.1 BB  total  -4.72 BB/100
+  folded/10-33%              n  308  per trim   -6.8 BB  total  -1.60 BB/100
+  raised/10-33%              n   61  per trim   +5.0 BB  total  +0.24 BB/100
+  called/10-33%              n  362  per trim   +1.2 BB  total  +0.33 BB/100
+  called/>33%                n  298  per trim   +2.4 BB  total  +0.55 BB/100
+  raised/>33%                n   44  per trim  +19.8 BB  total  +0.67 BB/100
+  big-loss hands (>=50BB or bust) 789 of 130537 (busts 324): with a trim 21.5% (trim hands are 0.89% of all hands), with a vetoed call 23.3% (0.37% of all)
+  hero's edge after surviving such a hand: 34.1 BB/100 over 64845 later hands
+  hero's overall result: 30.8 BB/100
+== noharm matches 720 hero hands 226388 trims 644 total BB/100 -2.60
+  folded                     n  278  per trim  -27.1 BB  total  -3.32 BB/100
+  raised                     n   81  per trim   +2.0 BB  total  +0.07 BB/100
+  called                     n  285  per trim   +5.2 BB  total  +0.65 BB/100
+  >33%                       n  277  per trim  -15.9 BB  total  -1.95 BB/100
+  10-33%                     n  367  per trim   -4.0 BB  total  -0.65 BB/100
+  river                      n  271  per trim  -17.1 BB  total  -2.05 BB/100
+  turn                       n  235  per trim   -2.9 BB  total  -0.30 BB/100
+  flop                       n  138  per trim   -4.2 BB  total  -0.26 BB/100
+  folded/>33%                n  117  per trim  -45.0 BB  total  -2.33 BB/100
+  folded/10-33%              n  161  per trim  -14.0 BB  total  -1.00 BB/100
+  raised/>33%                n   44  per trim   -0.7 BB  total  -0.01 BB/100
+  raised/10-33%              n   37  per trim   +5.1 BB  total  +0.08 BB/100
+  called/10-33%              n  169  per trim   +3.5 BB  total  +0.26 BB/100
+  called/>33%                n  116  per trim   +7.6 BB  total  +0.39 BB/100
+  big-loss hands (>=50BB or bust) 521 of 226388 (busts 167): with a trim 21.7% (trim hands are 0.25% of all hands), with a vetoed call 15.2% (0.10% of all)
+  hero's edge after surviving such a hand: 90.6 BB/100 over 65651 later hands
+  hero's overall result: 82.8 BB/100
+rival folded trims 544 -> check 254 -6.32 BB/100 ; smaller bet 290 mean bet/pot of checks 0.67
+noharm folded trims 278 -> check 134 -3.32 BB/100 ; smaller bet 144 mean bet/pot of checks 0.61

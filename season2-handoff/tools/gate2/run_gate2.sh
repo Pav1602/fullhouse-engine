@@ -8,7 +8,8 @@ BUILD="$1"; STEPS="${2:-g21h,g21g,g21c,g22,g24b,g25,twin}"; W="${3:-6}"; MODE="$
 [ -d "$BUILD" ] || { echo "no such build folder: $BUILD"; exit 1; }
 NAME=$(basename "$BUILD")
 export PYTHONHASHSEED=0
-[ "$MODE" = plumbing ] && export G2_GATE=1000   # plumbing: cap 3 matches and nice 19 instead of the load gate
+[ "$MODE" = plumbing ] && export G2_GATE=1000
+export G2_GATE="${G2_GATE:-22}"
 export PATH="$PWD/pool/qual/bin:$PWD/sandbox_local:$PATH"
 OUT="results/gate2/$NAME"; [ "$MODE" = plumbing ] && OUT="results/gate2/plumbing"
 mkdir -p "$OUT"

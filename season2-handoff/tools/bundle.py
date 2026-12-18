@@ -18,6 +18,8 @@ Flags (recorded in the header together with a sha256 of the body):
                   embedded as the string TYPES_JSON) and turns on the `#@live` blocks of main.py. Default builds
                   are byte-identical to what they were before this option existed.
   --eqcal-table P with eq_cal=...: bundle the table module P instead of s9/eq_cal_tables.py (experiment builds)
+  --eqcal2-table P with eq_cal=veto2: bundle P instead of s9/eq_cal2_tables.py (s9/eq_cal2.py is bundled only for veto2)
+  eq_cal=both bundles s9/eq_cal3.py and s9/eq_cal3_tables.py (veto_calls plus the call side)
   --with-tracker  include s9/tracker.py if present (default: left out; the anchor build is
                   the legacy base alone, and the tracker currently fails the contract check)
 Output is deterministic: no timestamps, sorted traversal.
@@ -148,7 +150,7 @@ def _types_source():
     return "TYPES_JSON = %r\n" % text
 
 
-def build(debug=False, old_seeding=False, tracker=False, flags=None, live_model=False, eqcal_table=None):
+def build(debug=False, old_seeding=False, tracker=False, flags=None, live_model=False, eqcal_table=None, eqcal2_table=None):
     names = sorted(p.stem for p in PKG.glob("*.py") if p.stem != "__init__")
     keep = set(CORE_MODULES) | (set(LIVE_MODULES) if live_model else set())
     if flags:       # atlas probes (s9/probes_atlas.py) are bundled only when one of their flags is on
@@ -244,10 +246,18 @@ def build(debug=False, old_seeding=False, tracker=False, flags=None, live_model=
         sys.path.insert(0, str(S2))
         try:
             from s9 import eq_cal as _eqc
+            if str(flags["eq_cal"]) == "veto2":     # s9/eq_cal2.py and its own table, only for this value (eq_cal.py is unchanged)
+                keep |= {"eq_cal2", "eq_cal2_tables"}
+                from s9 import eq_cal2 as _eqc2
+            if str(flags["eq_cal"]) == "both":      # s9/eq_cal3.py (veto_calls + the call side) and its own table, only for this value
+                keep |= {"eq_cal3", "eq_cal3_tables"}
+                from s9 import eq_cal3 as _eqc3
         finally:
             sys.path.remove(str(S2))
     elif eqcal_table:
         raise BundleError("--eqcal-table needs the eq_cal flag")
+    if eqcal2_table and not (flags and str(flags.get("eq_cal")) == "veto2"):
+        raise BundleError("--eqcal2-table needs eq_cal=veto2")
     if not tracker:        # default build = the core modules only; modules other workers are developing stay out
         names = [n for n in names if n in keep]
     elif live_model:
@@ -274,7 +284,7 @@ def build(debug=False, old_seeding=False, tracker=False, flags=None, live_model=
 
     src = {}
     for n in names:
-        s = _types_source() if n == "typesdata" else (Path(eqcal_table) if (n == "eq_cal_tables" and eqcal_table) else PKG / (n + ".py")).read_text(encoding="utf-8")
+        s = _types_source() if n == "typesdata" else (Path(eqcal_table) if (n == "eq_cal_tables" and eqcal_table) else Path(eqcal2_table) if (n == "eq_cal2_tables" and eqcal2_table) else PKG / (n + ".py")).read_text(encoding="utf-8")
         s = _apply_markers(s, debug, n, live_model)
         if live_model and n != "typesdata":
             # `from __future__` is only legal at the top of a file; the bundle is one file, so drop it
@@ -377,10 +387,11 @@ def main(argv=None):
     ap.add_argument("--name", default=None)
     ap.add_argument("--out", default=None)
     ap.add_argument("--eqcal-table", default=None, help="a generated eq_cal table module used in place of s9/eq_cal_tables.py (experiment builds)")
+    ap.add_argument("--eqcal2-table", default=None, help="with eq_cal=veto2: a generated veto2 table module used in place of s9/eq_cal2_tables.py")
     a = ap.parse_args(argv)
     try:
         flags = parse_flags(a.flags)
-        text, digest = build(a.debug, a.old_seeding, a.with_tracker, flags, a.live_model, a.eqcal_table)
+        text, digest = build(a.debug, a.old_seeding, a.with_tracker, flags, a.live_model, a.eqcal_table, a.eqcal2_table)
     except BundleError as e:
         print("bundle error: %s" % e, file=sys.stderr)
         return 1

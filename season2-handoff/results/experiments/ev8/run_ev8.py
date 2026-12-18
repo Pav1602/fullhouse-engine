@@ -69,6 +69,7 @@ def main():
     ap.add_argument("--block", type=int, default=4, help="seeds per call")
     ap.add_argument("--retries", type=int, default=2)
     a = ap.parse_args()
+    cap_file = OUT / 'cap.txt'     # if present, its integer (1-8) overrides --workers before every block, so the cap can be changed without restarting
     assert a.workers <= 8
     lo, hi = [int(x) for x in a.seeds.split("-")]
     seeds = list(range(lo, hi + 1))
@@ -78,6 +79,7 @@ def main():
     stats = {n: {"first_pass_bad": 0, "rerun": 0, "still_bad": 0, "matches": 0} for n, _ in builds}
     for i in range(0, len(seeds), a.block):
         blk = seeds[i:i + a.block]
+        if cap_file.exists(): a.workers = max(1, min(8, int(cap_file.read_text().split()[0])))
         for name, d in builds:
             hero = str((S2 / d).resolve()); specs = make_specs(a.field, blk, hero, name)
             rid = "ev8_%s_%s" % (a.field, name)

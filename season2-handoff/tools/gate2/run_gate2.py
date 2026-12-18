@@ -99,7 +99,34 @@ def run_fmt(specs, rid, workers):
         print("  %s: %d not ok, re-running" % (rid, len(todo)), flush=True)
 
 
+def rerun_errors(rid):
+    """Matches with any bot error or time-out are moved to errors_<n>.jsonl (kept) and re-run once with the same spec; count printed."""
+    for suffix in ("", "_fmt"):
+        p = S2 / "results/runs" / (rid + suffix) / "matches.jsonl"
+        if not p.exists():
+            continue
+        keep, bad = [], []
+        for l in p.read_text().splitlines():
+            r = json.loads(l)
+            (bad if r.get("status") == "ok" and any((r.get("bot_errors") or {}).values()) else keep).append(l)
+        if bad:
+            n = len(list(p.parent.glob("errors_*.jsonl")))
+            (p.parent / ("errors_%d.jsonl" % n)).write_text("\n".join(bad) + "\n")
+            p.write_text("\n".join(keep) + ("\n" if keep else ""))
+            print("  %s: %d matches with a bot error or time-out set aside (errors_%d.jsonl), re-running" % (rid + suffix, len(bad), n), flush=True)
+            return True
+    return False
+
+
 def run_unit(mode, unit, hero_dir, arm, rid, build_dir, workers, seeds_only=None):
+    if unit in lib.CONTAINER_UNITS:
+        workers = min(workers, 3)          # coordinator: another operator uses the container
+    _run_unit(mode, unit, hero_dir, arm, rid, build_dir, workers, seeds_only)
+    if rerun_errors(rid):
+        _run_unit(mode, unit, hero_dir, arm, rid, build_dir, workers, seeds_only)
+
+
+def _run_unit(mode, unit, hero_dir, arm, rid, build_dir, workers, seeds_only=None):
     specs = lib.build_specs(mode, unit, hero_dir, arm, build_dir)
     if seeds_only:
         specs = [s for s in specs if s["tag"]["seed"] in seeds_only]

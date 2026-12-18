@@ -799,3 +799,51 @@ Command: not recorded in the note (stopping was done by the operator).
 Seeds: not applicable; finished matches kept, unfinished ones re-run on the same seeds.
 Result: all benches stopped at shutdown on 16 December about 21:08 UTC and resumed on 18 December. The note `format-robustness.md` records the resume for ev8b and ev8c.
 Decision: not stated in note.
+
+## 2026-12-18 eq_cal Q4: last season's tables, veto and calls-only variants (eq-cal-v1.md, Q4; results/experiments/eqcal/q4_*.json)
+Question: does the veto (and the calls-only variant) hold up on last season's tables, ghost and house plus reference?
+Command: `make_jobs.py ARM HERO FAMILY LO HI jobs/NAME.json`; `queue.sh` -> `driver.py` (nice 19, 2 workers, `PYTHONHASHSEED=0`); Q4 resumed on 18 Dec.
+Seeds: 421-440 (20 seeds, one table per seed per family, six rotations).
+Result (BB/100 vs ev6 [95%]): house plus reference veto -5.5 [-14.2, +2.9]; veto_calls -6.3 [-14.9, +2.1] (both FAIL the bar of no variant below -2). Ghost veto +5.0 [-3.9, +14.3]; veto_calls +9.7 [-0.6, +19.4].
+Decision (coordinator): both variants miss the Q4 bar on house plus reference (20 seeds); read as noise after items 2 and 6; `veto` stays in the candidate.
+
+## 2026-12-18 Bettor-frequency diagnosis of vetoed calls (results/experiments/eqcal/diag_bettor.py, diag_bettor.json)
+Question: are the vetoed calls explained by the bettor's frequency band?
+Command: `results/experiments/eqcal/diag_bettor.py`; output `diag_bettor.json` (cuts 0.212 and 0.297; 3,445 calibration rows; minimum n 10).
+Seeds: rival field 421-516 for the bars (diagnosis seeds not recorded in the file).
+Result: no interval figures were given for this diagnosis; the coordinator gave the decision only, and the cut values above are from the file.
+Decision (coordinator): build `eq_cal=veto2` (bettor's frequency band as a table dimension). Bars: rival field seeds 421-516 at least +5 with interval above zero and not more than 2 below `veto`; first-order value of changed decisions not below zero on ghost, house plus reference and rival; match-level Q4 not below -2 on 40 seeds.
+
+## 2026-12-18 Trace of the exploit's belief and three replayed corrections (reraise-belief-trace.md, sections 5 to 7; local)
+Question: would a correction to the exploit's fold belief stop the losing firings without costing last season's kinds?
+Command: `make_trace_bots.py`; `PYTHONHASHSEED=0 .../run_trace.py`, `run_trace5.py`; section 6 and 7 replays on stored records. Run dates and seeds for the replays are not recorded in the note; match counts: last season 8,191, rival 750, sparring families 72 and 36.
+Result (saved BB/100 [95%], point): section 5 (smallest upstream fix, replay): sparring +1.4 [+0.9, +1.9]; last season -1.6 to -5.1. Section 6 (partial pooling): last season -3.27 [-3.46, -3.08] and -1.40 [-1.51, -1.29]; rival -0.26 and -0.02; sparring +1.85 and +1.92 (sparring family 1), +2.17 and +2.38 (family 2). Section 7 (Wilson stop): sparring +0.01 and 0.00; rival +0.04; last season -0.00.
+Decision (coordinator): parked; no further replays on those records; IDEAS E46. (Section 6 verdict in the note: not worth building as specified; section 7: parked.)
+
+## 2026-12-18 Squeezed-pot defence v2, ev5a2 (results/experiments/ev4/ev4_table.txt, "Squeezed-pot rule")
+Question: does the squeezed-pot defence v2 (`ev5a2`) exploit the crude squeezer, cause no harm, and fire on a sensible share of triggers?
+Command: not recorded in the note (table output of the ev4 run).
+Seeds: 701-720; shifted tables 701-710.
+Result: exploit bar PASS (crude squeezer against five ev5a2 -5.3 [-8.1, -2.7]; base hero +17.5 [+11.6, +23.0]; bar at most +10). No-harm PASS (ghost +0.6 [-0.6, +1.9]; house plus reference -0.3 [-1.0, +0.4]; shifted +1.9 [+0.1, +3.7]; none below -2). Firing ratio 0.39 against bar 0.25 FAIL.
+Decision (coordinator): exploit bar and no-harm pass, firing-ratio bar fails (0.39 against 0.25); not waived; one container run on last season's real entries decides (not below -1.0 on both tables and fires not losing against folding).
+
+## 2026-12-18 No-harm units for ev8b and ev8c, seeds 501-520 (results/experiments/ev8/)
+Question: do ev8b and ev8c avoid harm against ev3g on the ghost and house plus reference units?
+Command: `results/experiments/ev8/queue3.sh` (`run_ev8.py --field ghost4` and `--field house5ref --seeds 501-520`, builds ev3g, ev8b, ev8c); `PYTHONHASHSEED=0`. The analysis output file was not found in `results/experiments/ev8/` (only exclusion lists and run logs).
+Seeds: 501-520. Ghost lineups for seed s are those of seed s-480, with deck seed s.
+Result: coordinator-reported (not in a file checked): ghost ev8b minus ev3g +9.9 [5.0, 14.7]; ev8c minus ev3g +5.2 [1.8, 8.5]; ev8b minus ev8c +4.7 [0.6, 8.7]; house plus reference +14.3 [10.5, 17.9], +7.7 [4.7, 10.9], +6.5 [3.3, 9.7] (same order).
+Decision: not stated in the coordinator's message.
+
+## 2026-12-18 Candidate named: ev8b (docs/season2/gate2-plan.md, "Candidate named"; results/gate2/ev8b/lvkeys_replay.json)
+Question: which single build goes to Gate 2?
+Command: `lvkeys_replay.json` (replay; command not recorded in the note).
+Seeds: develop evidence only (seeds as in the rival and ghost units cited in the plan).
+Result: ev8b minus ev8c +6.4 [0.8, 12.4] on the develop rival field; +4.7 [0.6, 8.7] ghost unit; +6.5 [3.3, 9.7] house plus reference. `ev_lvkeys` replay: 21 of 10,405 replies differ.
+Decision (coordinator): candidate is `ev8b` (the rule fixed in the plan, applied on develop evidence).
+
+## 2026-12-18 Gate 2 started on ev8b (docs/season2/gate2-plan.md; started, result pending)
+Question: does ev8b pass Gate 2 (bars G2-1 to G2-7, fixed before any validation match)?
+Command: `tools/gate2/run_gate2.sh results/experiments/ev3/frozen/ev8b`; then `tools.gate2.gate2_report` writes `results/gate2/ev8b/report.md`.
+Seeds: as in the plan's unit table (g24b seeds 1301-1320; other units as in the plan, not copied here).
+Result: pending. The gate's operator writes the result at the end.
+Decision: started on 18 December; complete this entry at the end of the gate.

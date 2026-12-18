@@ -73,3 +73,7 @@ docs/season2/notes/r7_bet_sizing_information.md
 docs/season2/notes/rung-audit-pricing.md
 results/experiments/rungaudit/
 docs/season2/notes/reraise-belief-trace.md
+docs/season2/notes/call-side-pricing.md
+results/experiments/callside/
+docs/season2/notes/preflop-call-pricing.md
+results/experiments/eqcal/callside_*

@@ -21,8 +21,8 @@ def load(rid):
             continue
         for l in p.read_text().splitlines():
             r = json.loads(l)
-            if r.get("status") != "ok":
-                continue
+            if r.get("status") != "ok" or any((r.get("bot_errors") or {}).values()):
+                continue          # a match with an error or time-out is excluded (the driver re-runs it once)
             t = r["spec"]["tag"]
             out[(t.get("scenario"), t["seed"], t["rot"])] = r
     return out
@@ -250,12 +250,24 @@ def report(name):
         ok = t[0] >= 5 and t[1] > 0 and bc <= br
         bars["G2-2"] = ("PASS" if ok else "FAIL", f(t) + ", bust %.3f vs %.3f" % (bc, br))
     L.append("\n## G2-3 Last season's real entries (container bench rc2, seeds 49-72, read from results/runs/rc2_*_dbg_*; not re-run)\n")
-    g3 = external_g23(name)
-    st = []
-    for label, scn, t3, n in g3:
-        L.append("- %s (%s): %s over %d seeds" % (label, scn, f(t3), n))
-        st.append("PENDING" if n < 24 else ("PASS" if t3[0] >= -3 else "FAIL"))
-    bars["G2-3"] = ("PENDING" if "PENDING" in st else ("PASS" if all(s == "PASS" for s in st) else "FAIL"), "; ".join("%s %s" % (g[0], f(g[2])) for g in g3))
+    xp = S2 / "results/gate2" / name / "g23_external.json"
+    if xp.exists():       # entered as reported by the coordinator (container operator's run), with its source
+        x = json.loads(xp.read_text())
+        L.append("Source: " + x["source"])
+        st, parts = [], []
+        for label, k in (("tough table", "tough"), ("soft field", "soft")):
+            e = x[k]
+            L.append("- %s: %+.1f [%+.1f, %+.1f]; bust rate candidate %.3f vs reference %.3f" % (label, e["diff"], e["lo"], e["hi"], e["bust_cand"], e["bust_ref"]))
+            st.append("PASS" if e["diff"] >= -3 else "FAIL")
+            parts.append("%s %+.1f [%+.1f, %+.1f]" % (label, e["diff"], e["lo"], e["hi"]))
+        bars["G2-3"] = ("PASS" if all(s == "PASS" for s in st) else "FAIL", "; ".join(parts) + " (coordinator-reported)")
+    else:
+        g3 = external_g23(name)
+        st = []
+        for label, scn, t3, n in g3:
+            L.append("- %s (%s): %s over %d seeds" % (label, scn, f(t3), n))
+            st.append("PENDING" if n < 24 else ("PASS" if t3[0] >= -3 else "FAIL"))
+        bars["G2-3"] = ("PENDING" if "PENDING" in st else ("PASS" if all(s == "PASS" for s in st) else "FAIL"), "; ".join("%s %s" % (g[0], f(g[2])) for g in g3))
     L.append("\n## G2-4 Mirror\n")
     a = external_g24a(name)
     if a:

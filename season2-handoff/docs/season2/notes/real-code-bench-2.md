@@ -94,3 +94,23 @@ Mean whole-hand net per firing: -529 chips (TOUGH), -733 (SOFT). Hero action at 
 **Bar (not below -3 on each table): PASS on both** (-2.4, -2.3, point estimates; both intervals include 0 and reach below -3).
 
 Twin check, seeds 73-75, plain vs debug, per-hand results of all six seats: TOUGH 18 of 18 identical for both bots. SOFT 14 of 18 for both bots; all differences are in seed 75 (rotations 2-5, first divergence from hand 2 to 143), with no errors. Re-running plain `ev3g` on SOFT seed 75 gave 4 of 6 matches different from the first plain run, so seed 75's lineup is not deterministic by itself; the twin is not the cause (cause in the lineup not traced).
+
+## Builds against `ev3g` on the real entries (seeds 73-96, both tables, container)
+`fcmore.py`, `report_real3.py`, `vs.py`, `sq_value.py`, queue scripts and gz copies in `results/experiments/realcode2/` (`ev8x/`). Hashes equal `frozen.sha256`. Resumed after the shutdown of 16 Dec (4 matches of `ev8c` soft that the kill had failed were re-run). All 14 arms: 144 matches, 0 matches with a time-out or error at any seat after re-run. BB/100 paired by seed [95%]; bust rate in brackets.
+
+| build | TOUGH minus `ev3g` (bust) | SOFT minus `ev3g` (bust) | no harm (>= -3 both) | gain (tough >= +2, interval > 0) |
+|---|---|---|---|---|
+| `ev3g` level | +61.3 (.285) | +69.8 (.229) | | |
+| `ev6` | -4.1 [-9.2, +0.6] (.326) | +0.7 [-4.2, +6.0] (.243) | no | no |
+| `ev4p` | -1.9 [-11.7, +7.2] (.361) | -0.9 [-9.8, +7.5] (.229) | yes | no |
+| `ev7b` | -4.3 [-9.9, +0.9] (.326) | +0.1 [-4.7, +5.0] (.264) | no | no |
+| `ev8a` | -1.0 [-11.0, +9.2] (.354) | +1.9 [-7.9, +11.3] (.208) | yes | no |
+| **`ev8b`** | **+16.5 [+6.4, +26.7]** (.229) | +5.4 [-3.0, +14.3] (.194) | yes | **yes** |
+| **`ev8c`** | **+11.2 [+2.0, +20.2]** (.194) | +6.5 [+0.4, +13.0] (.181) | yes | **yes** |
+| `ev5a2` | -1.5 [-4.2, +0.8] (.292) | -1.7 [-4.6, +0.5] (.243) | yes | no |
+
+`ev8b` minus `ev8c`: tough +5.3 [-4.7, +16.0], soft -1.2 [-7.8, +6.2]. `ev8a` on the forecast develop field: +9.9 [+1.7, +18.6], bust .528 (level +24.4).
+
+`eq_cal` per 100 hero hands, triggers / decisions changed: `ev8b` tough 3.56 / 1.29 (call .66/.23, raise .20/.01, bet 2.56/1.00, river hu .14/.05); `ev8b` soft 2.21 / 0.63; `ev8c` tough 3.30 / 1.13, soft 2.41 / 0.76.
+
+Squeeze defence (`ev4sq`) fires per 100 and value per fire over folding (net + chips already in): v1 (`ev5a`, `ev6`) tough 0.23, -312 / -296 chips; soft 0.13, -517 / -486. `ev5a2` (v2): tough 0.11, +178; soft 0.05, -47. Bar for `ev5a2` (not below -1.0 at the point on both tables, per-fire value not negative): **fail** (-1.5, -1.7; soft per-fire -47). In `ev6` the squeeze fires cost about -0.7 BB/100 of its -4.1 tough difference (raw net, no counterfactual).

@@ -13,3 +13,4 @@ $B --debug --flags "$F,eq_cal=veto" --name ev8b_debug
 $B --flags "ev_def3=v2,ev_hold=v2,ev_reraise=v12,ev_rr4=min:ind,ev_rr4_sq=on,ev_steal=on,guard_can_raise=on,stack_from_game=on,eq_cal=veto" --name ev8c
 $B --debug --flags "ev_def3=v2,ev_hold=v2,ev_reraise=v12,ev_rr4=min:ind,ev_rr4_sq=on,ev_steal=on,guard_can_raise=on,stack_from_game=on,eq_cal=veto" --name ev8c_debug
 $B --flags "eq_cal=veto,ev_hold=v2,ev_reraise=v12,ev_rr4=min:ind,ev_rr4_sq=on,ev_steal=on,guard_can_raise=on,stack_from_game=on" --name ev6q_veto_check
+# ev8d: nice -n 19 .venv/bin/python tools/bundle.py --live-model --flags ev_def3=v2,ev_hold=v2,ev_reraise=v13p,ev_rr4=min:ind:c,ev_rr4_sq=on,ev_steal=v3,ev_lvkeys=on,guard_can_raise=on,stack_from_game=on,eq_cal=veto_calls --name ev8d (and --debug)

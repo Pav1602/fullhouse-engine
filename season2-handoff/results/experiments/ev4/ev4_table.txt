@@ -55,19 +55,19 @@ C5  counters of the corrected rules, hero, per 100 hero hands (count)   and each
   ev4p  mirrors   rr.v13 17.22 (16787)  rr.v13.newfire 0.98 (954)  rr.v13.newhold 0.02 (22)  rr.lv 17.30 (16866)  rr.pool 17.22 (16787)  rr.pool.obs 11.97 (11676)  st.v3 31.97 (31174)  st.v3.newfire 1.72 (1677)  st.v3.newhold 1.90 (1852)  st.v3.split 54.82 (53457)  r4.c 15.52 (15131)  r4.c.allin 0.90 (878)  r4.c.capped 0.37 (365)  r4.c.newfire 0.28 (269)  rr.fired 8.47 (8257)  st.fired 3.28 (3199)  r4.fired 7.88 (7688)
         C5 counters PASS
   each correction alone, minus ev3g (house and ghost tables seeds 701-710, reference table seeds 701-720):
-  ev4a  ev_reraise=v13     house pending | reference pending | ghost pending
-  ev4b  ev_steal=v3        house pending | reference pending | ghost pending
-  ev4c  ev_rr4=min:ind:c   house pending | reference pending | ghost pending
+  ev4a  ev_reraise=v13     house 1.6 [-3.6, 7.2] (50 clusters) | reference -0.6 [-8.5, 7.8] (20 clusters) | ghost 4.2 [-1.2, 9.5] (40 clusters)
+  ev4b  ev_steal=v3        house pending | reference -2.9 [-10.6, 4.9] (20 clusters) | ghost -3.5 [-10.6, 2.8] (8 clusters, ARM NOT FINISHED: 40 expected)
+  ev4c  ev_rr4=min:ind:c   house pending | reference 7.2 [0.9, 14.7] (20 clusters) | ghost pending
 
 Squeezed-pot rule (ev_rr4_sq): ev5a2 = v2 (the engine's weight), ev5a2m = v2m (the measured prior total); seeds 701-720, shifted tables 701-710
   ev5a2  H1 crude squeezer minus base hero: against five ev3g 17.5 [11.6, 23.0] (20 clusters) -> against five ev5a2 -5.3 [-8.1, -2.7] (20 clusters)   (bar: at most +10)  PASS
          the five copies against the crude squeezer, per 100 of their hands: ev4sq.trig 1.58 (2764)  ev4sq.v2 1.38 (2417)  ev4sq.fired 0.94 (1652)  ev4sq.held_rule 0.44 (765)  ev4sq.v2.held_x 0.10 (170)
-         minus ev3g: ghost pooled 0.6 [-0.6, 1.9] (80 clusters) | house + reference -0.3 [-1.0, 0.4] (120 clusters) | shifted pooled 2.2 [-0.3, 4.8] (40 clusters, ARM NOT FINISHED: 120 expected)   (bars: none below -2)
-         no harm pending
+         minus ev3g: ghost pooled 0.6 [-0.6, 1.9] (80 clusters) | house + reference -0.3 [-1.0, 0.4] (120 clusters) | shifted pooled 1.9 [0.1, 3.7] (120 clusters)   (bars: none below -2)
+         no harm PASS
          ghost tables, hero fires per 100 hands: ev5a2 0.082 (135 of 500 triggers; 115 held because x <= C0) | v1 (ev5a, stored arm d_ev5a, seeds 101-120) 0.208 (324 of 500 triggers) | ratio 0.39   (bar: at most 0.25)  FAIL
          house     hero per 100 hands: ev4sq.trig 0.164 (325)  ev4sq.v2 0.149 (295)  ev4sq.fired 0.039 (78)  ev4sq.held_rule 0.109 (217)  ev4sq.v2.held_x 0.018 (35)
          reference hero per 100 hands: ev4sq.trig 0.004 (1)  ev4sq.v2 0.004 (1)  ev4sq.held_rule 0.004 (1)
-         shifted   hero per 100 hands: ev4sq.trig 0.586 (450)  ev4sq.v2 0.544 (418)  ev4sq.fired 0.211 (162)  ev4sq.held_rule 0.333 (256)  ev4sq.v2.held_x 0.072 (55)
+         shifted   hero per 100 hands: ev4sq.trig 0.811 (1692)  ev4sq.v2 0.742 (1547)  ev4sq.fired 0.305 (637)  ev4sq.held_rule 0.436 (910)  ev4sq.v2.held_x 0.058 (120)
   ev5a2m H1 crude squeezer minus base hero: against five ev3g 17.5 [11.6, 23.0] (20 clusters) -> against five ev5a2m -7.3 [-10.4, -4.5] (20 clusters)   (bar: at most +10)  PASS
          the five copies against the crude squeezer, per 100 of their hands: ev4sq.trig 1.62 (2810)  ev4sq.v2 1.42 (2476)  ev4sq.fired 1.04 (1804)  ev4sq.held_rule 0.39 (672)  ev4sq.v2.held_x 0.02 (28)
          minus ev3g: ghost pooled 0.7 [-0.8, 2.2] (80 clusters) | house + reference pending | shifted pooled pending   (bars: none below -2)

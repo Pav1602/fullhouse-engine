@@ -1,0 +1,3 @@
+jobs/q3v2_veto2.json
+jobs/q4_veto2_ghost.json
+jobs/q4_veto2_house.json
