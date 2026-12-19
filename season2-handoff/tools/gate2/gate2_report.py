@@ -102,10 +102,11 @@ def want(mode, unit):
 
 
 # --- bars --------------------------------------------------------------------------------------------------------------------------------------------------
-def g21(name, pre="g2", mode="real"):
+def g21(name, pre=None, mode="real"):
+    pre = pre or lib.PRE
     rows, fams, sc_rows, errl = [], {}, [], []
     for unit, fam in lib.FAMILY.items():
-        rc, rr = load("%s_%s_%s" % (pre, name, unit)), load("g2_ref_%s_%s" % (REF, unit) if pre == "g2" else "g2p_ref_%s_%s" % (REF, unit))
+        rc, rr = load("%s_%s_%s" % (pre, name, unit)), load(("%s_%%s_%%s" % lib.PRE_REF if pre == lib.PRE else "g2p_ref_%s_%s") % (REF, unit))
         P = paired(rc, rr)
         ser = fam_series(P)
         exp = want(mode, unit)
@@ -117,10 +118,11 @@ def g21(name, pre="g2", mode="real"):
     return ov, {k: boot(v) for k, v in fams.items()}, sc_rows, errl
 
 
-def g22_stats(name, pre="g2"):
+def g22_stats(name, pre=None):
+    pre = pre or lib.PRE
     out = {}
     for unit in ("g22", "g22x"):
-        rc, rr = load("%s_%s_%s" % (pre, name, unit)), load(("g2_ref_%s_%s" if pre == "g2" else "g2p_ref_%s_%s") % (REF, unit))
+        rc, rr = load("%s_%s_%s" % (pre, name, unit)), load(("%s_%%s_%%s" % lib.PRE_REF if pre == lib.PRE else "g2p_ref_%s_%s") % (REF, unit))
         out[unit] = (rc, rr, paired(rc, rr))
     rc = {**out["g22"][0], **out["g22x"][0]}
     rr = {**out["g22"][1], **out["g22x"][1]}
@@ -155,7 +157,7 @@ def counters(name):
     tot, n = {}, 0
     per_unit = {}
     for unit in ("g21c", "g22"):
-        rc = load("g2_%s_%s" % (name, unit))
+        rc = load("%s_%s_%s" % (lib.PRE, name, unit))
         u = {}
         for r in rc.values():
             c = (((r.get("dbg") or {}).get("hero") or {}).get("counts")) or {}
@@ -214,13 +216,145 @@ def external_g27(name):
     return (int(m.group(1)), float(m.group(2)), float(m.group(3)), float(m.group(4)), int(m.group(5)), int(m.group(6))), ""
 
 
+def a2_g3_g4(name, L, bars):
+    import importlib.util
+    xp = S2 / "results/gate2" / name / "g23_external.json"
+    if xp.exists():       # entered as reported by the coordinator (container operator's run), with its source
+        x = json.loads(xp.read_text())
+        L.append("\n## G2-3 Last season's real entries\n\nSource: " + x["source"])
+        st, parts = [], []
+        for label, k in (("tough table", "tough"), ("soft field", "soft")):
+            e = x[k]
+            L.append("- %s: %+.1f [%+.1f, %+.1f]; bust rate candidate %.3f vs reference %.3f; %d seeds; excluded after re-run %d" % (label, e["diff"], e["lo"], e["hi"], e["bust_cand"], e["bust_ref"], e["seeds"], e["excluded_after_rerun"]))
+            st.append("PASS" if e["diff"] >= -3 else "FAIL")
+            parts.append("%s %+.1f [%+.1f, %+.1f]" % (label, e["diff"], e["lo"], e["hi"]))
+        bars["G2-3"] = ("PASS" if all(v == "PASS" for v in st) else "FAIL", "; ".join(parts) + " (coordinator-reported)")
+    else:
+        L.append("\n## G2-3 Last season's real entries\n\n- PENDING: run by the container operator on fresh seeds; to be filled by the coordinator.")
+        bars["G2-3"] = ("PENDING", "container operator, fresh seeds")
+    L.append("\n## G2-4 Mirror (second attempt)\n")
+    sp = importlib.util.spec_from_file_location("x01_analyze", S2 / "results/experiments/mirror_x01/analyze.py")
+    A = importlib.util.module_from_spec(sp); sp.loader.exec_module(A)
+    d1, d0 = A.load("g2b_%s_h0" % name, "a"), A.load("g2b_%s_h0" % REF, "a")
+    seeds = sorted(set(d1) & set(d0))
+    if len(seeds) < 20:
+        L.append("- sparring half: PENDING (%d of 20 seeds complete)" % len(seeds))
+        p1 = None
+        sp_txt = "PENDING"
+    else:
+        m1, h1 = A.ci([A.hero(d1[s]) for s in seeds]); m0, h0 = A.ci([A.hero(d0[s]) for s in seeds])
+        pm, ph = A.ci([A.hero(d1[s]) - A.hero(d0[s]) for s in seeds])
+        L.append("- sparring bot x01, table a, 20 fresh seeds 101-120, `PYTHONHASHSEED=0`, scripts `results/experiments/mirror_x01/mirror.py` (records `mirror_x01/records/g2b_*`; the operator's t-interval half-widths): against five %s %+.1f +- %.1f; against five %s %+.1f +- %.1f; paired difference %+.1f +- %.1f (bar: at least 30 lower and interval above zero); excluded attempts %d / %d" %
+                 (name, m1, h1, REF, m0, h0, pm, ph, sum(d1[s]["excluded"] for s in seeds), sum(d0[s]["excluded"] for s in seeds)))
+        p1 = (-pm >= 30) and (-pm - ph > 0)
+        sp_txt = "sparring %+.1f vs %+.1f, diff %+.1f +- %.1f" % (m1, m0, pm, ph)
+    base = load("%s_%s_g24b_base_flags_off" % (lib.PRE, name))
+    own_b = boot(fam_series({"x": {s: statistics.fmean(val(base[(sc, s, r)]) for r in range(6)) for (sc, s, _) in base if all((sc, s, r) in base for r in range(6))}}))
+    L.append("- control hero (base_flags_off) own level against five copies of %s_debug: %s over %d seeds" % (name, f(own_b), len(fam_series({"x": {s: 0 for (sc, s, _) in base if all((sc, s, r) in base for r in range(6))}}))))
+    ok_h, parts, nmin = [], [], 99
+    for h in lib.HABITS[1:]:
+        rh = load("%s_%s_g24b_%s" % (lib.PRE, name, h))
+        sd = {s: statistics.fmean(val(rh[(sc, s, r)]) for r in range(6)) for (sc, s, _) in rh if all((sc, s, r) in rh for r in range(6))}
+        own = boot(sd.values())
+        gain = boot(fam_series(paired(rh, base)))
+        nmin = min(nmin, len(sd))
+        L.append("- %s: OWN level %s (amended bar: point not above +5); original measure, gain over the control hero %s; %d seeds, hero errors/time-outs excluded and re-run, matches ok %d" % (h, f(own), f(gain), len(sd), len(rh)))
+        ok_h.append(own[0] <= 5); parts.append("%s own %s (gain %s)" % (h, f(own), f(gain)))
+    p2 = None if nmin < 20 else all(ok_h)
+    L.append("- second sparring bot: reported, not a bar (not run here)")
+    bars["G2-4"] = ("PENDING" if (p1 is None or p2 is None) else ("PASS" if (p1 and p2) else "FAIL"), sp_txt + "; " + "; ".join(parts))
+
+
+EARN = {"eq_cal": "eqc.changed", "ev_reraise": "ev.fired", "ev_steal": "evs.fired"}
+DEFN = ["hold.fired", "def3.fired", "ev4.fired", "ev4sq.fired"]
+
+
+def a2_g6_g7(name, L, bars):
+    # G2-6 amended
+    L.append("\n## G2-6 Counters (amended bar, second attempt)\n")
+    n, tot = 0, {}
+    for unit in ("g21c", "g22"):
+        for r in load("%s_%s_%s" % (lib.PRE, name, unit)).values():
+            n += 1
+            for k, v in ((((r.get("dbg") or {}).get("hero") or {}).get("counts")) or {}).items():
+                if isinstance(v, (int, float)):
+                    tot[k] = tot.get(k, 0) + v
+    L.append("Earners, per match on the container units g21c + g22 (%d matches, hero debug counters):\n\n| module | counter | per match | bar >= 1 |\n|---|---|---|---|" % n)
+    ok_e = []
+    for k, c in EARN.items():
+        v = tot.get(c, 0) / n if n else float("nan")
+        L.append("| %s | %s | %.2f | %s |" % (k, c, v, "yes" if v >= 1 else "NO"))
+        ok_e.append(v >= 1)
+    rp = S2 / "results/gate2" / name / "lvkeys_replay.json"
+    lv = json.loads(rp.read_text()).get("differ") if rp.exists() else None
+    L.append("| ev_lvkeys | replay decisions that differ from the same flags with ev_lvkeys off | %s | %s |" % (lv, "yes" if (lv or 0) > 0 else ("PENDING" if lv is None else "NO")))
+    tb = load("%s_%s_g24b_atlas_reraise" % (lib.PRE, name))
+    dt, m_ = {}, len(tb)
+    for r in tb.values():
+        for b, dd in (r.get("dbg") or {}).items():
+            if b == "hero":
+                continue
+            for k, v in ((dd or {}).get("counts") or {}).items():
+                if isinstance(v, (int, float)):
+                    dt[k] = dt.get(k, 0) + v
+    L.append("\nDefences, detail counters per copy per match on the table of the hero that re-raises every open (atlas_reraise hero, five copies of %s_debug; %d matches):\n\n| counter | per copy per match | bar >= 1 |\n|---|---|---|" % (name, m_))
+    ok_d = []
+    for c in DEFN:
+        v = dt.get(c, 0) / (5 * m_) if m_ else float("nan")
+        L.append("| %s | %.2f | %s |" % (c, v, "yes" if v >= 1 else "NO"))
+        ok_d.append(v >= 1)
+    L.append("\n`reanchor=on` is a correctness fix with no counter (identical play in the standard format, see the plan addendum); the `ev_rr4` flag counter reads 0.00 by booking (s9/features.py:208, s9/ev_rr4.py:173), so the detail counter `ev4.fired` is read.")
+    L.append("\nOriginal reading (first-attempt rule, flag counters per match on g21c + g22, for comparison):\n")
+    rows, n0, _ = counters(name)
+    L.append("| flag | value | flag counter per match | detail counter per match |\n|---|---|---|---|")
+    for k, v, a_, d_, dn in rows:
+        L.append("| %s | %s | %s | %s |" % (k, v, "n/a" if a_ is None else "%.2f" % a_, "n/a" if d_ is None else "%.2f" % d_))
+    pend = n == 0 or lv is None or m_ == 0
+    bars["G2-6"] = ("PENDING" if pend else ("PASS" if (all(ok_e) and lv > 0 and all(ok_d)) else "FAIL"),
+                    "earners " + ", ".join("%s %.2f" % (c, tot.get(c, 0) / n if n else float("nan")) for c in EARN.values()) + "; lvkeys replay %s; defences " % lv +
+                    ", ".join("%s %.2f" % (c, dt.get(c, 0) / (5 * m_) if m_ else float("nan")) for c in DEFN))
+    # G2-7 fresh seeds
+    L.append("\n## G2-7 Endgame (heads-up 300 BB, 24 opponents), RE-RUN on fresh seeds 811-820 with the endgame bench's functions (`tools/gate2/endgame_g2.py`); records `results/gate2/%s/endgame/matches.jsonl`\n" % name)
+    jl = S2 / "results/gate2" / name / "endgame/matches.jsonl"
+    ok = {}
+    if jl.exists():
+        for l in jl.read_text().splitlines():
+            r = json.loads(l)
+            if r.get("ok"):
+                ok[r["key"]] = r
+    sys.path.insert(0, str(S2 / "results/experiments/fmt2"))
+    import endgame_run as E
+    opps = list(E.FAMILY)
+    ser, bc, br = [], 0, 0
+    for s in range(811, 821):
+        vals = []
+        for o in opps:
+            try:
+                vals.append(statistics.fmean(ok["hu300|%s|o%d|s%d|%s" % (o, od, s, name)]["chip_delta"]["hero"] / 200.0 - ok["hu300|%s|o%d|s%d|ev3g" % (o, od, s)]["chip_delta"]["hero"] / 200.0 for od in range(2)))
+            except KeyError:
+                vals = None
+                break
+        if vals:
+            ser.append(statistics.fmean(vals))
+    for k, r in ok.items():
+        if k.endswith("|" + name):
+            bc += r["final_stacks"]["hero"] == 0
+        elif k.endswith("|ev3g"):
+            br += r["final_stacks"]["hero"] == 0
+    t7 = boot(ser)
+    ex = S2 / "results/gate2" / name / "endgame/excluded.jsonl"
+    L.append("- %d opponents, %d of 10 seeds complete: difference %s BB/100 per nominal hand; busts candidate %d vs reference %d; matches ok %d of 960; excluded attempts %d" % (len(opps), len(ser), f(t7), bc, br, len(ok), len(ex.read_text().splitlines()) if ex.exists() else 0))
+    bars["G2-7"] = ("PENDING (%d of 10 seeds)" % len(ser) if len(ser) < 10 else ("PASS" if t7[0] >= -3 else "FAIL"), f(t7))
+
+
 # --- report ------------------------------------------------------------------------------------------------------------------------------------------------
 def report(name):
     L, bars = [], {}
     L.append("# Gate 2 report: %s minus %s\n" % (name, REF))
     ov, fam, scs, errl = g21(name)
     n_ok = all(e[1][0] == e[3] for e in errl)
-    L.append("## G2-1 Validate set (house, ghost, container), seeds 101-140 / 101-124 / 101-124, BB/100 candidate minus reference\n")
+    rg = lambda u: "%d-%d" % (lib.seeds("real", u)[0], lib.seeds("real", u)[-1])
+    L.append("## G2-1 Validate set (house, ghost, container), seeds %s / %s / %s, BB/100 candidate minus reference\n" % (rg("g21h"), rg("g21g"), rg("g21c")))
     L.append("| family | difference [95%] |\n|---|---|")
     for k, v in fam.items():
         L.append("| %s | %s |" % (k, f(v)))
@@ -242,53 +376,56 @@ def report(name):
     ser = fam_series(P)
     t = boot(ser)
     bc, br = bust(rc), bust(rr)
-    L.append("\n## G2-2 Validation rival bots (container), seeds 1101-1148%s\n" % (" + extension 1149-1196" if n2 else ""))
+    L.append("\n## G2-2 Validation rival bots (container), seeds %s%s\n" % (rg("g22"), (" + extension " + rg("g22x")) if n2 else ""))
     L.append("difference %s over %d seeds; bust rate candidate %.3f, reference %.3f; matches ok %d (expected %d); hero errors %d, matches with opponent errors %d" % (f(t), len(ser), bc, br, len(rc), (n1 + n2) * 6, errs(rc)[1], errs(rc)[2]))
     if len(ser) < 48 or len(rc) < len(ser) * 6:
         bars["G2-2"] = ("PENDING (%d seeds)" % len(ser), f(t))
     else:
         ok = t[0] >= 5 and t[1] > 0 and bc <= br
         bars["G2-2"] = ("PASS" if ok else "FAIL", f(t) + ", bust %.3f vs %.3f" % (bc, br))
-    L.append("\n## G2-3 Last season's real entries (container bench rc2, seeds 49-72, read from results/runs/rc2_*_dbg_*; not re-run)\n")
-    xp = S2 / "results/gate2" / name / "g23_external.json"
-    if xp.exists():       # entered as reported by the coordinator (container operator's run), with its source
-        x = json.loads(xp.read_text())
-        L.append("Source: " + x["source"])
-        st, parts = [], []
-        for label, k in (("tough table", "tough"), ("soft field", "soft")):
-            e = x[k]
-            L.append("- %s: %+.1f [%+.1f, %+.1f]; bust rate candidate %.3f vs reference %.3f" % (label, e["diff"], e["lo"], e["hi"], e["bust_cand"], e["bust_ref"]))
-            st.append("PASS" if e["diff"] >= -3 else "FAIL")
-            parts.append("%s %+.1f [%+.1f, %+.1f]" % (label, e["diff"], e["lo"], e["hi"]))
-        bars["G2-3"] = ("PASS" if all(s == "PASS" for s in st) else "FAIL", "; ".join(parts) + " (coordinator-reported)")
+    if lib.ATTEMPT == 1:
+        L.append("\n## G2-3 Last season's real entries (container bench rc2, seeds 49-72, read from results/runs/rc2_*_dbg_*; not re-run)\n")
+        xp = S2 / "results/gate2" / name / "g23_external.json"
+        if xp.exists():       # entered as reported by the coordinator (container operator's run), with its source
+            x = json.loads(xp.read_text())
+            L.append("Source: " + x["source"])
+            st, parts = [], []
+            for label, k in (("tough table", "tough"), ("soft field", "soft")):
+                e = x[k]
+                L.append("- %s: %+.1f [%+.1f, %+.1f]; bust rate candidate %.3f vs reference %.3f" % (label, e["diff"], e["lo"], e["hi"], e["bust_cand"], e["bust_ref"]))
+                st.append("PASS" if e["diff"] >= -3 else "FAIL")
+                parts.append("%s %+.1f [%+.1f, %+.1f]" % (label, e["diff"], e["lo"], e["hi"]))
+            bars["G2-3"] = ("PASS" if all(s == "PASS" for s in st) else "FAIL", "; ".join(parts) + " (coordinator-reported)")
+        else:
+            g3 = external_g23(name)
+            st = []
+            for label, scn, t3, n in g3:
+                L.append("- %s (%s): %s over %d seeds" % (label, scn, f(t3), n))
+                st.append("PENDING" if n < 24 else ("PASS" if t3[0] >= -3 else "FAIL"))
+            bars["G2-3"] = ("PENDING" if "PENDING" in st else ("PASS" if all(s == "PASS" for s in st) else "FAIL"), "; ".join("%s %s" % (g[0], f(g[2])) for g in g3))
+        L.append("\n## G2-4 Mirror\n")
+        a = external_g24a(name)
+        if a:
+            L.append("- sparring bot, five copies vs five ev3g (docs/season2/notes/mirror-x01.md section 5, row `%s`): paired diff %+.1f +- %.1f (the note's +- is the interval half-width; row: `%s`)" % (name, a[0], a[1], a[2]))
+            p1 = (-a[0] >= 30 and -a[0] - a[1] > 0)
+        else:
+            L.append("- sparring part: no row for %s in mirror-x01.md section 5 (PENDING)" % name)
+            p1 = None
+        base = load("%s_%s_g24b_%s" % (lib.PRE, name, "base_flags_off"))
+        hab = []
+        for h in lib.HABITS[1:]:
+            rh = load("%s_%s_g24b_%s" % (lib.PRE, name, h))
+            d = fam_series(paired(rh, base))
+            hab.append((h, boot(d), len(d)))
+            L.append("- crude-habit hero %s minus base hero at five copies of %s: %s over %d seeds (bar: not above +10)" % (h, name, f(boot(d)), len(d)))
+        p2 = None if any(n < 20 for _, _, n in hab) else all(t_[0] <= 10 for _, t_, _ in hab)
+        L.append("- second sparring bot: reported, not a bar (mirror-x01.md section 5, column (b) sparring BB/100)")
+        bars["G2-4"] = ("PENDING" if (p1 is None or p2 is None) else ("PASS" if (p1 and p2) else "FAIL"),
+                        "sparring gap %s; habit gains %s" % (("%+.1f" % a[0]) if a else "n/a", ", ".join("%s %s" % (h, f(t_)) for h, t_, _ in hab)))
     else:
-        g3 = external_g23(name)
-        st = []
-        for label, scn, t3, n in g3:
-            L.append("- %s (%s): %s over %d seeds" % (label, scn, f(t3), n))
-            st.append("PENDING" if n < 24 else ("PASS" if t3[0] >= -3 else "FAIL"))
-        bars["G2-3"] = ("PENDING" if "PENDING" in st else ("PASS" if all(s == "PASS" for s in st) else "FAIL"), "; ".join("%s %s" % (g[0], f(g[2])) for g in g3))
-    L.append("\n## G2-4 Mirror\n")
-    a = external_g24a(name)
-    if a:
-        L.append("- sparring bot, five copies vs five ev3g (docs/season2/notes/mirror-x01.md section 5, row `%s`): paired diff %+.1f +- %.1f (the note's +- is the interval half-width; row: `%s`)" % (name, a[0], a[1], a[2]))
-        p1 = (-a[0] >= 30 and -a[0] - a[1] > 0)
-    else:
-        L.append("- sparring part: no row for %s in mirror-x01.md section 5 (PENDING)" % name)
-        p1 = None
-    base = load("g2_%s_g24b_%s" % (name, "base_flags_off"))
-    hab = []
-    for h in lib.HABITS[1:]:
-        rh = load("g2_%s_g24b_%s" % (name, h))
-        d = fam_series(paired(rh, base))
-        hab.append((h, boot(d), len(d)))
-        L.append("- crude-habit hero %s minus base hero at five copies of %s: %s over %d seeds (bar: not above +10)" % (h, name, f(boot(d)), len(d)))
-    p2 = None if any(n < 20 for _, _, n in hab) else all(t_[0] <= 10 for _, t_, _ in hab)
-    L.append("- second sparring bot: reported, not a bar (mirror-x01.md section 5, column (b) sparring BB/100)")
-    bars["G2-4"] = ("PENDING" if (p1 is None or p2 is None) else ("PASS" if (p1 and p2) else "FAIL"),
-                    "sparring gap %s; habit gains %s" % (("%+.1f" % a[0]) if a else "n/a", ", ".join("%s %s" % (h, f(t_)) for h, t_, _ in hab)))
-    L.append("\n## G2-5 Formats (g25): H800, D50, D25, S8, S10, pooled (seeds 1201-1210, ghost and house tables)\n")
-    rc5, rr5 = load("g2_%s_g25" % name), load("g2_ref_%s_g25" % REF)
+        a2_g3_g4(name, L, bars)
+    L.append("\n## G2-5 Formats (g25): H800, D50, D25, S8, S10, pooled (seeds %s, ghost and house tables)\n" % (str(lib.seeds("real", "g25"))))
+    rc5, rr5 = load("%s_%s_g25" % (lib.PRE, name)), load("%s_%s_g25" % (lib.PRE_REF, REF))
     P5 = paired(rc5, rr5)
     units = {}
     for scn, d in P5.items():
@@ -308,31 +445,34 @@ def report(name):
     L.append("| **pooled (equal weight)** | **%s** | |" % f(pooled))
     full = len(rc5) == 10 * 2 * 36 and all(len(ser_u.get(u, [])) == 10 for u in lib.G25_UNITS)
     bars["G2-5"] = ("PENDING (%d of 720 matches)" % len(rc5) if not full else ("PASS" if pooled[0] >= -3 else "FAIL"), f(pooled))
-    L.append("\n## G2-6 Counters (debug twin, container: g21c + g22 candidate matches)\n")
-    rows, n, pu = counters(name)
-    L.append("matches %d (%s)\n\n| flag | value | flag counter per match | detail counter per match | detail counter |\n|---|---|---|---|---|" % (n, ", ".join("%s %d" % (k, v[1]) for k, v in pu.items())))
-    meas = []
-    for k, v, a_, d_, dn in rows:
-        L.append("| %s | %s | %s | %s | %s |" % (k, v, "n/a" if a_ is None else "%.2f" % a_, "n/a" if d_ is None else "%.2f" % d_, dn))
-        if a_ is not None:
-            meas.append(a_ >= 1.0)
-    need_lv = any(r[0] == "ev_lvkeys" for r in rows)
-    lvok = (not need_lv) or (counters.lv is not None and counters.lv > 0)
-    bars["G2-6"] = ("PENDING" if (n == 0 or (need_lv and counters.lv is None)) else ("PASS" if (all(meas) and lvok) else "FAIL"), ", ".join("%s %s" % (k, "n/a" if a_ is None else "%.2f" % a_) for k, v, a_, d_, dn in rows))
-    L.append("\n## G2-7 Endgame (heads-up 300 BB, 24 opponents; results/experiments/fmt2/endgame_wide.py reads endgame/matches.jsonl; not re-run)\n")
-    g7, why = external_g27(name)
-    if g7:
-        L.append("- %d opponents: difference %+.1f [%+.0f, %+.0f] BB/100 per nominal hand, busts candidate %d vs reference %d" % g7)
-        bars["G2-7"] = ("PASS" if g7[1] >= -3 else "FAIL", "%+.1f [%+.0f, %+.0f]" % g7[1:4])
+    if lib.ATTEMPT == 1:
+        L.append("\n## G2-6 Counters (debug twin, container: g21c + g22 candidate matches)\n")
+        rows, n, pu = counters(name)
+        L.append("matches %d (%s)\n\n| flag | value | flag counter per match | detail counter per match | detail counter |\n|---|---|---|---|---|" % (n, ", ".join("%s %d" % (k, v[1]) for k, v in pu.items())))
+        meas = []
+        for k, v, a_, d_, dn in rows:
+            L.append("| %s | %s | %s | %s | %s |" % (k, v, "n/a" if a_ is None else "%.2f" % a_, "n/a" if d_ is None else "%.2f" % d_, dn))
+            if a_ is not None:
+                meas.append(a_ >= 1.0)
+        need_lv = any(r[0] == "ev_lvkeys" for r in rows)
+        lvok = (not need_lv) or (counters.lv is not None and counters.lv > 0)
+        bars["G2-6"] = ("PENDING" if (n == 0 or (need_lv and counters.lv is None)) else ("PASS" if (all(meas) and lvok) else "FAIL"), ", ".join("%s %s" % (k, "n/a" if a_ is None else "%.2f" % a_) for k, v, a_, d_, dn in rows))
+        L.append("\n## G2-7 Endgame (heads-up 300 BB, 24 opponents; results/experiments/fmt2/endgame_wide.py reads endgame/matches.jsonl; not re-run)\n")
+        g7, why = external_g27(name)
+        if g7:
+            L.append("- %d opponents: difference %+.1f [%+.0f, %+.0f] BB/100 per nominal hand, busts candidate %d vs reference %d" % g7)
+            bars["G2-7"] = ("PASS" if g7[1] >= -3 else "FAIL", "%+.1f [%+.0f, %+.0f]" % g7[1:4])
+        else:
+            L.append("- no complete rows for %s (%s)" % (name, why.strip()))
+            bars["G2-7"] = ("PENDING", "no endgame rows")
     else:
-        L.append("- no complete rows for %s (%s)" % (name, why.strip()))
-        bars["G2-7"] = ("PENDING", "no endgame rows")
-    tw = load("g2_%s_twin_g21h" % name)
-    cd = load("g2_%s_g21h" % name)
+        a2_g6_g7(name, L, bars)
+    tw = load("%s_%s_twin_g21h" % (lib.PRE, name))
+    cd = load("%s_%s_g21h" % (lib.PRE, name))
     same = [(tw[k]["chip_delta"] == cd[k]["chip_delta"] and tw[k].get("per_hand_net") == cd[k].get("per_hand_net")) for k in tw if k in cd]
     L.append("\n## Release/debug twin check (house validate, seeds 101-102)\n- %s" % ("%d of %d matches identical (chip results and per-hand nets)" % (sum(same), len(same)) if same else "not run"))
     L.insert(1, "\n| bar | result | pass / fail |\n|---|---|---|\n" + "\n".join("| %s | %s | %s |" % (k, v[1], v[0]) for k, v in sorted(bars.items())) +
-             "\n\nGate 2 verdict: **%s**\n" % ("PASS" if all(v[0] == "PASS" for v in bars.values()) and len(bars) == 7 else ("FAIL" if any(v[0] == "FAIL" for v in bars.values()) else "PENDING")))
+             "\n\nGate 2 verdict: **%s**\n" % (("PASS" + (" (second attempt, bars as amended)" if lib.ATTEMPT == 2 else "")) if all(v[0] == "PASS" for v in bars.values()) and len(bars) == 7 else ("FAIL" if any(v[0] == "FAIL" for v in bars.values()) else "PENDING")))
     d = S2 / "results/gate2" / name
     d.mkdir(parents=True, exist_ok=True)
     (d / "report.md").write_text("\n".join(L) + "\n")

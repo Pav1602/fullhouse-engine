@@ -268,3 +268,21 @@ Putting the older steal rule back lost on all three units, so the candidate's ru
 Guneet's three ideas were run. An own-range audit tool is being built. A bench with fresh stacks every hand is built. Its first reading is bad for both builds (`ev3g` -44.6, `ev8b` -9.6), and `ev8b` is far ahead of `ev3g` (+35.0). It showed that our tracker skips nearly every hand in that mode, so a fix, `ev8t`, is being built. The stack-value idea was rejected.
 
 Still true: the repository is public, so the final build should stay out of it. Next: the second attempt at Gate 2 on fresh seeds.
+
+## 19 December
+
+For a reader who was away: since the evening of 18 December, the tracker was fixed, Gate 2 was passed, four ideas were dropped, and a new round started.
+
+**Tracker fix.** Guneet's fresh-stacks bench showed that our opponent tracker lost track of almost every hand when stacks do not carry over. A one-flag fix, `reanchor`, makes the new build `ev8t` track all 400 hands. In the standard format `ev8t` plays exactly like `ev8b`: no decision differs. In the fresh-stacks format it is far better (+27.2 against -9.6 on first test; +29.0 on the full rival field).
+
+**Second attempt at Gate 2.** Before any new match, the plan was amended in two places: the habit bar and the counter bar. Both would still fail as first worded, and the files say so. The five performance bars passed again on new seeds: last season's kinds +10.2, unseen rival bots +8.6, real entries +32.3 at the tough table and +5.1 at the soft one, other formats +5.9, endgame +7.1. Verdict: pass on the second attempt. `ev8t` is release candidate 1. The sealed set is still closed.
+
+**Ideas tested and dropped overnight.**
+- A bench that replays saved table states was killed by its own test: it gave the wrong answer on pairs we already knew.
+- The own-range tool reproduces our actions exactly but did not find what a rival finds, so it stays a tool and does not replace sparring bots.
+- Stack-value slices and knockout value showed nothing.
+- A probe that checks strong hands instead of betting them was parked: it would recover under a tenth of the damage an adapting opponent does.
+
+One useful by-product: the gain of `ev8b` over `ev3g` splits into about two thirds earning more per hand and one third surviving into profitable spots.
+
+**Started today.** Release-candidate checks and a run-book, a coin-flip audit of every module, a second adapting sparring bot written by a different author, an analysis of who treats us differently, short-handed pricing, a new reading round, and a check for 2027 rules.

@@ -15,6 +15,11 @@ try:        # fmt_from_game (s9/fmt.py): bundled only with the flag; the feature
 except ImportError:
     _fmt_features_state = None
 
+try:        # trap_probe (s9/trap.py): bundled only with its flag
+    from s9.trap import trap_post as _trap_post
+except ImportError:
+    _trap_post = None
+
 try:
     from s9.tracker import Tracker as _TrackerClass
 except Exception:
@@ -96,6 +101,11 @@ def decide(game_state):
             base = _apply_features(game_state if _fmt_features_state is None else _fmt_features_state(game_state), base)      # no-op unless the build enabled a feature
         except Exception:
             _fired("guard.feature_error")
+        if _trap_post is not None:      # trap_probe: after every feature, on the final reply
+            try:
+                base = _trap_post(game_state, base)
+            except Exception:
+                _fired("trap.error")
         if budget.expired():
             _fired("guard.budget_spent")
             return _counters_attach(_fallback(game_state, base))

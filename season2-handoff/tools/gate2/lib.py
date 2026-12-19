@@ -1,13 +1,15 @@
 """Gate 2 unit definitions (single source for the runner and the analysis).  Everything is a pure function of (mode, unit): lineups come from files or sha256-seeded draws.
 mode "real" = the Gate 2 units; mode "plumbing" = develop-only stand-ins, one seed, 50 hands (never a validation or sealed unit).
 Hero id is always "hero"; match id is the same in both arms; tag {unit, scenario, seed, rot, hero, arm}."""
-import hashlib, json, random
+import hashlib, json, os, random
 from pathlib import Path
 S2 = Path(__file__).resolve().parents[2]
 FROZEN = S2 / "results/experiments/ev3/frozen"
 REF = FROZEN / "ev3g"
 MIRROR = S2 / "results/experiments/mirror/frozen"
 HANDS = 400
+ATTEMPT = int(os.environ.get("G2_ATTEMPT", "1"))          # 2 = second attempt (fresh seeds, run ids g2b_*)
+PRE, PRE_REF = ("g2", "g2_ref") if ATTEMPT == 1 else ("g2b", "g2b_ref")
 CONTAINER_UNITS = ("g21c", "g22", "g22x")
 SUB_UNITS = ("g21h", "g21g", "g24b", "g25")
 FAMILY = {"g21h": "house", "g21g": "ghost", "g21c": "container"}
@@ -19,6 +21,9 @@ HABITS = ["base_flags_off", "atlas_reraise", "atlas_fourbet", "defender_raise"] 
 def seeds(mode, unit):
     if mode == "plumbing":
         return [101] if unit in ("g22", "g22x") else [1] if unit != "g25" else [1201]
+    if ATTEMPT == 2:
+        return {"g21h": range(141, 181), "g21g": range(125, 149), "g21c": range(125, 149), "g22": range(1149, 1197), "g22x": range(1197, 1245),
+                "g24b": range(1321, 1341), "g25": range(1211, 1221)}[unit]
     return {"g21h": range(101, 141), "g21g": range(101, 125), "g21c": range(101, 125), "g22": range(1101, 1149), "g22x": range(1149, 1197),
             "g24b": range(1301, 1321), "g25": range(1201, 1211)}[unit]
 
@@ -93,14 +98,14 @@ def build_specs(mode, unit, hero_dir, arm, build_dir=None):
                 opp = [str((S2 / p).resolve()) for p in lf(seed)]
                 oids = dedupe_ids([Path(o).name for o in opp])
                 for rot in range(6):
-                    out.append(dict(bots=opp[:rot] + [hero] + opp[rot:], ids=oids[:rot] + ["hero"] + oids[rot:], seed=seed, hands=H, match_id="g2_%s_%s_s%d_r%d" % (unit, scn, seed, rot),
+                    out.append(dict(bots=opp[:rot] + [hero] + opp[rot:], ids=oids[:rot] + ["hero"] + oids[rot:], seed=seed, hands=H, match_id="%s_%s_%s_s%d_r%d" % (PRE, unit, scn, seed, rot),
                                     tag={"unit": unit, "scenario": scn, "seed": seed, "rot": rot, "hero": "hero", "arm": arm}, engine="2026", start_stacks=None))
     elif unit == "g24b":      # arm = habit hero name; table = five copies of the candidate (build_dir, release folder)
         opp = [str(Path(build_dir).resolve())] * 5
         oids = dedupe_ids([Path(o).name for o in opp])
         for seed in seeds(mode, unit):
             for rot in range(6):
-                out.append(dict(bots=opp[:rot] + [hero] + opp[rot:], ids=oids[:rot] + ["hero"] + oids[rot:], seed=seed, hands=H, match_id="g2_g24b_s%d_r%d" % (seed, rot),
+                out.append(dict(bots=opp[:rot] + [hero] + opp[rot:], ids=oids[:rot] + ["hero"] + oids[rot:], seed=seed, hands=H, match_id="%s_g24b_s%d_r%d" % (PRE, seed, rot),
                                 tag={"unit": unit, "scenario": "mirror", "seed": seed, "rot": rot, "hero": "hero", "arm": arm}, engine="2026", start_stacks=None))
     elif unit == "g25":
         reg = load_registry_cached()
@@ -113,7 +118,7 @@ def build_specs(mode, unit, hero_dir, arm, build_dir=None):
                     oids = ["o%d_%s" % (i, Path(o).name) for i, o in enumerate(opp)]
                     for rot in range(n):
                         out.append(dict(bots=opp[:rot] + [hero] + opp[rot:], ids=oids[:rot] + ["hero"] + oids[rot:], seed=seed, hands=(50 if mode == "plumbing" else hh),
-                                        match_id="g2_g25_%s_%s_s%d_r%d" % (uname, table, seed, rot),
+                                        match_id="%s_g25_%s_%s_s%d_r%d" % (PRE, uname, table, seed, rot),
                                         tag={"unit": unit, "scenario": "%s/%s" % (uname, table), "g25": uname, "seats": n, "seed": seed, "rot": rot, "hero": "hero", "arm": arm},
                                         engine=eng, start_stacks=([stack] * n if stack else None)))
     else:

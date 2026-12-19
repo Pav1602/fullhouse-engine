@@ -77,13 +77,13 @@ def main():
         for name, d in builds:
             hero = str((S2 / d).resolve()); specs = make_specs(a.field, blk, hero, name)
             rid = ("stdloop_%s_%s" if a.std else "reset_%s_%s") % (a.field, name)
-            recs = run_specs_reset(specs, rid, reset=not a.std, workers=4)
+            recs = run_specs_reset(specs, rid, reset=not a.std, workers=6)
             stats[name]["matches"] += len(recs)
             todo = [(s, r) for s, r in zip(specs, recs) if bad(r)]
             stats[name]["first_pass_bad"] += len(todo)
             for k in range(1, a.retries + 1):
                 if not todo: break
-                rr = run_specs_reset([s for s, _ in todo], rid + "_retry%d" % k, reset=not a.std, workers=4)
+                rr = run_specs_reset([s for s, _ in todo], rid + "_retry%d" % k, reset=not a.std, workers=6)
                 stats[name]["rerun"] += len(todo)
                 todo = [(s, r) for (s, _), r in zip(todo, rr) if bad(r)]
             stats[name]["still_bad"] += len(todo)

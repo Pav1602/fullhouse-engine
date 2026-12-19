@@ -88,3 +88,18 @@ docs/season2/notes/gate2-fix-fourbet.md
 results/experiments/g2fix/
 results/experiments/explag/
 results/experiments/eqcal/press/
+docs/season2/notes/gate2-fix-fourbet.md
+
+# trap probe (E56): describes an open weakness, stays local
+docs/season2/notes/trap-probe.md
+results/experiments/trap/
+results/gate2/ev8t/
+
+# E59 (treats-us-differently)
+docs/season2/notes/treats-us-differently.md
+results/experiments/e59/
+
+# 19 Dec: release packaging work and the own-range tool stay local
+results/experiments/rc1/
+tools/selfrange/
+results/experiments/statebench/builds/

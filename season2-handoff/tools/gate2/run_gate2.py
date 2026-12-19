@@ -17,7 +17,7 @@ from bench.runner import MatchSpec, run_specs                               # no
 
 GATE = float(os.environ.get("G2_GATE", "22"))
 FCWORKER = S2 / "results/experiments/forecast/fcworker.py"
-UNIT_ORDER = ["g21h", "g21g", "g21c", "g22", "g24b", "g25", "twin"]
+UNIT_ORDER = ["g21h", "g21g", "g21c", "g22", "g24b", "g25", "twin", "eg", "spar", "replay"]
 FMT_WORKER = S2 / "results/experiments/fmt2/fmt_match_worker.py"
 
 
@@ -168,22 +168,32 @@ def main():
     cand_dbg, ref_dbg = str(build) + "_debug", str(ref) + "_debug"
     steps = [s for s in a.steps.split(",") if s]
     assert all(s in UNIT_ORDER + ["g22x"] for s in steps), steps
-    pre_ref, pre_c = ("g2p_ref", "g2p") if a.plumbing else ("g2_ref", "g2")
+    pre_ref, pre_c = ("g2p_ref", "g2p") if a.plumbing else (lib.PRE_REF, lib.PRE)
     for unit in [u for u in UNIT_ORDER if u in steps] + (["g22x"] if "g22x" in steps else []):
         if unit == "g24b":
             heroes = [(h, h) for h in lib.HABITS] if not a.plumbing else [("base_flags_off", "base_flags_off"), ("base_flags_off", "ctlcopy")]
             for hero, tag in heroes:      # table = five copies of the candidate (plain release folder); hero = crude-habit bot, control first (plumbing: the control twice)
-                run_unit(mode, unit, str(lib.MIRROR / hero), tag, "%s_%s_g24b_%s" % (pre_c, name, tag), str(build), a.workers)
+                run_unit(mode, unit, str(lib.MIRROR / hero), tag, "%s_%s_g24b_%s" % (pre_c, name, tag), (str(build) + "_debug") if lib.ATTEMPT == 2 else str(build), a.workers)
+            continue
+        if unit == "eg":
+            subprocess.run([sys.executable, "-m", "tools.gate2.endgame_g2", str(build), "--workers", str(a.workers)], cwd=str(S2), check=True)
+            continue
+        if unit == "replay":
+            subprocess.run([sys.executable, "-m", "tools.gate2.lvkeys_replay_g2", str(build)], cwd=str(S2), check=True)
+            continue
+        if unit == "spar":      # first sparring bot (x01) vs five copies of the candidate and of ev3g, fresh seeds 101-120 (table a); the operator's script, records under mirror_x01/records/g2b_*
+            for b in (build, ref):
+                subprocess.run([sys.executable, str(S2 / "results/experiments/mirror_x01/mirror.py"), "g2b_%s_h0" % b.name, str(b), "a", "101", "120", "--jobs", "2"], cwd=str(S2), check=True)
             continue
         if unit == "twin":      # release build vs its debug twin on seeds 101-102 of the house validate scenarios: chip results must be identical
-            run_unit(mode, "g21h", str(build), "twin", "%s_%s_twin_g21h" % (pre_c, name), None, a.workers, seeds_only=(101, 102))
+            run_unit(mode, "g21h", str(build), "twin", "%s_%s_twin_g21h" % (pre_c, name), None, a.workers, seeds_only=tuple(list(lib.seeds(mode, "g21h"))[:2]))
             continue
         run_unit(mode, unit, ref_dbg, "ref", run_id_for(pre_ref, ref.name, unit), None, a.workers)
         run_unit(mode, unit, cand_dbg, "cand", run_id_for(pre_c, name, unit), None, a.workers)
         if unit == "g22" and "g22x" not in steps and not a.plumbing:        # one extension, decided by the fixed rule (see gate2-plan.md)
             from tools.gate2 import gate2_report as G
             if G.g22_needs_extension(name):
-                print("G2-2: interval straddles the bar after 48 seeds; running the single extension g22x (seeds 1149-1196)", flush=True)
+                print("G2-2: interval straddles the bar after 48 seeds; running the single extension g22x (seeds of g22x)", flush=True)
                 run_unit(mode, "g22x", ref_dbg, "ref", run_id_for(pre_ref, ref.name, "g22x"), None, a.workers)
                 run_unit(mode, "g22x", cand_dbg, "cand", run_id_for(pre_c, name, "g22x"), None, a.workers)
     print("RUN_DONE", name, flush=True)

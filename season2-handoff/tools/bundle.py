@@ -163,6 +163,10 @@ def build(debug=False, old_seeding=False, tracker=False, flags=None, live_model=
             pass
         finally:
             sys.path.remove(str(S2))
+    if flags and str(flags.get("trap_probe")) == "on":       # randomised trap probe (s9/trap.py, idea E56): bundled only with its flag; reads the live tracker
+        if not live_model:
+            raise BundleError("flag trap_probe needs --live-model")
+        keep.add("trap")
     if flags and "fmt_from_game" in flags:       # blinds and seat positions from the game (s9/fmt.py): bundled only with its flag
         keep.add("fmt")
     if flags and "river_size" in flags:       # public river size (s9/river_size.py): self-contained, registers its flag on import, bundled only with its flag

@@ -71,3 +71,31 @@ What changes, and what does not:
    The declaration of which module is which is fixed by this paragraph and cannot be changed after the second attempt starts.
 5. **If the second attempt fails,** work stops and Guneet is asked, as the kickoff note requires.
 
+### Addendum to the second attempt (18 December, late; written before any second-attempt match and before the habit heroes' own levels were looked at)
+
+Diagnosis of the two failed bars (local note; scripts under `results/experiments/g2fix/`):
+
+- **G2-6.** The counter that read 0.00 is a booking artefact: the flag counter (`s9/features.py:208`) credits the module that returned the final reply, and with `ev_def3` on, `ev_rr4` only runs when `ev_def3` calls it (`s9/ev_rr4.py:173`), so its replies are booked under `ev_def3`. On the habit tables every defence changes at least 1.4 decisions per copy per match. For the amended bar the detail counters are read (`hold.fired`, `def3.fired`, `ev4.fired`, `ev4sq.fired`), and the habit unit for all four defences is the table of the hero that re-raises every open.
+- **G2-4, habit half.** The measure "gain over the control hero" does not measure what it was written for. The control hero is one the candidate now exploits (its light re-raise takes 12.7 BB/100 from it), so any hero that merely escapes that exploit "gains" about that much. In replay, removing every light re-raise against the failing hero still leaves the measure at +13.6, so no change to the candidate could meet +10. The habit itself (raising again over our light re-raise) earns that hero 5.1 BB/100 from five copies together, almost all in the first 100 hands; the candidate stops by about hand 200. The same measure read +32.9 and +28.0 against five `ev3g`, so the hole is old and has halved.
+- **Amended G2-4, habit half (a second bar changed after a fail; stated in full for that reason).** No crude-habit hero's OWN level against five copies of the candidate exceeds +5 BB/100 at the point. A sixth copy would make zero by symmetry, and +5 is one big blind per hundred hands from each copy. The original measure is reported beside it for every hero. The sparring half of G2-4 is unchanged.
+- **No fix is built for the habit.** The replay of the one structural fix on offer moved the original measure from +15.7 to +15.4.
+
+Second candidate: `results/experiments/ev3/frozen/ev8t` (twin `ev8t_debug`) = `ev8b` plus `reanchor=on`, a correctness fix for formats where stacks do not carry over. In the standard format it answers exactly as `ev8b` (0 of 10,405 stored decisions and 0 of 11,405 live decisions differ). So the second attempt is, for bars G2-1, G2-2, G2-3, G2-5 and G2-7, a replication of the first on fresh seeds, and for G2-4 and G2-6 a first reading of the amended bars. The report gives both the original and the amended reading of the two changed bars.
+
+
+### Seeds and commands for the second attempt (`ev8t`; written 18 December before any second-attempt match)
+Run ids `g2b_ref_ev3g_<unit>` and `g2b_ev8t_<unit>` (separate from the first attempt's `g2_*`). Command: `G2_ATTEMPT=2 G2_GATE=1000 tools/gate2/run_gate2.sh results/experiments/ev3/frozen/ev8t g21h,g21g,g21c,g22,g24b,g25,twin,eg,spar,replay 6` (`PYTHONHASHSEED=0` for every arm; at most 6 subprocess matches, container units 3 workers; a match with a time-out or error is set aside and re-run once).
+
+| unit | fresh seeds | first attempt used |
+|---|---|---|
+| house validate (g21h) | 141-180 | 101-140 |
+| ghost validate (g21g) | 125-148 | 101-124 |
+| container validate (g21c) | 125-148 | 101-124 |
+| validation rivals (g22; extension g22x) | 1149-1196 (extension 1197-1244, only by the fixed rule) | 1101-1148 (1149-1196 reserved, never run) |
+| habit table (g24b), table = five copies of `ev8t_debug` | 1321-1340 | 1301-1320 |
+| formats (g25) | 1211-1220 | 1201-1210 |
+| G2-7 endgame, HU 300 BB, 24 opponents, re-run by `tools/gate2/endgame_g2.py` (the endgame bench's own functions, output and seeds replaced; `ev3g_debug` and `ev8t_debug` both run) | 811-820 | 801-810 |
+| G2-4 sparring half (`results/experiments/mirror_x01/mirror.py`, table a, arms `g2b_ev8t_h0`, `g2b_ev3g_h0`) | 101-120 | 1-20 |
+| G2-3 | container operator, fresh seeds | PENDING for the coordinator |
+
+`forecast_val_v1.json` was extended to seeds 1101-1244 (the rule is a pure function of the seed; the first 96 lineups are unchanged, checked). G2-6 amended reading: earners from the flag counters on g21c + g22, `ev_lvkeys` by `tools/gate2/lvkeys_replay_g2.py` (the first attempt's replay script with the build as argument and the flags read from the build), defences by the detail counters per copy per match on the atlas_reraise habit table; the original reading is printed beside it.

@@ -126,3 +126,14 @@ Squeeze defence (`ev4sq`) fires per 100 and value per fire over folding (net + c
 Bar (not below -2.0 at the point on both tables): **fail** on tough. The interval on tough includes zero. `eq_cal` changes per 100 hero hands in `ev8d`: tough 0.25 (calls 0.21, bets 0), soft 0.13.
 
 Step 2 (valuing the trims decision by decision) cannot be done from these records: in the stored `ev8b` arm the hero played the trimmed action (a check), so the opponents' reply to the original bet is not in the record; the `eqcal/trims.py` method needs a base arm where the bet was played. `ev8d` plays the original bet but does not log "would have trimmed" for bets (`eqc.*` computes the calibrated value and the quarter-stack rule only for calls in `veto_calls`; bets are counted by kind only), so the fate of the would-be trimmed bets is not recoverable from this arm either. Skipped as instructed. The paired difference above is the only direct evidence: the trims, with the 1.00 trims per 100 hands in `ev8b`, are worth about +4.8 BB/100 on tough (not resolved) and nothing on soft.
+
+## ev8t against ev3g, fresh seeds 97-120 (bar G2-3, second Gate 2 attempt)
+
+Command: `results/experiments/realcode2/run_g23.sh` (calls `rc.py` in `docker-pool` mode, 3 workers, shim first on PATH). Plain bundles `results/experiments/ev3/frozen/ev8t` (sha256 6b84a3f9...) and `.../ev3g` (490a76bf...), no debug twin. Container only, `--network none`, `PYTHONHASHSEED=0` (set in `bench/pool.py`). Tough = `develop_strong`, soft = `develop_field`, seeds 97-120, six rotations, 400 hands. No stored ev3g arm existed for these seeds, so ev3g was run too. Run ids `rc2_g23_{ev8t,ev3g}_{develop_strong,develop_field}`; gz copies in `results/experiments/realcode2/g23/`. 144 matches per arm per table (576 total), 0 failed, 0 with a time-out or error, 0 excluded, no re-runs.
+
+| table | ev8t minus ev3g, BB/100 [95% CI, bootstrap over seeds] | bust ev8t / ev3g |
+|---|---|---|
+| tough | +32.3 [+18.6, +45.6] | 0.132 / 0.361 |
+| soft | +5.1 [-3.9, +14.8] | 0.174 / 0.208 |
+
+Bar (not below -3 at the point on both tables): pass. Deliverable: `results/gate2/ev8t/g23_external.json`.

@@ -4,7 +4,7 @@
 #   Plumbing check (develop units only, ev3g against itself, 3 matches at once):  tools/gate2/run_gate2.sh results/experiments/ev3/frozen/ev3g g21h,g21g,g21c,g22,g24b,g25 3 plumbing
 # Writes results/gate2/<name>/run.log and report.md.  Needs the container shim first on PATH (podman shim, see real-code-bench.md).
 cd "$(dirname "$0")/../.." || exit 1
-BUILD="$1"; STEPS="${2:-g21h,g21g,g21c,g22,g24b,g25,twin}"; W="${3:-6}"; MODE="${4:-real}"
+BUILD="$1"; STEPS="${2:-g21h,g21g,g21c,g22,g24b,g25,twin,eg,spar,replay}"; W="${3:-6}"; MODE="${4:-real}"
 [ -d "$BUILD" ] || { echo "no such build folder: $BUILD"; exit 1; }
 NAME=$(basename "$BUILD")
 export PYTHONHASHSEED=0

@@ -34,7 +34,7 @@ def validate_flag(name, value):
         if str(value) not in ("on", "off"):
             raise ValueError("%s must be on or off, got %r" % (GUARD_FREE_CHECK_FLAG, value))
         return
-    if name in (GUARD_CAN_RAISE_FLAG, STACK_FROM_GAME_FLAG, FMT_FROM_GAME_FLAG, SEATED_COUNT_FLAG, REANCHOR_FLAG):
+    if name in (GUARD_CAN_RAISE_FLAG, STACK_FROM_GAME_FLAG, FMT_FROM_GAME_FLAG, SEATED_COUNT_FLAG, REANCHOR_FLAG, TRAP_PROBE_FLAG):
         if str(value) not in ("on", "off"):
             raise ValueError("%s must be on or off, got %r" % (name, value))
         return
@@ -85,6 +85,9 @@ def seated_count_on():
 
 # reanchor=on: s9/tracker.py replaces chained hand-start stacks by the ones the request shows when they disagree (stacks reset or topped up between hands); default off.
 REANCHOR_FLAG = "reanchor"
+
+# trap_probe=on: s9/trap.py, the randomised trap-or-bet measurement of idea E56 (a probe, not a feature); default off, bundled only with the flag, needs --live-model.
+TRAP_PROBE_FLAG = "trap_probe"
 
 
 def reanchor_on():

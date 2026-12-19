@@ -37,7 +37,7 @@ def ci(v):
 def boot(v, n=10000):
     r = random.Random(7); k = len(v); m = sorted(statistics.fmean(v[r.randrange(k)] for _ in range(k)) for _ in range(n)); return statistics.fmean(v), m[int(.025 * n)], m[int(.975 * n) - 1]
 UNITS = [("rival", "rival", 1), ("ghost4", "ghost", 4), ("house5ref", "house+ref", 6)]
-HEROES = ["ev3g", "ev8b", "skantbot8"]
+HEROES = ["ev3g", "ev8b", "ev8t", "skantbot8"]
 SEEDLO = {"reset": 1501, "std": 501}
 def main():
     out = {}

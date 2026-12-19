@@ -54,6 +54,41 @@ def run_match_reset(M, match_id, bot_paths, n_hands=400, seed=None, reset=True):
             "bot_errors": {bid: procs[bid].errors for bid in bot_ids}, "hands": hand_log}
 
 
+def run_match_state(M, match_id, bot_paths, n_hands, seed, state, restore=True):
+    """State bench. state = {"alive": [indices into the bot list, dealt in], "stacks": [chips per alive seat], "button": int}.
+    restore=True: before every hand the dealt-in seats get the state's stacks again, nobody is eliminated, the others are never dealt in and never called;
+    the button starts at state["button"] (an index into the alive list) and moves one seat per hand, as the standard loop does (dealer % len(alive)).
+    restore=False: stacks carry over and bots at 0 drop out, exactly as M.run_match (with all six at 10,000 and button 0 it reproduces it)."""
+    ids = list(bot_paths.keys())
+    alive0 = [ids[i] for i in state["alive"]]
+    start0 = dict(zip(alive0, state["stacks"]))
+    procs = {bid: M.BotProcess(bid, bot_paths[bid]) for bid in alive0}
+    stacks, hand_log, match_action_log, dealer, start_ts = dict(start0), [], [], state["button"], time.time()
+    for p in procs.values():
+        p.warmup()
+    try:
+        for hand_num in range(n_hands):
+            if restore:
+                stacks = dict(start0)
+            alive = [bid for bid in alive0 if stacks[bid] > 0]
+            if len(alive) < 2:
+                break
+            hand_id = match_id + "_h" + str(hand_num).zfill(4)
+            hand_seed = (seed * 1000003 + hand_num) if seed is not None else None
+            start = {bid: stacks[bid] for bid in alive}
+            engine = M.PokerEngine(hand_id=hand_id, bot_ids=alive, dealer_seat=dealer % len(alive), starting_stacks=dict(start), seed=hand_seed)
+            result = M._play_hand(engine, procs, alive, match_action_log, hand_num, False)
+            hand_log.append({"hand_num": hand_num, "hand_id": hand_id, "start_stacks": start, **result})
+            for bid, s in result["final_stacks"].items():
+                stacks[bid] = s
+            dealer += 1
+    finally:
+        for p in procs.values():
+            p.stop()
+    return {"match_id": match_id, "bot_ids": ids, "seed": seed, "n_hands": len(hand_log), "duration_s": round(time.time() - start_ts, 2),
+            "final_stacks": stacks, "bot_errors": {bid: procs[bid].errors for bid in alive0}, "hands": hand_log}
+
+
 def summarize(spec, res, reset, timing=None):
     per_hand = {b: [] for b in spec.ids}
     for h in res["hands"]:
@@ -106,7 +141,12 @@ def _worker(spec_path, out_path, reset, record=None):
         for bid, bdir in zip(spec.ids, spec.bots):
             d = make_shim(bdir, bid, spec.seed, tmp, copy_real=False)
             paths[bid], shim_dirs[bid] = str(d), d
-        res = run_match_reset(M, spec.match_id, paths, spec.hands, spec.seed, reset)
+        if spec.tag.get("state"):                     # state bench (tag["state"]); `reset` then means restore
+            res = run_match_state(M, spec.match_id, paths, spec.hands, spec.seed, spec.tag["state"], restore=reset)
+            res["bot_errors"].update({b: [] for b in spec.ids if b not in res["bot_errors"]})
+            res["final_stacks"].update({b: 0 for b in spec.ids if b not in res["final_stacks"]})
+        else:
+            res = run_match_reset(M, spec.match_id, paths, spec.hands, spec.seed, reset)
         out = summarize(spec, res, reset, {b: read_timing(d) for b, d in shim_dirs.items()})
         if os.environ.get("BENCH_RESET_STATS"):
             out["hero_rows"] = hero_rows(res)
@@ -146,8 +186,8 @@ def run_one_reset(spec, run_dir, reset, timeout_s):
 
 
 def run_specs_reset(specs, run_id, reset=True, workers=4, timeout_s=900.0, resume=True):
-    """Records -> results/runs/<run_id>/matches.jsonl (same layout as bench.runner.run_specs). workers <= 4 (coordinator raised the cap from 2)."""
-    assert workers <= 4
+    """Records -> results/runs/<run_id>/matches.jsonl (same layout as bench.runner.run_specs). workers <= 6 (coordinator's cap)."""
+    assert workers <= 6
     run_dir = RUNS_ROOT / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
     jl, done = run_dir / "matches.jsonl", {}

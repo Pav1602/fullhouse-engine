@@ -1,0 +1,25 @@
+rival: complete seeds ev3g 24, ev8b 24, ev8t 24
+  ev3g  level -21.6 [-44.8, +1.7]  (24 seeds)
+  ev8b  level +1.5 [-19.0, +22.1]  (24 seeds)
+  ev8t  level +29.0 [+13.5, +44.5]  (24 seeds)
+  ev8t - ev8b paired +27.5 [+14.1, +40.9]  (24 seeds)
+  ev8t - ev3g paired +50.6 [+34.1, +67.0]  (24 seeds)
+ghost: complete seeds ev3g 12, ev8b 12, ev8t 12
+  ev3g  level +69.1 [+61.2, +77.1]  (12 seeds)
+  ev8b  level +71.5 [+61.8, +81.2]  (12 seeds)
+  ev8t  level +80.7 [+71.3, +90.1]  (12 seeds)
+  ev8t - ev8b paired +9.2 [+5.7, +12.6]  (12 seeds)
+  ev8t - ev3g paired +11.6 [+6.8, +16.3]  (12 seeds)
+house+ref: complete seeds ev3g 12, ev8b 12, ev8t 12
+  ev3g  level +59.2 [+51.5, +66.9]  (12 seeds)
+  ev8b  level +70.7 [+61.9, +79.4]  (12 seeds)
+  ev8t  level +103.6 [+98.1, +109.1]  (12 seeds)
+  ev8t - ev8b paired +32.9 [+27.4, +38.5]  (12 seeds)
+  ev8t - ev3g paired +44.4 [+37.8, +51.0]  (12 seeds)
+
+Rival, by seat, seeds 1501-1508 (as interim_rival8.txt) (hero_rows: BB/100 per hand, VPIP%, PFR%)
+  ev8b  19200 hands: VPIP 50.8% PFR 38.3% overall -9.6 | SB -23 (72%/56%)  BB -28 (51%/27%)  early -7 (21%/21%)  HJ +24 (32%/29%)  CO +25 (50%/38%)  BTN -48 (79%/59%)
+  ev8t  19200 hands: VPIP 47.0% PFR 30.2% overall +27.2 | SB +59 (67%/42%)  BB +40 (50%/17%)  early +23 (18%/18%)  HJ -13 (31%/27%)  CO +44 (50%/36%)  BTN +9 (66%/40%)
+Rival, by seat, all complete seeds common to both (hero_rows: BB/100 per hand, VPIP%, PFR%)
+  ev8b  57600 hands: VPIP 50.6% PFR 40.2% overall +1.5 | SB -27 (72%/59%)  BB +6 (51%/30%)  early +6 (21%/21%)  HJ +15 (31%/29%)  CO +24 (49%/39%)  BTN -15 (79%/62%)
+  ev8t  57600 hands: VPIP 47.7% PFR 32.8% overall +29.0 | SB +35 (66%/45%)  BB +47 (49%/19%)  early +25 (21%/21%)  HJ +5 (33%/30%)  CO +42 (50%/38%)  BTN +19 (66%/44%)
