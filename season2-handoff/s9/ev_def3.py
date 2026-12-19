@@ -23,7 +23,7 @@ Choice with ev_rr4: with this flag on, ev_rr4 is called from here (it answers No
 Debug counters (`def3.*`): trig, base.<action>, no_model, caseA, caseB, caseC, held_rule(.A/.B), fired(.A/.B), fired.x_milli, fired.g_milli, fired.e_milli, fired.v, fired.n_obs_x, fired.n_obs_g, rr4_wins, rr4_only, also (both wanted).
 """
 from math import sqrt as _d3_sqrt
-from s9.features import feature, _int, FLAGS as _D3_FLAGS, _VALUE_CHECKS as _D3_VALUE_CHECKS
+from s9.features import feature, _int, FLAGS as _D3_FLAGS, _VALUE_CHECKS as _D3_VALUE_CHECKS, _AUDIT_HOOK as _D3_AUDIT
 from s9.counters import fired as _d3_fired
 from s9.keymap import rr4_geometry as _d3_geometry
 from s9.obs import model_key as _d3_model_key, regime as _d3_regime
@@ -263,12 +263,16 @@ def _ev_def3(state, ctx, base, param):
         finally:
             _D3_CALLING[0] = False
         rr_val = _D3_LAST[0] if rr_reply is not None else None
+        if rr_reply is not None and _D3_AUDIT[0] is not None and rr_reply != base and not _D3_AUDIT[0].gate(state, "ev_rr4", base, rr_reply):      # audit coin: rung three withheld
+            rr_reply, rr_val = None, None
     try:
         ver2 = str(param) == "v2"
         own = _d3_own(state, base, ver2, rr_param)
         if own is None and _d3c_geometry(state) is not None:
             own = _d3_case_c(state, base, ver2)
     except Exception:
+        own = None
+    if own is not None and _D3_AUDIT[0] is not None and own[0] != base and not _D3_AUDIT[0].gate(state, "ev_def3", base, own[0], rr_reply is not None):      # audit coin: the defences' own rules withheld
         own = None
     if own is None:
         return rr_reply

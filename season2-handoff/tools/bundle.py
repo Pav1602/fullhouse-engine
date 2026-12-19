@@ -167,6 +167,10 @@ def build(debug=False, old_seeding=False, tracker=False, flags=None, live_model=
         if not live_model:
             raise BundleError("flag trap_probe needs --live-model")
         keep.add("trap")
+    if flags and "audit" in flags:       # coin-flip audit (s9/audit.py, idea E57): debug builds with the live model only
+        if not (live_model and debug):
+            raise BundleError("flag audit needs --live-model and --debug")
+        keep.add("audit")
     if flags and "fmt_from_game" in flags:       # blinds and seat positions from the game (s9/fmt.py): bundled only with its flag
         keep.add("fmt")
     if flags and "river_size" in flags:       # public river size (s9/river_size.py): self-contained, registers its flag on import, bundled only with its flag

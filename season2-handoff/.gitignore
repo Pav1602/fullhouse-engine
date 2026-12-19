@@ -103,3 +103,12 @@ results/experiments/e59/
 results/experiments/rc1/
 tools/selfrange/
 results/experiments/statebench/builds/
+docs/season2/notes/shorthanded-unearned.md
+results/experiments/e60/
+docs/season2/notes/coin-audit.md
+results/experiments/audit/
+
+# gen2 rival bots (names bots; local only)
+docs/season2/notes/gen2-first-reading.md
+results/experiments/gen2/
+trimreal_result.*

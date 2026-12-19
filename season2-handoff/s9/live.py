@@ -29,7 +29,7 @@ import json as _json
 import time as _time
 
 from s9.counters import fired as _lfired
-from s9.features import reanchor_on as _reanchor_on
+from s9.features import reanchor_on as _reanchor_on, newmatch_on as _newmatch_on
 from s9.obs import from_tracker_view as _from_tracker_view, observe_hand as _observe_hand, is_aux as _is_aux
 from s9.oppmodel import OppModel as _OppModel
 from s9.tracker import Tracker as _LiveTracker
@@ -114,6 +114,7 @@ class LiveModel:
             self.model = _OppModel(spec if spec is not None else _load_spec())
             self.tr = _LiveTracker()
             self.tr.reanchor = _reanchor_on()
+            self.tr.rebase = _newmatch_on()
         except Exception:
             self.healthy = False
             self.errors += 1
@@ -132,7 +133,12 @@ class LiveModel:
             was_degraded = self.tr.degraded
             err0 = self.tr.stats.get("errors", 0)
             self.tr._reanchored = False
+            nrb = self.tr.rebased
             self.tr.update(state)
+            if self.tr.rebased != nrb:        # newmatch: the tracker started over, so the hand numbers it gave out are void
+                self.done = set()
+                self.skipped = {}
+                _lfired("live.rebase")
             if self.tr._reanchored:
                 _lfired("live.reanchor")
             if self.tr.stats.get("errors", 0) > err0:

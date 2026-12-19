@@ -584,7 +584,7 @@ def test_v12_flag_uses_tables12_and_its_constant_and_v11_stays_v11():
         ref = (EV_TABLE if tab is None else tab)[(g, pos)]
         assert v[0] == pytest.approx(ref[1] * st["pot"] / ref[3])
     with pytest.raises(ValueError):
-        E._check_ev("v13")
+        E._check_ev("v99")
     E._check_ev("v12")
 
 

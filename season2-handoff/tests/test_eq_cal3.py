@@ -196,12 +196,28 @@ def test_dispatcher_keeps_every_other_value_and_the_flag_check():
     assert calls == ["veto", "veto_calls"]
 
 
+def _build_fresh(flags, **kw):
+    """Build in a fresh interpreter: s9/eq_cal2.py and s9/eq_cal3.py each re-bind the eq_cal flag check on import, so the two
+    can only be exercised in separate processes. Returns the bundle text, or raises B.BundleError with the message."""
+    import subprocess
+    code = ("import sys, json; sys.path.insert(0, %r)\nfrom tools import bundle as B\n"
+            "try:\n    t, _ = B.build(live_model=True, tracker=True, flags=%r, **%r); print(json.dumps({'text': t}))\n"
+            "except B.BundleError as e:\n    print(json.dumps({'err': str(e)}))\n") % (str(S2), flags, kw)
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout
+    d = json.loads(out.strip().splitlines()[-1])
+    if "err" in d:
+        raise B.BundleError(d["err"])
+    return d["text"]
+
+
 def test_bundler(tmp):
     text, _ = B.build(live_model=True, tracker=True, flags=dict(EV8D_FLAGS))
     assert " s9/eq_cal3.py --" not in text
-    if FROZEN_EV8D.exists():
-        assert text == FROZEN_EV8D.read_text(encoding="utf-8")         # ev8d is reproduced byte for byte
-    text2, _ = B.build(live_model=True, tracker=True, flags=dict(EV8D_FLAGS, eq_cal="both"))
+    if FROZEN_EV8D.exists() and RECORDS.exists():
+        assert _frozen_hash_ok(FROZEN_EV8D)                            # the frozen file is the one in frozen.sha256
+        n, d = _identity_vs_frozen(text, FROZEN_EV8D, tmp, "ev8d_rebuilt")
+        assert n >= 10_000 and d == 0                                  # today's source, ev8d's flags: same replies as the frozen ev8d
+    text2 = _build_fresh(dict(EV8D_FLAGS, eq_cal="both"))
     assert " s9/eq_cal3.py --" in text2 and " s9/eq_cal3_tables.py --" in text2
 
 
@@ -226,6 +242,35 @@ def _replay(args):
     m = _load(bundle, "r3_" + mid + "_" + Path(bundle).parent.name)
     assert m.decide({"type": "warmup"}) == {"ok": True}
     return mid, [m.decide(copy.deepcopy(s)) for s in states]
+
+
+def _frozen_hash_ok(path):
+    import hashlib
+    rel = "results/experiments/ev3/frozen/%s/bot.py" % Path(path).parent.name
+    for line in (S2 / "results/experiments/ev3/frozen/frozen.sha256").read_text().splitlines():
+        h, _, name = line.partition("  ")
+        if name.strip() == rel:
+            return hashlib.sha256(Path(path).read_bytes()).hexdigest() == h
+    return False
+
+
+def _identity_vs_frozen(text, frozen, tmp, tag):
+    """Today's source with the build's flags, replayed on the stored corpus: 0 differing replies against the frozen build."""
+    b = tmp / tag / "bot.py"
+    b.parent.mkdir(exist_ok=True)
+    b.write_text(text, encoding="utf-8")
+    by, mids = _records()
+    jobs = [(m, by[m], x) for m in mids for x in (frozen, b)]
+    with ProcessPoolExecutor(max_workers=2) as ex:
+        res = list(ex.map(_replay, jobs))
+    n = d = 0
+    for i in range(0, len(res), 2):
+        (_, a), (_, c) = res[i:i + 2]
+        assert len(a) == len(c)
+        for x, y in zip(a, c):
+            n += 1
+            d += x != y
+    return n, d
 
 
 def test_switch_off_answers_like_the_frozen_ev8d(tmp):

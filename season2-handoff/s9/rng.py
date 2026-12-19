@@ -75,6 +75,11 @@ def rng_begin_decision(state):
     _STREAM.begin_decision(state)
 
 
+def hidden_acc():
+    """The secret part of the private stream (our hole cards from every hand so far, mixed): audit coins are seeded from it (s9/audit.py)."""
+    return _STREAM.acc
+
+
 def decision_seed():
     return _STREAM.seed()
 

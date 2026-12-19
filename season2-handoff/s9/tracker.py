@@ -434,6 +434,8 @@ class Tracker:
         self._v2 = False
         self.reanchor = False        # live.py sets it from the build flag `reanchor`: chained start stacks that disagree with the request are replaced by the request's
         self._reanchored = False
+        self.rebase = False          # live.py sets it from the build flag `newmatch`: a hand number behind the latest one starts the tracker over instead of raising
+        self.rebased = 0
         self._lost_now = False
         self._new_gap = []
 
@@ -507,6 +509,17 @@ class Tracker:
         self._prev_log = list(mal)
         return new
 
+    def _rebase(self):
+        """newmatch: the hand number went behind the latest one (a second match, or a poisoned number before): forget the hands held, keep the counters, read this window as a first one."""
+        self._recs = {}
+        self._last = None
+        self._prev_log = None
+        self._open = []
+        self._total = None
+        self._first_window = True
+        self._new_gap = []
+        self.rebased += 1
+
     def _rec_for(self, hn):
         rec = self._recs.get(hn)
         if rec is not None:
@@ -543,6 +556,10 @@ class Tracker:
             self.stats["ignored"] += 1
             return
         self.stats["updates"] += 1
+        if self.rebase and self._last is not None:
+            hn = _hand_num(req.get("hand_id"))
+            if hn is not None and hn < self._last:
+                self._rebase()
         mal = req.get("match_action_log")
         if not isinstance(mal, list):
             mal = []

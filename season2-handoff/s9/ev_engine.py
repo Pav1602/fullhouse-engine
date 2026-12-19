@@ -37,7 +37,7 @@ bucket> (h1_50, h51_300, h301_400, h401p); ev.p_milli, ev.fired.p_milli (sums of
 v13: ev.v13 (decisions valued by v1.3), ev.v13.newfire / ev.v13.newhold (v1.3 fires / holds where v1.2's values and zero baseline, at the same q, would not), ev.lv (the level key was read),
 ev.pool (v13p: pooled prior used), ev.pool.obs (with at least one answer of another player behind it), ev.pool.m_milli, ev.pool.n.
 """
-from s9.features import feature, _int, _chen, FLAGS as _EV_FLAGS, _VALUE_CHECKS as _EV_VALUE_CHECKS
+from s9.features import feature, _int, _chen, FLAGS as _EV_FLAGS, _VALUE_CHECKS as _EV_VALUE_CHECKS, _AUDIT_LVOFF as _EV_LVOFF
 from s9.counters import fired as _ev_fired
 from s9.keymap import preflop_geometry as _ev_geometry, answer_keys as _ev_answer_keys
 from s9.ev_tables import EV_TABLE as _EV_TABLE, M_PRIOR as _EV_M, C_PRIOR as _EV_C
@@ -264,7 +264,7 @@ def _ev_reraise(state, ctx, base, param):
     if pos is None or len(cards) != 2 or not keys:
         return None
     bot_id, key = keys[0]
-    if v13 and str(_EV_FLAGS.get("ev_lvkeys")) == "on":            # finding 8: the opener's answers to a re-raise of its open only (the pooled key when the model does not hold the level key)
+    if v13 and str(_EV_FLAGS.get("ev_lvkeys")) == "on" and not _EV_LVOFF[0]:            # finding 8: the opener's answers to a re-raise of its open only (the pooled key when the model does not hold the level key)
         lk = _ev_answer_keys(state, "reraise_vs_opener_lv")
         if lk and _EV_LIVE is not None and _EV_LIVE._ok() and lk[0][1] in _EV_LIVE.model.kidx:
             key = lk[0][1]

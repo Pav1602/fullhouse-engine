@@ -17,3 +17,7 @@ $B --flags "eq_cal=veto,ev_hold=v2,ev_reraise=v12,ev_rr4=min:ind,ev_rr4_sq=on,ev
 # ev8f: nice -n 19 .venv/bin/python tools/bundle.py --live-model --flags ev_def3=v2,ev_hold=v2,ev_reraise=v13p,ev_rr4=min:ind:c,ev_rr4_sq=on,ev_steal=on,ev_lvkeys=on,guard_can_raise=on,stack_from_game=on,eq_cal=veto --name ev8f (and --debug)
 # ev8t = ev8b flags + reanchor=on (tracker re-anchors chained start stacks on the request; docs/season2/notes/format-assumptions.md); frozen copies under results/experiments/ev3/frozen/ev8t[_debug]
 # nice -n 19 .venv/bin/python tools/bundle.py --live-model --flags "ev_def3=v2,ev_hold=v2,ev_reraise=v13p,ev_rr4=min:ind:c,ev_rr4_sq=on,ev_steal=v3,ev_lvkeys=on,guard_can_raise=on,stack_from_game=on,eq_cal=veto,reanchor=on" --name ev8t   (and --debug ... --name ev8t_debug)
+# ev8u2 = ev8t flags + newmatch=reset + anymsg=act (frozen as ev8u2[_debug]); ev8u = ev8u2 flags + shortraise=allin (docs/season2/notes/format-assumptions.md, section "Two robustness flags")
+# U="ev_def3=v2,ev_hold=v2,ev_reraise=v13p,ev_rr4=min:ind:c,ev_rr4_sq=on,ev_steal=v3,ev_lvkeys=on,guard_can_raise=on,stack_from_game=on,eq_cal=veto,reanchor=on,newmatch=reset,anymsg=act"
+# nice -n 19 .venv/bin/python tools/bundle.py --live-model --flags "$U" --name ev8u2   (and --debug ... --name ev8u2_debug)
+# nice -n 19 .venv/bin/python tools/bundle.py --live-model --flags "$U,shortraise=allin" --name ev8u   (and --debug ... --name ev8u_debug)

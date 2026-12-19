@@ -125,7 +125,7 @@ def test_steal_v2_flag_value_accepted_and_junk_rejected():
     for v in ("on", "v2", "off", "rec"):
         S._check_evs(v)
     with pytest.raises(ValueError):
-        S._check_evs("v3")
+        S._check_evs("v9")
     B.build(live_model=True, flags={"ev_steal": "v2"})                 # the bundler accepts it
 
 
@@ -527,7 +527,7 @@ def test_bundler_accepts_and_rejects_rr4_flags(tmp_path):
         assert "_ev_rr4" in text
     text, _ = B.build(live_model=True, flags={"ev_reraise": "v12", "ev_steal": "on"})
     assert "_ev_rr4" not in text and "ev_rr4_tables" not in text            # absent unless asked for
-    for bad in ({"ev_rr4": "min"}, {"ev_rr4": "min:both"}, {"ev_steal": "v3"}):
+    for bad in ({"ev_rr4": "min"}, {"ev_rr4": "min:both"}, {"ev_steal": "v9"}):
         with pytest.raises(B.BundleError):
             B.build(live_model=True, flags=bad)
     with pytest.raises(B.BundleError):

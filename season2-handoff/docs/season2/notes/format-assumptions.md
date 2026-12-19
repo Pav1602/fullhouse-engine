@@ -69,3 +69,44 @@ Rival by seat, BB/100 (VPIP / PFR), seeds 1501-1508 as `interim_rival8.txt`:
 | ev8t | +59 (67/42) | +40 (50/17) | +23 (18/18) | -13 (31/27) | +44 (50/36) | +9 (66/40) | 47.0 / 30.2 |
 All 24 seeds: ev8b SB -27, BB +6, early +6, HJ +15, CO +24, BTN -15, VPIP 50.6, PFR 40.2; ev8t SB +35, BB +47, early +25, HJ +5, CO +42, BTN +19, VPIP 47.7, PFR 32.8. ev8t enters 3 points fewer hands and raises 7 points fewer preflop; the gain is in the blinds and button (loose, raise-heavy seats for ev8b with a blind model).
 Caveat: one field per unit; ghost and house+ref are last season tables, 12 seeds.
+
+## Two robustness flags, and a short-raise flag: `newmatch=reset`, `anymsg=act`, `shortraise=allin` (builds `ev8u2` and `ev8u`)
+All three default off in source and change nothing when off. `ev8u2` = `ev8t` flags + `newmatch=reset` + `anymsg=act`; `ev8u` = `ev8u2` + `shortraise=allin`. Frozen in `results/experiments/ev3/frozen/ev8u2[_debug]` and `ev8u[_debug]` (hashes appended to `frozen.sha256`; build lines in `results/experiments/ev8/build.sh`). Validator passed on `ev8u`.
+sha256: ev8u2 aa51b4ac…, ev8u2_debug 5f8105a3…, **ev8u 764f5d9c…**, **ev8u_debug ca1450f1…** (full values in `frozen.sha256`).
+
+**K3** (`s9/main.py:93-215`, `decide` `:218`): at import (flag on) every module-level value is deep-copied (`_nm_snapshot`, `:117`; the bundle's one namespace, `_nm_namespaces` `:109`). A request whose hand number is lower than the last sane one, or a `warmup` after requests were answered, restores all of it in place (`_nm_restore`, `:162`) and then runs the warm-up, so the match is played as in a fresh process. A hand number is "sane" when it is within 20 of the highest `hand_num` in the request's own `match_action_log` (`_nm_sane`, `:193`); a poisoned number far ahead never latches, so one bad request cannot make later clean ones look like a new match. Tracker side: a hand number behind the latest one starts the tracker over instead of raising (`s9/tracker.py:512` `_rebase`, `:559`; `s9/live.py:117,136-141` clears the consumed-hand sets); the opponent model is kept. Restore costs 8 ms (import 0.13 s).
+**K2** (`s9/main.py:93,218-232`): a message with every key of an action request (`bench/contract/schema.json`, 15 keys, none ever absent) is answered as one whatever its `type`; otherwise `{"ok": true}` as before. The flag lives in `s9/features.py:120,151`.
+**K1** (`s9/features.py:124-145`, used `s9/main.py:54,256`): `{"action":"raise","amount":a}` with `a < min_raise_to` and `min_raise_to - bet >= stack` becomes `{"action":"all_in","amount":stack+bet}`, which is what `engine/game.py:403-407` makes of it.
+
+### T1 identity (two flags: `ev8u2_debug` against `ev8t_debug`), 0 differing everywhere
+| check | decisions | differing |
+|---|---|---|
+| corpus, action and amount (and non-timing `_dbg` counters) `u_t1_corpus.py` | 10,405 | 0 |
+| live, standard loop, rival 501-504, 24 matches, against stored `dec_ev8t_debug` `u_matches.py std`, `u_t1_live.py` | 11,405 | 0 (self-check skips 0, final stacks equal in 24 of 24) |
+| live, reset loop (fresh 10,000 stacks), rival 1501, six rotations, both builds `u_matches.py reset` | 4,061 | 0 |
+Note: `dec_ev8t_debug` is the standard loop (seeds 501-504), not the reset loop; the reset loop was run separately as above. The first `ev8u` freeze (before the source-mode fix below) gave the same zeros; everything here was re-run on the final bytes.
+
+### T2 two matches in one process (`u_t2_pairs.py`, `u_t2_pairs.json`)
+Hero requests of six pairs of stored standard matches with different line-ups (s501_r0>s502_r1, s502_r2>s503_r3, s503_r4>s504_r5, s504_r0>s501_r1, s501_r2>s503_r0, s502_r4>s504_r3), each second match played (a) after A with a warm-up between and (b) after A with no warm-up (hand number only), against the same match in a fresh process.
+| build | decisions differing from fresh (action, amount) | differing incl. every non-timing counter | tracker errors | exceptions | hands skipped (second match vs fresh) |
+|---|---|---|---|---|---|
+| ev8u2_debug, ev8u_debug | 0 of 12 runs of 400-ish requests each | 0 | 0 | 0 | equal to fresh (0, 2, 0, 0, 1, 0: the fresh match skips these too) |
+| ev8t_debug (control, no flag) | 13 to 107 per pair | 107 to 503 | 103 to 480 in 4 of 6 pairs | 0 | 0 to 3 |
+One reset seen per second match (`newmatch.reset`).
+
+### T3 reproducing requests and the fuzz drill (`results/experiments/rc1/fuzz/u_t3.py`, `u_t3_repro.json`; `FUZZ_BOT`, `FUZZ_DBG`, `FUZZ_RECOVERY_OUT` added to `fuzzlib.py`, `recovery.py`)
+| item | ev8t | ev8u |
+|---|---|---|
+| K1 repro reply | raise 150, judged `strict:raise_when_cannot_cover_min` | all_in 150, no failure |
+| K2: 2,256 recorded requests sent as `hand_complete`, `ACTION_REQUEST`, "", `action_request `, no type, `match_end` | 2,256 answered `{"ok":true}` | 0 (the stored K2 repro lacks the request keys and still gets `{"ok":true}`, as intended) |
+| K3 sequence (4 requests, first `_h8669`) tracker errors | requests 3 and 4 | none |
+| fuzz seed 1, 2 passes, 11,260 requests | K1 136, slow 1 | K1 0, slow 1 (same request, `log_huge`, seq 8 idx 216, 1.4 s; ev8t shows it too at 1.1 s today: not new, not from the flags) |
+| fuzz seed 2, release and debug | stored: K1 111 | 0 failures of any class |
+| recovery after one poisoned request (28 mutators x 1,341 clean requests) | 444 tracker errors (`hand_num_jump`) | 0 tracker errors, 0 `live.error`, 0 exceptions, 0 illegal |
+New class: none. The container-protocol fuzz was not re-run (no container here).
+
+### T4 unit tests
+`tests/test_newmatch_anymsg.py`: 8 tests, 8 passed (flag values; K2 on and off; tracker rebase vs raise; rebase inert in order; second match equal to fresh on a built bundle with and without a warm-up; flag-on bundle equal to flag-off on one match; short-raise rules). Full suite (`pytest tests -q`), before the new file and before the two fixes below (log `pytest_u_before.log`): 10 failed, 403 passed, 2 xfailed. Of the 10, eight were load failures (match workers `failed`, exit code 2, while the suite, another agent's suite and my runs shared the machine; all eight pass when re-run alone, `pytest_u_failed_rerun.log`), one was mine (`import sys`, below) and one is the known `test_ev_engine.py::test_blind_bots_behave_in_matches`. Final state, new file included (`pytest_u_after.log`): **3 failed, 418 passed, 2 xfailed** in 20 min; the 3 failures are `tests/test_eq_cal2.py` (dispatcher, neutral table, debug counts), which pass when run alone and sit in the module the other agent is editing; none is in a file or flag of this work. Two things the first runs exposed, both fixed and every build and check above re-run on the final bytes: (1) with `s9.*` modules loaded in the test process the bundle looked for its namespaces in `sys.modules`; (2) `import sys` in a release bundle fails `test_s9_base.py::test_release_never_emits_debug_key_and_has_no_file_or_stderr_io`. `_nm_namespaces` now returns the bundle's own `globals()` and `sys` is not imported (in the source tree the snapshot then reaches `main.py`'s own values only; the bundle tests cover the rest). The first freezes of `ev8u2` and `ev8u` (two earlier hash sets) are superseded.
+
+### T5 short raise (`ev8u_debug` against `ev8t_debug`, `u_t5.py`, `u_t5.json`)
+126 paired matches, same ids, seeds and decks, rival develop field, six rotations: seeds 701-714 at 10,000 (84) and 701-707 at 2,500 each = 25 BB (42). Final stacks, per-hand results of every seat and hands played identical in **126 of 126**; 0 bot errors; 35,048 hero decisions. Replies that changed form: **22** (`guard.short_raise`), in 18 matches; 10 of them in the 42 matches at 25 BB, 12 at 100 BB.

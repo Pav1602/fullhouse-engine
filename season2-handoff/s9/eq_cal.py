@@ -23,7 +23,7 @@ Plain chip odds, no survival margin.
 Debug counters (`eqc.*`): view_bad, trig, trig.<kind> (call / raise / bet / rivhu), base.<action>, own_milli, cal_milli, price_milli,
 final.<action>, changed, changed.<kind>, cell.<face|bet>.<index> (for the feature-equality check), no_eq.
 """
-from s9.features import feature, _int, _VALUE_CHECKS as _EQC_VALUE_CHECKS
+from s9.features import feature, _int, _VALUE_CHECKS as _EQC_VALUE_CHECKS, _AUDIT_HOOK as _EQC_AUDIT
 from s9.counters import fired as _eqc_fired
 from s9.legacy_base import LAST_EQ as _EQC_LAST_EQ
 from s9.legacy_base import rerun_postflop_with_eq as _eqc_rerun
@@ -169,8 +169,8 @@ def eqc_history(actions, me):
 
 # ---------------------------------------------------------------------------------------------------- the rule
 def _check_eqc(value):
-    if str(value) not in ("off", "veto", "veto_calls", "sub"):
-        raise ValueError("eq_cal value must be off, veto, veto_calls or sub, got %r" % value)
+    if str(value) not in ("off", "veto", "veto_calls", "sub", "veto_nt", "veto_tr"):
+        raise ValueError("eq_cal value must be off, veto, veto_calls, sub, veto_nt or veto_tr, got %r" % value)
 
 
 _EQC_VALUE_CHECKS["eq_cal"] = _check_eqc
@@ -255,15 +255,15 @@ def eqc_decide(state, base, param, actions, S0, inv0, face_tab=None, bet_tab=Non
         if kind == "call":
             info["cal"], info["price"] = face, call_price
             new = None if face >= call_price else {"action": "fold"}
-    elif str(param) == "veto":
-        if kind == "call":
+    elif str(param) in ("veto", "veto_nt", "veto_tr"):      # veto_nt: no own-bet trims; veto_tr: the own-bet trims only (audit test builds, s9/audit.py); veto = both
+        if kind == "call" and str(param) != "veto_tr":
             info["cal"], info["price"] = face, call_price
             new = None if face >= call_price else {"action": "fold"}
-        elif kind == "raise":
+        elif kind == "raise" and str(param) != "veto_tr":
             info["cal"], info["price"] = bet, allin_price
             if bet < allin_price:
                 new = {"action": "call"} if face >= call_price else {"action": "fold"}
-        else:
+        elif kind == "bet" and str(param) != "veto_nt":
             info["cal"], info["price"] = bet, 0.5
             if bet < 0.5:
                 allowed = int(EQC_QUARTER * S0) - inv0
@@ -302,6 +302,9 @@ def _eqc_run(state, base, param):
     new, info = eqc_decide(state, base, param, v["actions"], S0, inv0, rerun=_eqc_rerun)
     if info is None:
         return None
+    if new is not None and _EQC_AUDIT[0] is not None and not _EQC_AUDIT[0].gate(state, "trim" if info["kind"] == "bet" else "eq_cal", base, new):     # audit coin: withheld
+        new = None
+        info["final"] = base.get("action")
     _eqc_fired("eqc.trig")
     _eqc_fired("eqc.trig." + info["kind"])
     _eqc_fired("eqc.base." + str(info["base"]))

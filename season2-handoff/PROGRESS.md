@@ -271,18 +271,19 @@ Still true: the repository is public, so the final build should stay out of it. 
 
 ## 19 December
 
-For a reader who was away: since the evening of 18 December, the tracker was fixed, Gate 2 was passed, four ideas were dropped, and a new round started.
+For a reader who was away: this is the whole of 19 December, in the order it happened.
 
-**Tracker fix.** Guneet's fresh-stacks bench showed that our opponent tracker lost track of almost every hand when stacks do not carry over. A one-flag fix, `reanchor`, makes the new build `ev8t` track all 400 hands. In the standard format `ev8t` plays exactly like `ev8b`: no decision differs. In the fresh-stacks format it is far better (+27.2 against -9.6 on first test; +29.0 on the full rival field).
+**Morning: tracker fix and Gate 2.** Guneet's fresh-stacks bench showed our opponent tracker lost track of almost every hand when stacks do not carry over. A one-flag fix gave the build `ev8t`, which plays exactly like `ev8b` in the standard format. Gate 2 was run a second time on new seeds, with two bars amended beforehand (habit and counters; both would still fail as first worded, and the files say so). The five performance bars passed again: last season's kinds +10.2, unseen rival bots +8.6, real entries +32.3 tough and +5.1 soft, other formats +5.9, endgame +7.1. Verdict: pass. The sealed set is still closed.
 
-**Second attempt at Gate 2.** Before any new match, the plan was amended in two places: the habit bar and the counter bar. Both would still fail as first worded, and the files say so. The five performance bars passed again on new seeds: last season's kinds +10.2, unseen rival bots +8.6, real entries +32.3 at the tough table and +5.1 at the soft one, other formats +5.9, endgame +7.1. Verdict: pass on the second attempt. `ev8t` is release candidate 1. The sealed set is still closed.
+**Release checks.** A run of upload checks and a fuzz drill (malformed and unexpected messages) found three small faults: an illegal short raise, odd message types, and a second match in one process. Build `ev8u` fixes all three. Play is unchanged (0 of 10,405 stored, 11,405 live and 4,061 fresh-stacks decisions differ; 126 of 126 paired matches identical), so `ev8u` is release candidate 2 and the Gate 2 result is taken to stand for it. The test suite is not yet green: three tests fail in a full run and pass alone.
 
-**Ideas tested and dropped overnight.**
-- A bench that replays saved table states was killed by its own test: it gave the wrong answer on pairs we already knew.
-- The own-range tool reproduces our actions exactly but did not find what a rival finds, so it stays a tool and does not replace sparring bots.
-- Stack-value slices and knockout value showed nothing.
-- A probe that checks strong hands instead of betting them was parked: it would recover under a tenth of the damage an adapting opponent does.
+**What the day showed.**
+- A coin-flip audit (5,280 matches) withheld each module at random inside matches. Every module earns on every table type. Only the trims of our own bets lose (-2.85 a spot).
+- The adapting-opponent weakness narrowed to one bot. A second adapting bot, by a different author, did us no damage (+0.7 over 40 seeds). Even after 60 practice matches against our build it did none (+0.6).
+- A detector for who treats us differently was killed: it could not separate the adapting seat from ordinary ones in 400 hands.
+- Short-handed play showed no leak by position or stack. One narrower question carries on.
+- Reading round 8 and the upstream check found nothing new.
 
-One useful by-product: the gain of `ev8b` over `ev3g` splits into about two thirds earning more per hand and one third surviving into profitable spots.
+**The open question.** We wrote twelve new rival bots with three models. Our gain over the old reference holds at about three quarters on them (+6.7). But two of them, each written in about twenty minutes by the strongest model, earn +24.0 and +20.1 at the same tables, against +23.6 for our candidate.
 
-**Started today.** Release-candidate checks and a run-book, a coin-flip audit of every module, a second adapting sparring bot written by a different author, an analysis of who treats us differently, short-handed pricing, a new reading round, and a check for 2027 rules.
+**Still running.** The trims on last season's real entries; the second layer of the coin audit; the hero-swap test (put those two bots in the hero seat on our own test tables).

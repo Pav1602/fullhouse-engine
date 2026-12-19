@@ -34,9 +34,24 @@ def validate_flag(name, value):
         if str(value) not in ("on", "off"):
             raise ValueError("%s must be on or off, got %r" % (GUARD_FREE_CHECK_FLAG, value))
         return
+    if name == NEWMATCH_FLAG:
+        if str(value) not in ("off", "reset"):
+            raise ValueError("%s must be off or reset, got %r" % (name, value))
+        return
+    if name == SHORTRAISE_FLAG:
+        if str(value) not in ("off", "allin"):
+            raise ValueError("%s must be off or allin, got %r" % (name, value))
+        return
+    if name == ANYMSG_FLAG:
+        if str(value) not in ("off", "act"):
+            raise ValueError("%s must be off or act, got %r" % (name, value))
+        return
     if name in (GUARD_CAN_RAISE_FLAG, STACK_FROM_GAME_FLAG, FMT_FROM_GAME_FLAG, SEATED_COUNT_FLAG, REANCHOR_FLAG, TRAP_PROBE_FLAG):
         if str(value) not in ("on", "off"):
             raise ValueError("%s must be on or off, got %r" % (name, value))
+        return
+    if name == AUDIT_FLAG:
+        audit_parse(value)
         return
     if name == GATE_FLAG:
         if not str(value).isdigit() or not 2 <= int(value) <= 6:
@@ -89,6 +104,53 @@ REANCHOR_FLAG = "reanchor"
 # trap_probe=on: s9/trap.py, the randomised trap-or-bet measurement of idea E56 (a probe, not a feature); default off, bundled only with the flag, needs --live-model.
 TRAP_PROBE_FLAG = "trap_probe"
 
+# audit=coin:<p> | audit=mod:<module>:<p>: s9/audit.py, the within-match coin-flip audit of every module (idea E57); debug builds only, default off, bundled only with the flag.
+# _AUDIT_HOOK[0] is the audit module once bundled (None = every gate below is skipped); _AUDIT_LVOFF[0] makes ev_reraise read the pooled key (ev_lvkeys withheld).
+AUDIT_FLAG = "audit"
+AUDIT_MODULES = ("ev_steal", "ev_reraise", "eq_cal", "ev_hold", "ev_def3", "ev_rr4", "ev_rr4_sq", "ev_lvkeys", "trim")
+AUDIT_ATOMIC = ("ev_steal", "ev_reraise", "ev_hold", "ev_rr4_sq", "ev_rr4")      # whole features gated in apply_features; ev_def3, eq_cal and trim are gated inside their modules
+_AUDIT_HOOK = [None]
+_AUDIT_LVOFF = [False]
+
+
+# newmatch=reset: s9/main.py treats a hand number lower than the last one seen, or a warmup after hands were played, as a new match and restores every module-level
+# state to its value at import (the second match plays as in a fresh process); s9/tracker.py rebases on a hand number behind its latest instead of raising. Default off.
+NEWMATCH_FLAG = "newmatch"
+# anymsg=act: s9/main.py answers any message that carries every key of an action request (bench/contract/schema.json) as an action request, whatever its `type`. Default off.
+ANYMSG_FLAG = "anymsg"
+
+
+# shortraise=allin: a raise reply below min_raise_to when the stack cannot cover the minimum raise is sent as the engine's own all-in (engine/game.py:403-407 repairs it to exactly that). Default off.
+SHORTRAISE_FLAG = "shortraise"
+
+
+def shortraise_guard(state, reply):
+    """{"action": "raise", "amount": a} with a < min_raise_to and min_raise_to - bet this street >= stack becomes {"action": "all_in", "amount": stack + bet this street}
+    (counted `guard.short_raise`). The engine would make the same all-in of it; nothing then needs repairing."""
+    try:
+        if str(FLAGS.get(SHORTRAISE_FLAG, "off")) != "allin":
+            return reply
+        if not isinstance(reply, dict) or reply.get("action") != "raise":
+            return reply
+        a = reply.get("amount")
+        if isinstance(a, bool) or not isinstance(a, int):
+            return reply
+        mn, stack, bet = _int(state.get("min_raise_to")), _int(state.get("your_stack")), _int(state.get("your_bet_this_street"))
+        if stack > 0 and a < mn and mn - bet >= stack:
+            _ffired("guard.short_raise")
+            return {"action": "all_in", "amount": stack + bet}
+    except Exception:
+        pass
+    return reply
+
+
+def newmatch_on():
+    return str(FLAGS.get(NEWMATCH_FLAG, "off")) == "reset"
+
+
+def anymsg_on():
+    return str(FLAGS.get(ANYMSG_FLAG, "off")) == "act"
+
 
 def reanchor_on():
     return str(FLAGS.get(REANCHOR_FLAG, "off")) == "on"
@@ -96,6 +158,25 @@ def reanchor_on():
 
 def fmt_from_game_on():
     return str(FLAGS.get(FMT_FROM_GAME_FLAG, "off")) == "on"
+
+
+def audit_parse(value):
+    """audit=coin:<p> (every module withheld with probability p) or audit=mod:<module>:<p> (only that module; the rest apply). Returns (module or None, p); raises ValueError."""
+    parts = str(value).split(":")
+    try:
+        if parts[0] == "coin" and len(parts) == 2:
+            p = float(parts[1])
+            mod = None
+        elif parts[0] == "mod" and len(parts) == 3 and parts[1] in AUDIT_MODULES:
+            p = float(parts[2])
+            mod = parts[1]
+        else:
+            raise ValueError
+    except ValueError:
+        raise ValueError("audit must be coin:<p> or mod:<module>:<p> with module in %s, got %r" % (", ".join(AUDIT_MODULES), value))
+    if not 0.0 <= p <= 1.0:
+        raise ValueError("audit probability must be in [0, 1], got %r" % value)
+    return mod, p
 
 
 def can_raise_guard(state, reply):
@@ -197,7 +278,7 @@ def apply_features(state, base):
         try:
             if ctx is None:
                 ctx = make_ctx(state)
-            ov = fn(state, ctx, base, param)
+            ov = fn(state, ctx, base, param) if (_AUDIT_HOOK[0] is None or name != "ev_reraise") else _AUDIT_HOOK[0].lv_pair(state, ctx, base, param, fn)
         except Exception:
             _ffired(name + ".error")
             continue
@@ -207,6 +288,8 @@ def apply_features(state, base):
             continue
         if not legal_guard(state, ov):
             _ffired(name + ".rejected")
+            continue
+        if _AUDIT_HOOK[0] is not None and name in AUDIT_ATOMIC and not _AUDIT_HOOK[0].gate(state, name, base, ov):      # audit: this module's coin said withhold; the rest of the chain runs as normal
             continue
         _ffired(name)
         return ov
