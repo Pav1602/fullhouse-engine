@@ -244,3 +244,163 @@ Cause, checked: the working tree has uncommitted edits made by another job while
 Follow-up (test fixes, no `s9/` edits): three stale tests fixed by changing the junk value they expect to be rejected, because `v13`, steal `v3` are now valid (ev8t uses both): `tests/test_ev_engine.py:587` (`"v13"` to `"v99"`), `tests/test_ev_rungs_v3.py:128` and `:530` (`"v3"` to `"v9"`, `{"ev_steal": "v9"}`); the three now pass. Two byte-identity tests (`test_eq_cal2.py::test_bundler_includes_eq_cal2_only_for_veto2`, `test_eq_cal3.py::test_bundler`) fail because current `s9/` no longer bundles to the frozen bytes (HEAD added default-off trap_probe code in `main.py`/`features.py`); fixing needs `s9/`, left. The four working-tree-only failures (`test_dispatcher_keeps_every_other_value_and_the_flag_check`, `test_veto2_with_a_neutral_table_answers_like_the_frozen_veto`, `test_veto2_debug_counts_hands_and_bands_on_the_corpus`, `test_defenders_behave_as_described`) pass when run alone now, so they failed only while other agents were editing `s9/` (new `eq_cal` values `veto_nt`, `veto_tr`, `_AUDIT_HOOK`, `s9/audit.py`) during the 20-minute run.
 
 `legacy_base.py:2135` sets `t0`; `:2157` replaces the computed action with check or fold if the base took over `time_budget_sec` (1.6 s, `:282`). It can change the action, not only cut work: with `m.CONFIG.time_budget_sec = 0.0` the AKs-facing-a-raise request replies `fold` (normal reply `raise 201`). Never reached in any run (slowest decision 0.997 s).
+
+---
+
+## ev8u (release candidate 2)
+
+Candidate: `results/experiments/ev3/frozen/ev8u/bot.py`, 522,892 bytes, sha256 `764f5d9c5ae47b4ef4c8c3410fd95c78529c0ff546d154717dc3e066b4049bbd` (matches `frozen.sha256`; debug twin `ev8u_debug`). Checked on 19 December 2026 with the same commands as above, `PYTHONHASHSEED=0`, bot path changed. A byte copy sits at `results/experiments/rc1/pkg/ev8u/bot.py` (same hash, no `__pycache__`). Outputs are under `results/experiments/rc1/logs_u/` and `runs_u/`; the new fuzz outputs are `fuzz/v_*`. Two driver changes, no bot code: `container_drive.py` now reads the folder from env `RC_BOT` (default `ev8t`, so old commands are unchanged), and the in-process fuzz drivers read `FUZZ_BOT` / `FUZZ_DBG` (hook already in `fuzzlib.py`). New helpers: `ev8u_timing.py`, `ev8u_timing_summary.py`, `replay_compare_u.py`, `replay_compare_u2.py`. The machine was busy throughout: 1-minute load average on 28 cores is given beside each figure (3 workers at most from this job). HEAD is now `6ac5099`, which holds the `ev8u` source.
+
+### Table
+
+| # | Check | Result | Pass |
+|---|---|---|---|
+| 1 | bot.py under 5 MB; data folder | 522,892 B of 5,242,880 (10.0%); no data folder (`du -sb` of the upload folder = 522,892) | PASS |
+| 2 | official validator | PASSED, 4 of 4 behavioural tests | PASS |
+| 3 | contract check | static, dynamic, dynamic_2027, validator all pass (one static WARN, `unresolved_read` line 8369, informational) | PASS |
+| 4 | AST scan | 0 hits for threading, multiprocessing, subprocess, pickle, socket, ctypes, importlib, eval, exec, `__import__`, `open(`, `import os`, sleep, module-level random. Same 3 seeded `Random()`, 71 `locals()`, 2 `time.time()` as `ev8t`; ONE NEW hit: `globals()` at `main.py` bot.py:8251 (`_nm_namespaces`, used by `newmatch=reset` to reset the bot's own module state; not reflection on anything else) | PASS with note |
+| 5 | cold start, 10 starts, half core, twice | start to warm-up reply: run 1 (load 19) 2.35 to 17.5 s, median 2.9; run 2 (load 6.7) 1.55 to 16.6 s, median 3.1. Import 0.25 to 0.43 s (as `ev8t`), warm-up call 3 to 54 ms. Spread is container-start time on a busy host, not the bot; worst 17.5 s of 30 s allowed | PASS with note |
+| 6 | peak memory, 400-hand six-player match, 768 MB limit | 24.7 MB (seed 11), 26.3 MB (two seed-31 matches); replay of 5,630 requests 28.0 MB; container fuzz 41.5 MB | PASS |
+| 7 | same seed twice, identical actions | seed 31 (field of ref bots without unseeded random), two matches at the same time, 400 hands, 572 hero decisions each: reply digest `8faaa83155f398f818d9ce3e1731cfd4` twice | PASS |
+| 8 | decision time, 24 container matches, half core | 9,691 decisions, p50 2 ms, p99 8, p99.9 11, max 15 ms; 0 above 1.0 s, 0 above 1.5 s, 0 errors (load 15.5 to 14.2) | PASS |
+| 9 | decision time, 12 matches, quarter core | 4,887 decisions, p50 2, p99 11, p99.9 54, max 64 ms; 0 above 1.0 s, 0 above 1.5 s, 0 errors (load 16.3 to 17.7) | PASS |
+| 10 | fuzz, in process (release) | seed 2: 11,260 requests (7,345 mutated), 0 failures of any code, max 0.093 s. Seed 1: 11,260 (7,408 mutated), 1 failure: `slow_1_to_2s`, 1.14 s | PASS with note (slow case below) |
+| 11 | fuzz, container protocol | 450 lines (434 requests): 0 differences from in-process, 0 strict failures, 0 crashes; 22 non-request messages: 8 answered with an action, 14 (bare `hand_complete` form) still get the runner's error fold (class K2r) | PASS with note |
+| 12 | fuzz, recovery after one poisoned request | 0 later errors for every mutator (28 x 1,341 clean requests) | PASS |
+| 13 | K1, K2, K3 repro requests | K1 reply `all_in` (was `raise 150` below minimum); K2 request-shaped messages 0 of 2,256 unanswered (was 2,256 of 2,256); K3 sequence 0 tracker errors (was 2); second match in one process 0 of 786 tracker errors (was 481) | PASS (fixed) |
+| 14 | the 1.4 s case | `log_huge` twice in a row, quadratic in `Tracker._align`; at half core in the container it takes 2.04 s: a time-out fold (section 4 below) | not a risk with the official engine (log is at most 200 entries) |
+| 15 | hash and rebuild | frozen file matches `frozen.sha256`; rebuild from the working tree (HEAD `6ac5099`, `s9/` and `tools/` clean) is byte-identical | PASS |
+| 16 | extra: replay of the 12 recorded matches (5,630 requests), half core | 0 errors, round trip p50 2.0 ms, p99 45.7 ms, max 60.1 ms (load 16.4); fresh process per match: 0 of 5,630 replies differ from `ev8t`; one process for all 12: 573 differ from `ev8t` (the K3 latch in `ev8t`), 0 differ between container and in-process `ev8u` | PASS |
+| 17 | extra: budget manager drill | every reply legal at every ceiling down to 1e-5 s (`logs_u/budget_degrade.txt`) | PASS |
+| 18 | not repeated | `pytest tests` (20 min; `ev8t` result: 9 failed, then 3 stale ones fixed; runbook has the open items); slower-machine replay at 0.125 to 0.01 CPU | not run |
+
+### 1. Static checks
+
+```
+$ stat -c '%s bytes' results/experiments/rc1/pkg/ev8u/bot.py ; du -sb results/experiments/rc1/pkg/ev8u ; ls -A results/experiments/rc1/pkg/ev8u
+522892 bytes
+522892	results/experiments/rc1/pkg/ev8u
+bot.py
+$ .venv/bin/python sandbox/validator.py results/experiments/rc1/pkg/ev8u/       # log: logs_u/validator.txt
+  preflop_call_or_fold {'action': 'raise', 'amount': 201} | postflop_can_check {'action': 'check'} | river_facing_large_bet {'action': 'call'} | short_stack_all_in_decision {'action': 'fold'}   (all 4 passed)
+$ .venv/bin/python bench/contract/contract.py check results/experiments/rc1/pkg/ev8u/bot.py --hands 20     # logs_u/contract_check.txt
+CONTRACT CHECK ...: PASS   [static] pass  [dynamic] pass  [dynamic_2027] pass  [official validator, informational] PASSED
+$ .venv/bin/python results/experiments/rc1/ast_scan.py results/experiments/rc1/pkg/ev8u/bot.py     # logs_u/ast_scan.txt
+Random()      3 hits  legacy_base.py:1165, rng.py:543, main.py:8223 (bot.py lines; all seeded)
+call:globals  1 hit   main.py:8251   <- new; `_nm_namespaces()` returns [globals()] for newmatch=reset
+call:locals  71 hits  legacy_base.py (debug logging)
+wallclock     2 hits  legacy_base.py:2706 and :2728 (time.time, the 1.6 s guard)
+```
+
+Nothing else matched. Line numbers here are bot.py lines of the `ev8u` bundle.
+
+### 2. Container at the real limits (`bench/container/docker`, official image, half core, 768 MB, no network, read-only)
+
+Cold start (`RC_BOT=ev8u container_drive.py cold runs_u/cold_c0.5.json 0.5 10`, and a second run `cold_c0.5_run2.json`):
+
+```
+run 1, load 19.0: start -> warm-up reply (s) 17.487 2.471 5.154 2.885 10.742 2.679 2.354 5.558 3.060 6.540
+                  import (s)                 0.319 0.386 0.408 0.416 0.423 0.429 0.408 0.346 0.385 0.337
+                  warm-up decide() (s)       0.003 to 0.054
+run 2, load 6.7:  start -> warm-up reply (s) 3.577 1.620 13.041 2.729 16.638 1.861 7.455 4.955 1.548 2.274
+                  import (s)                 0.248 to 0.380 ;  warm-up decide() 0.003 to 0.004
+```
+
+`ev8t` gave 1.94 to 2.29 s for the same measurement (load 15 to 28), so the spread is wider now. The import and warm-up call did not change; the extra time is in the container runtime start (the container-start part is not the bot's; other jobs were starting containers on the same host). All starts are inside the 30 s allowance, the worst at 58%.
+
+Peak memory (cgroup `memory.peak`, `drive_match.py`, official `sandbox/match.py`, ours plus the 5 reference bots, 400 hands):
+
+```
+$ BOT_CPUS=0.5 .venv/bin/python results/experiments/rc1/drive_match.py runs_u/m_c0.5_s11_r0.json 11 0 400 $PWD/results/experiments/rc1/pkg/ev8u
+runs_u/m_c0.5_s11_r0.json 400 21 24.7 76.3 80a89913...  0     (400 hands, 21 hero decisions, 24.7 MB, 0 errors; load 16 to 25)
+```
+
+Same seed twice (`DET=1`, the field with no unseeded random, both matches at once):
+
+```
+$ DET=1 BOT_CPUS=0.5 drive_match.py runs_u/det_c0.5_s31_a.json 31 0 400 $PWD/.../pkg/ev8u   and   ..._b.json (same arguments)
+runs_u/det_c0.5_s31_a.json 400 572 26.3 60.9 8faaa83155f398f818d9ce3e1731cfd4 0
+runs_u/det_c0.5_s31_b.json 400 572 26.3 60.9 8faaa83155f398f818d9ce3e1731cfd4 0
+```
+
+Replay of the 12 recorded matches (5,630 requests) through the official runner, `RC_BOT=ev8u container_drive.py replay runs_u/replay_c0.5_u.json 0.5 0,...,11` (load 16.4): 0 errors, 28.0 MB, warm-up 6.5 s with container start. Its digest `2a7accaf...` differs from `ev8t`'s `0e7f3aa0...` for a known reason, shown by `replay_compare_u.py` and `replay_compare_u2.py` (logs `logs_u/replay_compare*.txt`): the container replay sends all 12 matches to one process, and `ev8t` latches the tracker on the second match (K3), `ev8u` resets on the new match. Fresh process per match: `ev8t` and `ev8u` give identical replies on all 5,630 requests (0 differ). One process for all 12: `ev8u` in-process equals `ev8u` in the container (0 differ), and 573 replies differ from `ev8t`, all after the first match.
+
+### 3. Timing
+
+`results/experiments/rc1/ev8u_timing.py`: the 720 specs of the two stored runs (`g2b_ev8t_g21c`, 432; `g2b_ev8t_g22`, 288) in stored order, every 30th kept (24 specs: 15 from g21c across `validate_field`, `validate_clones`, `validate_strong_partial`, 9 from g22 `forecast_val_v1`), the same bots, seeds, rotations, 400 hands, same `rcworker.py` docker-pool path; only the hero changes, from the `ev8t_debug` twin to the release `ev8u` folder. Records `results/runs/g2b_ev8u_timing_c05/` and `..._c025/`; summaries `logs_u/timing_c05_summary.txt`, `timing_c025_summary.txt` (command `python results/experiments/rc1/ev8u_timing_summary.py RUN_ID`). The field is `hero_dec_ms` (host round trip per hero decision, whole milliseconds, pipe included).
+
+```
+$ BOT_CPUS=0.5  .venv/bin/python results/experiments/rc1/ev8u_timing.py g2b_ev8u_timing_c05  24 3 0      # 553 s, load 15.5 at start, 14.2 at end
+$ BOT_CPUS=0.25 .venv/bin/python results/experiments/rc1/ev8u_timing.py g2b_ev8u_timing_c025 12 3 0      # 385 s, load 16.3 at start, 17.7 at end
+```
+
+| setting | matches | decisions | p50 | p99 | p99.9 | max | >1.0 s | >1.5 s | >2.0 s | hero errors | load |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0.5 CPU | 24 (all ok) | 9,691 | 2 ms | 8 | 11 | 15 | 0 | 0 | 0 | 0 | 15.5 to 14.2 |
+| 0.25 CPU | 12 (all ok) | 4,887 | 2 ms | 11 | 54 | 64 | 0 | 0 | 0 | 0 | 16.3 to 17.7 |
+| `ev8t` stored, for comparison | 720 | 305,888 | 1 ms | 6 | 8 | 60 | 0 | 0 | 0 | 0 | 15 to 28 |
+
+The `ev8t` row uses the debug twin as hero; whole-millisecond rounding makes 1 and 2 ms indistinguishable here. Peak memory is not collected in these records (field 0); see section 2.
+
+### 4. Fuzz drill
+
+Commands (all with `PYTHONHASHSEED=0 FUZZ_BOT=$PWD/results/experiments/rc1/pkg/ev8u/bot.py FUZZ_DBG=$PWD/results/experiments/ev3/frozen/ev8u_debug/bot.py`; load 14 to 21):
+
+```
+$ fuzz/fuzz_run.py fuzz/v_run_rel.json 2 --passes 2          # logs_u/fuzz_rel.txt
+requests total=11260 mutated=7345 control=3915 ; time max 0.093 s, p99 0.0142 s ; failure code totals: {}
+$ fuzz/fuzz_run.py fuzz/v_run_dbg.json 2 --passes 2 --debug  # logs_u/fuzz_dbg.txt
+requests total=11260 mutated=7345 control=3915 ; time max 0.093 s ; failure code totals: {}
+   swallowed/guard counters, requests: guard.exception 209, live.tracker_error 238, live.tracker_degraded 53, guard.short_raise 122, guard.can_raise 57, guard.free_check 7, live.error 20   (identical to the earlier ev8u run `u_run_dbg.json`)
+$ fuzz/fuzz_run.py fuzz/v_run_s1.json 1 --passes 2           # logs_u/fuzz_s1_rel.txt
+requests total=11260 mutated=7408 control=3852 ; time max 1.140 s ; failure code totals: {'slow_1_to_2s': 1}
+$ fuzz/u_t3.py                                               # logs_u/u_t3.txt ; output identical to the stored u_t3_repro.json
+$ FUZZ_RECOVERY_OUT=fuzz/v_recovery_ev8u.json fuzz/recovery.py   # logs_u/recovery.txt ; identical to recovery_ev8u.json
+$ fuzz/container_fuzz.py gen fuzz/v_container_lines.txt 5 450 ; RC_BOT=ev8u container_drive.py lines runs_u/container_fuzz_out.json 0.5 fuzz/v_container_lines.txt ; fuzz/container_fuzz.py check ... fuzz/v_container_fuzz_report.json
+{"lines": 450, "requests": 434, "mismatch_vs_inprocess": 0, "tally": {"ok_total": 412, "bad_json_line_handled_by_runner": 16, "nonaction_msg:runner_reply=action": 8, "nonaction_msg:runner_reply=exception": 14}, "runner_died_at": null, "rc": 0, "mem_peak_mb": 41.5, "max_roundtrip_ms": 81.03}
+```
+
+(The 450 lines are identical to the `ev8t` run's: `cmp` of the two line files is clean.) Strict failures: `ev8t` had 111 (K1) in process and 3 in the container; `ev8u` has 0 and 0.
+
+Failure classes that remain in `ev8u` (line numbers are bot.py lines of the frozen `ev8u` bundle; source `s9/` of commit `6ac5099`):
+
+| class | what happens | smallest reproducing request | where | official engine can send it? |
+|---|---|---|---|---|
+| S1 quadratic tracker alignment (the slow case) | two requests in a row, each with a `match_action_log` of about 20,000 entries and no overlap between them: reply after 1.0 to 1.2 s in process, 2.04 s in the container at half core, which the runner turns into `{"action":"fold","error":"timeout"}` | `fuzz/v_slow_lines.txt` (217 lines; the last two have 20,000 entries; replay: `RC_BOT=ev8u container_drive.py lines ... 0.5 fuzz/v_slow_lines.txt`); the idea in two requests: any clean request, then two requests with 20,000-entry fake logs | `Tracker._align`, bot.py:3989-4010, the fallback loop at :4008 (`nk[:m] == pk[lp - m:]`, a slice copy for every m from `min(len(prev), len(new))` down); source `s9/tracker.py:479-498` | no: `sandbox/match.py:44` (`MATCH_LOG_MAX_ENTRIES = 200`) and `:221` (`match_log[-200:]`); same in `engine_2027/sandbox/match.py:64,304`. At 200 entries the same two-request pattern takes 2 ms |
+| K4 swallowed exception becomes a fold | `action_log` None or with None entries, `min_raise_to` removed, `players` None, `your_cards` None: reply fold where the clean reply is `raise 201` (checked on `ev8u`: clean `raise 201`, `action_log` None gives `fold`, counter `guard.exception`). 209 of 7,345 mutated requests (debug build) | `fuzz/repro/K4_action_log_none.request.json` | bot.py:2713 (`sum(... for evt in game_state.get("action_log", []))` before the `try` at :2717), caught by the guard in `decide` (counter at bot.py:8400), `_fallback` bot.py:8191 | no: `engine/game.py:573` always sends a list of dicts with int amounts |
+| K2r non-request message without request keys | `{"ok": true}` (bot.py:8372; also `ping` and a bare `hand_complete`); the official runner logs a `ValueError` and sends `{"action":"fold","error":"exception"}` (`sandbox/runner.py:108`). 14 of 450 container lines. Request-shaped messages with any `type` are now answered as requests (0 of 2,256 unanswered) | `fuzz/repro/K2_non_action_message.request.json` | bot.py:8372 | no: `sandbox/match.py:185,220,290` send only `warmup` and `action_request` |
+| R1 (official runner, not the bot) | a JSON line that is not an object (`[1,2]`) kills the runner (`runner_died_at` 0, rc 1); re-run with `RC_BOT=ev8u container_drive.py lines runs_u/runner_nondict.json 0.5 fuzz/runner_nondict_lines.txt` | `fuzz/runner_nondict_lines.txt` | `sandbox/runner.py:99`, frozen | no |
+
+Not failures, listed for completeness: the debug counters `live.tracker_error` (238 requests) and `live.tracker_degraded` (53) on mutated requests (bot_id changes 102, hand-number jumps 45, garbage players 35, missing player keys 26): every one recovers on the next clean request (recovery drill 0 of 1,341 per mutator). K1 is closed (reply `all_in`, `guard.short_raise` 122 times, all strictly legal). K3 is closed (`newmatch.reset` fires; 0 tracker errors on a second match).
+
+The 1.4 s case, exactly. The known slow reply is the `log_huge` mutator (`fuzzlib.py:157-160`: 20,000 fake entries, `hand_num` = index // 5) landing right after another `log_huge` request. Found with a copy of `fuzz_run.py` that dumps the request stream when a call takes over 0.5 s (scratch, seed 1, pass 1, recording 8, request 216, hand `contract08_h0067`; the previous request had 20,000 entries too). Replayed in process three times: 1.04, 1.08, 1.08 s (the fuzz run itself saw 1.14 and 1.19 s; the earlier run saw 1.32 s; load 15 to 21). Profile of that request: 1.126 s in total, 1.081 s inside `Tracker._align` (bot.py:3989), of which 1.021 s is in the function's own slicing (`nk[:m] == pk[lp - m:]` at :4008 builds two lists of up to 20,000 tuples for each of up to 20,000 values of m: quadratic), and 0.049 s in `_norm` (40,000 calls). `_align` does not poll the budget manager, so the 0.75 s ceiling cannot stop it; the bot's own fallback then returns `check` (the clean reply was `raise 224`). One big log after a normal 200-entry log is cheap (0.025 to 0.077 s) because the overlap search is capped by `min(len(prev), len(new))`. Scaling, two consecutive non-overlapping requests of n entries each, second call, in process at load 15 (`logs_u/slow_scaling.txt`): n 200: 2 ms; 1,000: 4 ms; 5,000: 49 ms; 10,000: 202 ms; 15,000: 509 ms; 20,000: 1.02 s. Half core in the container (217-line replay of the same stream, twice, load 17.8 and 16.4): the request takes 2,040 ms and 2,048 ms and the runner replies `{"action": "fold", "error": "timeout"}` (the 2 s `ACTION_TIMEOUT`); the 216 earlier requests took at most 88 ms; 51 to 54 MB peak. The official engine caps the log at 200 entries, so the cost there is about 2 ms, 1,000 times under the 2 s limit. It would matter only if a 2027 kit sent a log of roughly 19,000 or more entries in two requests running (the container takes about twice the in-process time: 10,000 entries twice in a row would be about 0.4 s there, 20,000 about 2 s).
+
+### 5. Hash and rebuild
+
+```
+$ sha256sum -c <(grep ev8u/bot.py results/experiments/ev3/frozen/frozen.sha256)
+results/experiments/ev3/frozen/ev8u/bot.py: OK
+$ U="ev_def3=v2,ev_hold=v2,ev_reraise=v13p,ev_rr4=min:ind:c,ev_rr4_sq=on,ev_steal=v3,ev_lvkeys=on,guard_can_raise=on,stack_from_game=on,eq_cal=veto,reanchor=on,newmatch=reset,anymsg=act"
+$ git rev-parse --short HEAD ; git status --short s9 tools s9data      # 6ac5099 ; (empty: clean)
+$ nice -n 19 .venv/bin/python tools/bundle.py --live-model --out $SCRATCH/rebuild/ev8u --flags "$U,shortraise=allin"
+$SCRATCH/rebuild/ev8u/bot.py  522892 bytes  sha256 b5d7afb2be6f3017
+$ sha256sum $SCRATCH/rebuild/ev8u/bot.py results/experiments/ev3/frozen/ev8u/bot.py ; cmp $SCRATCH/rebuild/ev8u/bot.py results/experiments/ev3/frozen/ev8u/bot.py
+764f5d9c5ae47b4ef4c8c3410fd95c78529c0ff546d154717dc3e066b4049bbd  (both)       # cmp: no output, identical
+```
+
+(a) The bytes match: a rebuild from the current working tree (HEAD `6ac5099`, `s9/`, `s9data/`, `tools/` unchanged from HEAD) is byte-identical to the frozen file, so (b) is not needed: 0 differing decisions and 0 differing bytes. The `b5d7afb2...` that the bundler prints (and that the run-book quoted as "a different hash") is the 16-character prefix of the `content-sha256` line in the file header (line 2 of both files), not the sha256 of the file. The run-book's claim that a rebuild gives a different hash was a misreading of that line; it is corrected there.
+
+### 6. Not repeated, and why
+
+`pytest tests` (about 20 min, three failures were open at the last run; not part of the list for this job). Replays at 0.125 to 0.01 CPU, the 0.015 CPU warm-up, and the same-seed check at lower CPU quotas (rows 9, 11 and 14 of the `ev8t` table); not in the list for this job.
+
+### 7. Cold start: the bot's part against the container runtime (follow-up)
+
+`coldprobe2.py` runs inside the container (official flags) and measures from the Python process's own start (`/proc/self/stat`) to the warm-up reply ready; `coldprobe2_drive.py CPUS 10` drives it (`logs_u/coldprobe2.txt`, `runs_u/coldprobe2_c*.json`). 10 runs each.
+
+| CPU | load | interpreter start to first line, median / max | bot import, median / max | warm-up call, max | in-process total, median / max | host wall of the whole `docker run`, median / max |
+|---|---|---|---|---|---|---|
+| 0.5 | 7 to 10 | 0.62 / 2.38 s | 0.33 / 0.47 s | 0.028 s | 0.94 / 2.69 s | 8.9 / 20.5 s |
+| 0.25 | 7 to 9 | 0.18 / 2.50 s | 0.55 / 0.71 s | 0.003 s | 0.75 / 3.05 s | 6.6 / 17.1 s |
+
+The bot's own part (import plus warm-up call) is 0.3 to 0.7 s; the occasional 2.4 to 2.5 s before the first line is interpreter start inside a throttled container, also not the bot; everything else in the 1.5 to 17.5 s is the container runtime starting under load. Import breakdown at half core (`python -X importtime`, `coldprobe3.py` cProfile): numpy 0.20 s, eval7 0.07 s, the bot's own module-level code about 0.06 s (all others, json, statistics, dataclasses, under 0.01 s each).

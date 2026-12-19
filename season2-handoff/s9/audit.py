@@ -13,7 +13,7 @@ Debug record, counters of the reply, per module and spot (`aud.s.<module>.`): ap
 handed), tgt.<seat> (seats the play is aimed at: steal = opponents still to act, trim = opponents in the pot, others = the last raiser or bettor faced), pot, owed, stack, also (ev_def3 / ev_rr4: the other part
 of ev_def3 also had a reply). The final reply of the decision is the arm's decision (the harness reads it).
 """
-from s9.features import FLAGS as _AUD_FLAGS, AUDIT_FLAG as _AUD_FLAG, AUDIT_MODULES as _AUD_MODULES, audit_parse as _aud_parse, legal_guard as _aud_legal, _AUDIT_HOOK as _AUD_HOOK, _AUDIT_LVOFF as _AUD_LVOFF
+from s9.features import _AUDIT_PENDING as _AUD_PEND, AUDIT_L2_MODULES as _AUD_L2, FLAGS as _AUD_FLAGS, AUDIT_FLAG as _AUD_FLAG, AUDIT_MODULES as _AUD_MODULES, audit_parse as _aud_parse, legal_guard as _aud_legal, _AUDIT_HOOK as _AUD_HOOK, _AUDIT_LVOFF as _AUD_LVOFF
 from s9.counters import fired as _aud_fired
 from s9.rng import _mix64 as _aud_mix, _fnv64 as _aud_fnv, hidden_acc as _aud_hidden
 
@@ -23,6 +23,10 @@ _AUD_BLINDS = ("small_blind", "big_blind")
 
 def _aud_prob(module):
     mod, p = _aud_parse(_AUD_FLAGS.get(_AUD_FLAG, "coin:0"))
+    if mod == "L2":                      # layer 2: p is the probability of APPLYING the module; the layer-1 modules are never withheld
+        return (1.0 - p) if module in _AUD_L2 else 0.0
+    if module in _AUD_L2:                # coin:<p> is the layer-1 coin only
+        return p if mod == module else 0.0
     return p if (mod is None or mod == module) else 0.0
 
 
@@ -62,7 +66,7 @@ def _aud_act(r):
     return (r.get("action"), r.get("amount") if r.get("amount") is not None else -1) if isinstance(r, dict) else (None, -1)
 
 
-def gate(state, module, base, ov, also=False):
+def gate(state, module, base, ov, also=False, extra=None):
     """True = apply the module's reply `ov`, False = withheld. Logs the spot. Callers only pass replies that differ from `base`."""
     if module not in _AUD_MODULES:
         return True
@@ -80,6 +84,10 @@ def gate(state, module, base, ov, also=False):
     _aud_fired(pre + "pot", int(state.get("pot") or 0)); _aud_fired(pre + "owed", int(state.get("amount_owed") or 0)); _aud_fired(pre + "stack", int(state.get("your_stack") or 0))
     if also:
         _aud_fired(pre + "also")
+    if module == "e61" and extra is None:
+        extra, _AUD_PEND[0] = _AUD_PEND[0], None
+    for k, v in (extra or {}).items():       # module-specific facts (layer 2): a string value is a category (counter name k.v), a number is a value
+        _aud_fired(pre + k + "." + v) if isinstance(v, str) else _aud_fired(pre + k, int(v))
     return not w
 
 

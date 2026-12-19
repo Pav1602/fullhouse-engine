@@ -1099,3 +1099,59 @@ Command: `gh api` on the organisers' repository (read only); the competition web
 Seeds: none.
 Result: no change: default branch still at its 24 May commit, same open pull requests and issues, no releases. The website FAQ carries one sentence not noted before ("Season 2 brings bigger prizes"); it is not checked verbatim.
 Decision: no change to plans; next check at the start of the next session.
+
+## 2026-12-19 Upload checks on `ev8u` (docs/season2/notes/rc1-checks.md, section "ev8u (release candidate 2)"; results/experiments/rc1/logs_u/, runs_u/)
+Question: is `ev8u` safe to upload under the season 1 limits, and are the three fuzz weak points closed?
+Command: the runbook section 2 commands with the bot path changed (`RC_BOT=ev8u` for `container_drive.py`, `FUZZ_BOT` for the fuzz scripts); `PYTHONHASHSEED=0`; host load 7 to 19.
+Seeds: recorded requests 5,630 (12 matches); decision-time runs 24 matches at half a core and 12 at a quarter; fuzz seeds 1 and 2.
+Result: 522,892 bytes of 5,242,880, no data folder; validator 4 of 4, contract check and banned-code scan pass (one new `globals()` use, for the new-match reset); memory 24.7 to 28.0 MB of 768; same seed twice gives identical actions; half core 9,691 decisions, p99 8 ms, slowest 15 ms; quarter core 4,887 decisions, slowest 64 ms; no decision above 1 s; the bot's own start-up (interpreter start to warm-up reply) 0.94 s median, 2.69 s worst at half a core, against 30 s allowed (the whole `docker run` takes 8.9 s median, 20.5 s worst on a busy host, which is container start). Fuzz in process: seed 2 0 failures; seed 1 one slow case (1.14 s) that needs a 20,000-entry action log, and the engine caps it at 200. Container fuzz: 0 differences from in-process; the three weak points fixed (K1, K2, K3 repros); a residual set of bare end-of-hand messages still gets the runner's own error fold (row 11). Recovery after a poisoned request: 0 later errors in 28 x 1,341 clean requests. Frozen file matches its hash; a rebuild from source is byte-identical. Not repeated: the full test suite (not yet green) and the slower-machine replay.
+Decision (coordinator): upload checks pass; open item `globals()` to be replaced in the next candidate.
+
+## 2026-12-19 Hero-swap test, E64 (docs/season2/notes/gen2-hero-swap.md (local); IDEAS E64)
+Question: is either of two strong second-generation bots a better base than our candidate, in our seat on our own units, and how do they do head to head?
+Command: `results/experiments/gen2/swap/run_swap.py` (imports `make_specs` from `results/experiments/ev8/run_ev8.py`; subprocess, 6 workers); real entries `run_swap_real.sh` (container, `--network none`, 3 workers); analysis `analyze_swap.py`; `PYTHONHASHSEED=0`. Rule fixed beforehand: "a better base than ours" needs a clear win on two of three shim units, no worse than -5 on the third and on either real-entry table; "ours is better" needs a clear loss on two of three.
+Seeds: rival field 501-524, stand-ins 501-520, house plus reference 501-520, real entries 97-120 (candidate arms stored; `ev8t` plays identically to `ev8b` in standard play); clone tables 2101-2120, six rotations. 0 matches bad at any seat in any of 20 arms.
+Result (hero level minus candidate, BB/100 [95%, bootstrap over clusters]): strong bot 1: rival -7.8 [-22.0, +6.2], stand-ins -38.6 [-45.3, -31.8], house plus reference -66.7 [-72.5, -60.6], real tough -63.5 [-73.7, -53.7], soft -32.6 [-44.5, -19.9]. Strong bot 2: +2.5 [-10.3, +15.6], -4.2 [-11.3, +3.1], -46.2 [-54.0, -38.1], -51.4 [-65.4, -37.2], -16.4 [-29.3, -4.0]. Bust rates 0.27 to 0.50 of matches against 0.12 to 0.17 for ours on the four tables where they are higher. Head to head (lone bot's level, bootstrap over 20 seeds): bot 1 among five copies of the candidate +30.8 [+21.7, +39.8] (busts 0.375), the candidate among five of bot 1 -19.0 [-22.4, -15.1] (0.900); bot 2 +21.8 [+12.6, +31.0] (0.567), candidate among five of bot 2 -15.7 [-20.6, -10.5] (0.892).
+Decision (coordinator): bot 1: "ours is the better base"; bot 2: mixed. Ours takes far more from weak fields and loses steadily to competent aggressive bots written without sight of it; the next build must recognise which table it is at (IDEAS E64, E68).
+
+## 2026-12-19 Hand-by-hand diagnosis of the head-to-head tables (docs/season2/notes/gen2-where-they-beat-us.md (local); IDEAS E64, E68)
+Question: where do the chips go at the two head-to-head tables, and can a table of strong bots be told from a table of weak ones from the action log?
+Command: logged replays of the head-to-head matches with every action stored, then steps 1 to 8 of the note (chip sinks, side-by-side frequencies, honesty of the opponents' aggression, module counters at the largest sinks, mirror, detection by hand count).
+Seeds: 2101-2120, six rotations, 480 matches in all, all four tables; stored house-table records 501-520.
+Result: replay check 480 of 480 reproduce the stored final stacks and levels exactly (-19.02, -15.71, +30.77, +21.76 BB/100). The loss sits in three places, all of them decisions the bot already computes from how it expects opponents to respond (local note). The opponents' aggression is far less honest than the price our bot is offered requires (their bets and raises hold top pair or better 31% and 33% of the time on the first post-flop street, rising to about 65% on the last). Detection: no single statistic separates strong from weak opponents after 400 hands, but the table-wide share of raises, averaged over the opponents, separates the two kinds of table with no overlap from 75 hands for one rival and 200 for the other (area under the curve 0.94 and 0.95 at 100 hands, 0.88 and 0.86 at 25 hands).
+Decision (coordinator): E68, learn the table before the player, written up; held until the coin audit at those tables says which decisions flip sign there.
+
+## 2026-12-19 Bench speed-up, E65 (docs/season2/notes/bench-speed.md; tools/bench_equiv.py; results/experiments/benchspeed/)
+Question: can the bench run several times faster without changing any result?
+Command: identity `PYTHONHASHSEED=0 nice -n 19 .venv/bin/python -m tools.bench_equiv --per-unit 20 --workers 8`; slot cap `python -m tools.bench_slots_test --slots 8 --hands 100 --specs 40`; throughput `python -m tools.bench_throughput --n 48` (house again with `--n 120`); container breakdown `results/experiments/benchspeed/container_breakdown.py`.
+Seeds: 20 stored matches per unit over seven units (140 in all, no third-party code, no held-back bot), spread over rotations and seeds; throughput on the same 48 stored matches in both arms; 6 stored container matches.
+Result: identity 140 of 140 exact in all three arms (single-thread subprocess, in-process with JSON copy, in-process with fast copy); 147 bot folders seated, none breaks identity; pinning threads changes no decision. Slot cap: peak 8 of 8 with 40 workers asking. Throughput, matches per minute old to new at 20 at once: light tables 307 to 795 (2.6 times on 120 matches; 262 to 586 on 48), heavy first-generation 52 to 59 (1.14), second-generation 80 to 92 (1.15). Container matches take about 15 s (2.2 start, 11.7 play, 1.0 stop, plus 5.6 between matches); one thread changes nothing there, identical results 6 of 6; overlapping release with the next start would save at most a quarter and is not built. The lead's first estimate for heavy tables (3 times) came from one repeated match and was too high.
+Decision: fast path and one machine-wide limit of 20 on by default; the identity suite runs before every gate; a unit that is not exact goes back to the old path.
+
+## 2026-12-19 Sandbox helper threads, E66 (docs/season2/notes/sandbox-threads.md (local); IDEAS E66)
+Question: does the numeric library's thread pool slow vectorised bots inside the official container, and does it affect us?
+Command: `bench/container/docker run --rm --network none --cpus 0.5 --memory 768m --read-only --user 1000:1000 [-e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=1] fullhouse-sandbox:latest python -c <probe>`, three repeats, load 13; validator run on two scratch bots (an environment line before the import; a thread-limit call after it).
+Seeds: none.
+Result: on a 28-core host at half a core a 200 by 200 matrix product takes 0.57 s against 0.001 s with one thread; plain import 28 threads, 0.23 to 0.31 s against 0.05 to 0.10 s. The official validator passes both ways of limiting threads. Our candidate imports numpy once and has one matrix-like operation; slowest container decision 15 ms, so it is not affected. Correction from an outside reviewer, checked in the code: the organisers' unmerged 2027 branch already sets every numeric library to one thread (`engine_2027/sandbox/match.py:44-52`); last season's sandbox does not. The lead missed this. So the claim that vectorising rivals will time out is withdrawn for the 2027 branch.
+Decision (coordinator): one line before the numeric import goes into the next candidate, whichever sandbox runs; the follow-up question becomes E69.
+
+## 2026-12-19 E67, luck-adjusted scoring: commissioned, running (IDEAS E67; r2_variance_reduction_spec.md)
+Question: can terms that average exactly zero (all-in results, per-street card luck, the strength of our own hole cards) cut the matches needed for a paired comparison?
+Command: replay of stored gate units with the terms computed; second stage a pilot of the strategy-aware term (average each showdown over every hand our bot would have played identically, using the own-range tool). Not yet reported.
+Seeds: stored gate units; none new.
+Result: none yet. Fixed reading: adopt if a heavy unit's paired difference needs at least 1.4 times fewer matches; killed below that; each term's mean over all matches must be within two standard errors of zero or the term is wrong. Expectation from the first-week note: card-only terms are worth 1.1 to 1.7 times fewer hands; the large published gain needs the bot's own strategy. The lead wrote the entry without re-reading that note (found by an outside reviewer).
+Decision: pending.
+
+## 2026-12-19 E68, learn the table before the player: commissioned, held (IDEAS E68)
+Question: would estimating each opponent's response rates with the table's running average as the starting point (weight computed from how much the table's opponents differ), counting every response seen at the table, recover what the strong tables take?
+Command: none yet; offline on the logged head-to-head matches after the coin audit at those tables reports.
+Seeds: develop half only; the held-back half is not touched.
+Result: none. Fixed reading: worth building if it recovers at least a third of what perfect knowledge of the table would recover at the strong tables while costing under 1 BB/100 on every weak unit; if no module changes sign at the strong tables, the loss is in the older post-flop base and the entry is re-aimed at it.
+Decision: held.
+
+## 2026-12-19 E69, were last season's free folds a timing artefact: commissioned, running (IDEAS E69)
+Question: do last season's bots that sometimes fold when checking is free do so because of time-outs (a slow calculation is a fold), and how much of our level on the stand-ins depends on that habit?
+Command: none reported yet; per bot, the free-fold rate in the real event against the same bot in our container, with the cause of each fold, then the stand-ins with every free fold turned into a check.
+Seeds: not yet fixed in the files.
+Result: none. Evidence already in hand for the other side: six container matches gave identical results with threads pinned and unpinned. The entry's own text says the readings were fixed in the brief; the brief is not in the files I read.
+Decision: pending.

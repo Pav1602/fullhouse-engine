@@ -7,6 +7,8 @@ and kills the whole process group (worker + bot processes) if a match exceeds
 
 Mode: "subprocess" (official default) or "docker" (sets USE_DOCKER=true in the worker,
 which is how sandbox/match.py switches, match.py:32). Default comes from $BENCH_MODE.
+Opt-in extras (all off by default): mode "inproc" (six bots in the worker process, bench/inproc.py), BENCH_ONE_THREAD=1
+(numeric-library thread variables = 1 in the worker's environment), BENCH_SLOTS=<N> (machine-wide cap of live matches, bench/slots.py).
 
 Output: results/runs/<run_id>/matches.jsonl, one line per finished (or failed) match.
 """
@@ -120,6 +122,9 @@ def _worker(spec_path, out_path, mode):
     import sandbox.match as match_mod
     from sandbox.match import run_match
     from .seedshim import make_shim, read_timing
+    if mode == "inproc":                              # opt-in: bots run inside this process, bench/inproc.py (before any collector wraps BotProcess.act)
+        from .inproc import install as _install_inproc
+        _install_inproc(match_mod, spec)
     probe_fired = None
     if os.environ.get("BENCH_EV_COLLECT"):             # per-opportunity evidence for ev_reraise, bench/evcollect.py (same ordering rule)
         from . import evcollect as probecollect
@@ -246,7 +251,36 @@ def _kill_group(proc):
         pass
 
 
+_THIRD_PARTY_DIRS = ("/pool/candidates/", "/pool/staged/", "/pool/staged_husky/", "/pool/src/", "/pool/qual/", "/pool/adapters/")
+
+
+def fast_path_ok(spec: MatchSpec) -> bool:
+    """True if this spec can run in-process (bench/inproc.py): 2026 engine, seeded shim, no third-party code (those run only in a container)."""
+    if spec.engine != "2026" or not spec.shim:
+        return False
+    for b in spec.bots:
+        p = str(Path(b).resolve()) + "/"
+        if any(d in p for d in _THIRD_PARTY_DIRS):
+            return False
+    return True
+
+
 def run_one(spec: MatchSpec, run_dir: Path, mode: str, timeout_s: float) -> dict:
+    """Mode "subprocess" runs in-process with the thread variables pinned (identical results, tools/bench_equiv.py) unless BENCH_FAST=0 or the spec
+    is not supported there (falls back to the process-per-bot path). Every record says which ran: "runner_path". A slot is held for the match
+    (BENCH_SLOTS, default 20, 0 = off; bench/slots.py)."""
+    from .slots import hold
+    with hold():
+        if mode == "subprocess" and os.environ.get("BENCH_FAST") != "0" and fast_path_ok(spec.resolved()):
+            rec = _run_one(spec, run_dir, mode, timeout_s, worker_mode="inproc")
+            rec["runner_path"] = "inproc"
+        else:
+            rec = _run_one(spec, run_dir, mode, timeout_s)
+            rec["runner_path"] = {"subprocess": "subprocess", "inproc": "inproc"}.get(mode, mode)
+        return rec
+
+
+def _run_one(spec: MatchSpec, run_dir: Path, mode: str, timeout_s: float, worker_mode: str = None) -> dict:
     spec = spec.resolved()
     key = spec.key()
     work = run_dir / "work" / (key + "_" + uuid.uuid4().hex[:6])
@@ -255,6 +289,9 @@ def run_one(spec: MatchSpec, run_dir: Path, mode: str, timeout_s: float) -> dict
     spec_path.write_text(json.dumps(asdict(spec)))
     env = {**os.environ, "PYTHONHASHSEED": "0", "PYTHONPATH": str(S2_ROOT)}
     env.pop("SKANT_MATCH_ID", None)
+    if os.environ.get("BENCH_ONE_THREAD") == "1" or worker_mode == "inproc":      # BENCH_ONE_THREAD opt-in; always on the fast path: the numeric libraries start one helper thread, not one per core
+        for _k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+            env[_k] = "1"
     if mode == "docker":
         # our wrapper -> sandbox_local/docker (rootless podman shim); official match.py runs unmodified
         env["PATH"] = str(S2_ROOT / "bench" / "container") + os.pathsep + env["PATH"]
@@ -263,7 +300,7 @@ def run_one(spec: MatchSpec, run_dir: Path, mode: str, timeout_s: float) -> dict
     status, detail, body = "ok", None, {}
     with open(log_path, "w") as log:
         proc = subprocess.Popen(
-            [sys.executable, "-m", "bench.runner", "--worker", str(spec_path), str(out_path), "--mode", mode],
+            [sys.executable, "-m", "bench.runner", "--worker", str(spec_path), str(out_path), "--mode", worker_mode or mode],
             cwd=str(S2_ROOT), env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
         try:
             rc = proc.wait(timeout=timeout_s)
@@ -354,8 +391,8 @@ class _PoolSlot:
 def run_specs(specs, run_id=None, workers=None, mode=None, timeout_s=1800.0, resume=True, progress=True):
     """Run all specs; returns the list of records (also persisted). Order of records matches `specs`."""
     mode = mode or os.environ.get("BENCH_MODE", "subprocess")
-    assert mode in ("subprocess", "docker", "docker-pool")
-    workers = workers or (min(10, max(1, (os.cpu_count() or 2) - 2)) if mode != "subprocess" else max(1, (os.cpu_count() or 2) - 2))
+    assert mode in ("subprocess", "docker", "docker-pool", "inproc")
+    workers = workers or (min(10, max(1, (os.cpu_count() or 2) - 2)) if mode not in ("subprocess", "inproc") else max(1, (os.cpu_count() or 2) - 2))
     run_id = run_id or time.strftime("run_%Y%m%d_%H%M%S")
     run_dir = RUNS_ROOT / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -389,9 +426,12 @@ def run_specs(specs, run_id=None, workers=None, mode=None, timeout_s=1800.0, res
             results[i] = done[k]
             return
         if mode == "docker-pool":
+            from .slots import hold                      # container matches count against the machine-wide cap too (bench/slots.py)
             sl = free.get()
             try:
-                rec = sl.run(spec, timeout_s)
+                with hold():
+                    rec = sl.run(spec, timeout_s)
+                    rec["runner_path"] = "docker-pool"
             finally:
                 free.put(sl)
         else:
@@ -424,7 +464,7 @@ def run_specs(specs, run_id=None, workers=None, mode=None, timeout_s=1800.0, res
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="internal: --worker SPEC OUT. Single match: --bots d1 ... d6 --seed N --hands N")
     ap.add_argument("--worker", nargs=2, metavar=("SPEC", "OUT"))
-    ap.add_argument("--mode", default=None, choices=["subprocess", "docker", "docker-pool"])
+    ap.add_argument("--mode", default=None, choices=["subprocess", "docker", "docker-pool", "inproc"])
     ap.add_argument("--pool-worker", action="store_true", help="internal: persistent worker for mode docker-pool")
     ap.add_argument("--bots", nargs="+", help="bot directories in seat order (single-match mode)")
     ap.add_argument("--seed", type=int, default=1)

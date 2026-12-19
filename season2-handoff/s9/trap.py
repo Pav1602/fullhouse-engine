@@ -15,7 +15,7 @@ Counters trap.override (the check replaced the bet), trap.error, trap.eq_below (
 "Checked to": the opponent acts on a street with nothing to call, no bet yet, and someone before him on the street has checked.
 """
 import random as _trap_random
-from s9.features import FLAGS as _TRAP_FLAGS, legal_guard as _trap_legal, _int as _trap_int
+from s9.features import FLAGS as _TRAP_FLAGS, legal_guard as _trap_legal, _int as _trap_int, _AUDIT_HOOK as _TRAP_AUDIT
 from s9.counters import fired as _trap_fired
 from s9.rng import _mix64 as _trap_mix64, _fnv64 as _trap_fnv64
 from s9.live import LIVE as _TRAP_LIVE
@@ -140,6 +140,10 @@ def trap_post(state, base):
     except Exception:
         fn, fd = 0, -1
     trap = (_trap_mix64(seed ^ 0x5DEECE66D) >> 63) == 1
+    _ah = _TRAP_AUDIT[0]
+    if _ah is not None and _TRAP_FLAGS.get("audit") is not None:      # audit=l2:<p>: the audit's coin replaces the probe's 50% coin (module "trap": apply = check)
+        _chk = {"action": "check"}
+        trap = bool(_trap_legal(state, _chk) and _ah.gate(state, "trap", base, _chk))
     allin = base.get("action") == "all_in"
     size = (_trap_int(state.get("your_stack")) + _trap_int(state.get("your_bet_this_street"))) if allin else _trap_int(base.get("amount"))
     _trap_fired("trap.spot")

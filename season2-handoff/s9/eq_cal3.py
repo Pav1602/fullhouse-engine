@@ -36,7 +36,7 @@ eqc3.call.<street> (calls added), eqc3.e_milli / eqc3.price_milli / eqc3.raw_mil
 mixed), eqc3.spot.<S>, eqc3.hands (hands counted), eqc3.view_bad.
 """
 import random as _eqc3_random
-from s9.features import _int, _REGISTRY as _EQC3_REGISTRY, _VALUE_CHECKS as _EQC3_VALUE_CHECKS
+from s9.features import _AUDIT_HOOK as _EQC3_AUDIT, _int, _REGISTRY as _EQC3_REGISTRY, _VALUE_CHECKS as _EQC3_VALUE_CHECKS
 from s9.counters import fired as _eqc3_fired
 from s9.eq_cal import eqc_aggressive, _eqc_view, _check_eqc, EQC_STREETS, EQC_QUARTER
 from s9.eq_cal import _EQC_LIVE as _EQC3_LIVE
@@ -350,6 +350,8 @@ def _eqc3_run(state, ctx, base, orig, form="both"):
         _eqc3_fired("eqc3.price2_milli", int(round(1000 * info["price2"])))
     if "b" in info:
         _eqc3_fired("eqc3.b_milli", int(round(1000 * info["b"])))
+    if new is not None and form in EQC3_PLAN_FORMS and _EQC3_AUDIT[0] is not None and not _EQC3_AUDIT[0].gate(state, "eq_plan", base, new):      # audit layer 2: the plan's own extra call, coin said withhold
+        return None
     if new is not None:
         _eqc3_fired("eqc3.call." + str(state.get("street")))
     return new

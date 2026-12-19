@@ -95,3 +95,14 @@ def test_one_corpus_match_apply_and_withhold():
         assert k(r0) == k(r1) and k(r2) == k(r3)
         spots += any(x.startswith("aud.s.ev_steal.withheld") for x in (r2.get("_dbg") or {}))
     assert spots > 0
+
+
+def test_e61_class():
+    from s9.e61 import e61_class as c
+    assert c(["Ah", "Kd"], ["2c", "7s", "9h"]) == "overcards"
+    assert c(["9d", "9c"], ["2c", "7s", "Kh"]) == "pair"
+    assert c(["Jh", "Th"], ["2h", "7h", "9d"]) == "flush_draw"
+    assert c(["Jd", "Tc"], ["9h", "8s", "2c"]) == "open_ended"
+    assert c(["Jd", "Tc"], ["9h", "7s", "2c"]) == "gutshot"
+    assert c(["As", "Kd"], ["Qc", "Jh", "Ts"]) is None
+    assert c(["7h", "2d"], ["Ac", "Ks", "9h"]) is None

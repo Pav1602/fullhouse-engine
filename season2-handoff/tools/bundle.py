@@ -171,6 +171,13 @@ def build(debug=False, old_seeding=False, tracker=False, flags=None, live_model=
         if not (live_model and debug):
             raise BundleError("flag audit needs --live-model and --debug")
         keep.add("audit")
+    if flags and "e61" in flags:       # E61 probe (s9/e61.py): self-contained, registers its flag on import, bundled only with its flag
+        keep.add("e61")
+        sys.path.insert(0, str(S2))
+        try:
+            from s9 import e61 as _e61
+        finally:
+            sys.path.remove(str(S2))
     if flags and "fmt_from_game" in flags:       # blinds and seat positions from the game (s9/fmt.py): bundled only with its flag
         keep.add("fmt")
     if flags and "river_size" in flags:       # public river size (s9/river_size.py): self-contained, registers its flag on import, bundled only with its flag

@@ -1,10 +1,10 @@
 # Status
 
-Updated 19 December 2026, evening. Paths are relative to `season2-handoff/`. Figures are big blinds won per 100 hands (BB/100), with 95% intervals.
+Updated 19 December 2026, night. Paths are relative to `season2-handoff/`. Figures are big blinds won per 100 hands (BB/100), with 95% intervals.
 
 ## Bottom line
 
-**Gate 2 passed on the second attempt, and the candidate is now `ev8u`.** `ev8u` is the Gate 2 build `ev8t` plus three hardening flags (`docs/season2/runbook.md`). Play is unchanged: 0 of 10,405 stored, 11,405 live and 4,061 fresh-stacks decisions differ, and 126 of 126 paired matches are identical (`docs/season2/notes/format-assumptions.md`). So no new gate was run; the Gate 2 result is taken to stand for it on that basis. Sealed set not opened.
+**(a) The candidate is `ev8u`, and its upload checks pass.** Gate 2 passed on the second attempt as `ev8t`; `ev8u` plays identically (0 differing decisions in 10,405 stored, 11,405 live and 4,061 fresh-stacks), so the result stands for it. Sealed set not opened.
 
 | Candidate minus reference `ev3g` | First attempt (`ev8b`) | Second attempt (`ev8t`) |
 |---|---|---|
@@ -14,41 +14,48 @@ Updated 19 December 2026, evening. Paths are relative to `season2-handoff/`. Fig
 | Other formats | +7.4 [+4.8, +9.8] | +5.9 [+2.6, +9.2] |
 | Heads-up endgame | +8.4 [+3, +14] | +7.1 [+0.9, +12.2] |
 
-Two bars were amended after the first fail (habit, counters). Both would still fail as first worded (habit: +13.0 [+8.7, +17.0] against a limit of +10; counters: three flag counters below 1 per match). Source: `results/gate2/ev8t/report.md` (local), `docs/season2/gate2-plan.md`.
+Two bars were amended after the first fail; as first worded they would still fail (`docs/season2/gate2-plan.md`). Upload checks on `ev8u` all pass (`docs/season2/notes/rc1-checks.md`): memory 25 to 26 MB; 9,691 decisions at half a core, slowest 15 ms; start-up 0.94 s median, 2.7 s worst, against 30 s allowed; rebuild from source byte-identical.
 
-**What today showed.**
-- **Every module in the build earns, on every table type; only the trims of our own bets lose** (-2.85 [-5.02, -0.61] a spot; coin audit over 5,280 matches, IDEAS E57).
-- **The adapting-opponent weakness is narrowed to one sparring bot.** A second one by a different author costs us +0.7 +/- 9.5 over 40 seeds; after 60 practice matches +0.6 +/- 9.1. The first stays at +16.3 +/- 9.3 (IDEAS E58). Defence work drops down the list.
-- **The main open question:** two rival bots written in about twenty minutes by a strong model earn +24.0 and +20.1 at the new tables, against +23.6 for our candidate (IDEAS E63; `docs/season2/notes/gen2-first-reading.md`, local). Our gain over `ev3g` there is +6.7 [-1.0, +13.8]. The hero-swap test (E64) is running.
+**(b) Tonight's main finding.** Two strong new rival bots, each written in about twenty minutes, in our seat (`docs/season2/notes/gen2-hero-swap.md`, local). Their level minus ours:
 
-## Verified (file or command)
+| Table | Strong bot 1 | Strong bot 2 |
+|---|---|---|
+| Rival field | -7.8 [-22.0, +6.2] | +2.5 [-10.3, +15.6] |
+| Stand-ins | -38.6 [-45.3, -31.8] | -4.2 [-11.3, +3.1] |
+| House plus reference | -66.7 [-72.5, -60.6] | -46.2 [-54.0, -38.1] |
+| Real entries, tough / soft | -63.5 / -32.6 | -51.4 / -16.4 |
 
-- Gate 2: `G2_ATTEMPT=2 python3 tools/gate2/gate2_report.py ev8t`; 0 matches excluded; release build equals debug twin, 84 of 84.
-- `ev8u` identity tests T1 to T5: `docs/season2/notes/format-assumptions.md`. Hash in `results/experiments/ev3/frozen/frozen.sha256`.
-- Upload checks and fuzz drill (run on `ev8t`): `docs/season2/notes/rc1-checks.md`.
+Ours is ahead on weak fields wherever the interval clears zero. Head to head they beat ours. Among five copies of ours, one of them earns +30.8 [+21.7, +39.8] and +21.8 [+12.6, +31.0]. One copy of ours among five of them loses -19.0 [-22.4, -15.1] and -15.7 [-20.6, -10.5]. The loss sits in three places, all of them decisions the bot already computes from how it expects opponents to respond (local note). So the next build must recognise its table; the mechanism (IDEAS E68) waits for the coin audit at those tables.
+
+**(c) The bench is faster.** Fast path on by default: 140 of 140 stored matches identical; 2.5 times the matches per minute on light tables, about 1.15 on heavy; one machine-wide limit of 20 (`docs/season2/notes/bench-speed.md`). The lever for heavy tables is a luck-adjusted score (E67), in a pilot. An outside reviewer made two corrections, both checked in the code, and the lead had missed both: the 2027 branch already pins numeric threads (E66), and `docs/season2/notes/r2_variance_reduction_spec.md` already held the luck-adjustment recipe.
+
+**(d) Earlier today:** every module in the build earns on every weak table type; only the trims of our own bets lose (-2.85 [-5.02, -0.61] a spot; IDEAS E57).
+
+## Verified
+
+- Gate 2 and `ev8u` identity: `results/gate2/ev8t/report.md` (local); `docs/season2/notes/format-assumptions.md`.
+- Hero-swap: 0 matches excluded; 480 of 480 logged replays reproduce stored stacks.
 
 ## Not verified
 
-- **Test suite is not yet green:** 3 failures in a full run, tests that pass alone; quiet-machine re-run in progress.
-- Upload checks for `ev8u` itself (cold start, container fuzz, replay) are not re-run; the run-book marks them "redo".
-- A rebuild from the working tree does not reproduce the frozen hash, because the `ev8u` source is uncommitted.
-- Whether the rival bots resemble 2027 entrants. The 2027 rules: none published (`docs/season2/notes/upstream-check-2026-12-19.md`).
+- Test suite not yet shown green in one run: on a quiet machine 9 of 10 earlier failures pass alone, and the tenth failed on a scratch build made while its source was mid-edit (the frozen candidate does not contain the import it objected to). A clean full run is in progress.
+- Malformed-input classes still open, none of which the official engine can produce: a request with a missing or empty field is a fold, and a bare non-request message draws the runner's own error fold (`docs/season2/notes/rc1-checks.md`, classes K4 and K2r).
+- One open item: `ev8u` uses `globals()` for the new-match reset.
+- Trims on last season's real entries: run finished (1,152 matches); result pending.
+- Whether the rival bots resemble 2027 entrants; no 2027 rules are published.
 
 ## Running now
 
-- The trims on last season's real entries (about 1,150 container matches). Rule fixed: removed from the next candidate unless clearly positive there.
-- Coin audit layer 2 (E61).
-- Hero-swap test of the two strong new bots (E64).
+- Coin audit: second layer on the five weak units, both layers at the two head-to-head tables.
+- Our level against the number of strong opponents (1,800 matches).
+- Luck-adjusted scoring pilot (E67); free-fold cause test (E69).
 
-## Blocked or waiting on Guneet
+## Waiting on Guneet
 
-- The repository is public, and a bot written from our code beats ours. Keep the final tournament build out of it, or make it private before the event.
+- The repository is public and a bot written from our code beats ours: keep the final build out of it, or make it private.
 - Say if the candidate should be held to the first wording of the two amended bars.
-- Organiser questions: scoring; match length and carry-over; house bots; stable `bot_id`; results or showdowns sent; London and Munich entry; patch window; whether the 6/8/10-seat, 25/50/100 BB pull request reflects 2027.
-- Commit the `ev8u` source so the run-book rebuild works.
+- Organiser questions: scoring; match length and carry-over; house bots; stable `bot_id`; results or showdowns sent; London and Munich entry; patch window; the 6/8/10-seat pull request.
 
 ## Next step
 
-The hero-swap verdict decides: keep our base, build a hybrid, or adopt the stronger base. Then the next candidate (trims decision, layer 2 results) goes to a third gate on the held-back half of the new rivals.
-
-Kept local: third-party bots, real match data, rival and sparring bots, notes on open weaknesses.
+Read the strong-table audit and the strong-opponent curve; design E68 against the develop half; then take the next candidate (thread line, `globals()` replacement, trims decision) to a third gate on the held-back half.
