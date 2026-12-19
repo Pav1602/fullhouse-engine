@@ -33,12 +33,13 @@ Ours is ahead on weak fields wherever the interval clears zero. Head to head the
 
 ## Verified
 
+- Unit tests: 437 passed, 2 expected failures, in one run (`.venv/bin/python -m pytest tests/ -q`). The earlier failures were a test-order leak (`tests/test_eq_cal3.py` imported a module at collection that replaced a shared dispatcher), fixed in the test only.
 - Gate 2 and `ev8u` identity: `results/gate2/ev8t/report.md` (local); `docs/season2/notes/format-assumptions.md`.
 - Hero-swap: 0 matches excluded; 480 of 480 logged replays reproduce stored stacks.
 
 ## Not verified
 
-- Test suite not yet shown green in one run: on a quiet machine 9 of 10 earlier failures pass alone, and the tenth failed on a scratch build made while its source was mid-edit (the frozen candidate does not contain the import it objected to). A clean full run is in progress.
+- Free-fold guess (E69): not a timing artefact on the evidence we can get; our stand-ins are soft by about 5 BB/100 of level because they copy the habit, and the gain between builds does not depend on it (-1.05 [-5.9, +3.5]). An unplanned re-run of twelve sealed line-ups (old bot in the hero seat, no score read) is logged in `SEALED_LOG.md`.
 - Malformed-input classes still open, none of which the official engine can produce: a request with a missing or empty field is a fold, and a bare non-request message draws the runner's own error fold (`docs/season2/notes/rc1-checks.md`, classes K4 and K2r).
 - One open item: `ev8u` uses `globals()` for the new-match reset.
 - Trims on last season's real entries: run finished (1,152 matches); result pending.
@@ -48,7 +49,7 @@ Ours is ahead on weak fields wherever the interval clears zero. Head to head the
 
 - Coin audit: second layer on the five weak units, both layers at the two head-to-head tables.
 - Our level against the number of strong opponents (1,800 matches).
-- Luck-adjusted scoring pilot (E67); free-fold cause test (E69).
+- Luck-adjusted scoring pilot (E67); how early the table can be read from the action log (E68).
 
 ## Waiting on Guneet
 

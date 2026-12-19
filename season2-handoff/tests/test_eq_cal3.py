@@ -18,15 +18,25 @@ S2 = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(S2))
 
 from tools import bundle as B                       # noqa: E402
-from s9 import eq_cal3 as E3                        # noqa: E402
 from s9 import features as FT                       # noqa: E402
-from s9 import eq_cal3_tables as T3                 # noqa: E402
+
+# s9/eq_cal3.py re-binds the process-wide eq_cal dispatcher in s9.features._REGISTRY at import time, and s9/eq_cal2.py does the same;
+# the last import wins. Importing eq_cal3 at collection time made it win over eq_cal2 for the whole session and broke test_eq_cal2.py in
+# a full run. So import it lazily, when the first test of this module runs (see the autouse fixture below).
+E3 = T3 = None
 
 RECORDS = S2 / "results" / "s9_equiv" / "records.jsonl.gz"
 FROZEN_EV8D = S2 / "results" / "experiments" / "ev3" / "frozen" / "ev8d" / "bot.py"
 EV8D_FLAGS = {"eq_cal": "veto_calls", "ev_def3": "v2", "ev_hold": "v2", "ev_lvkeys": "on", "ev_reraise": "v13p", "ev_rr4": "min:ind:c",
               "ev_rr4_sq": "on", "ev_steal": "v3", "guard_can_raise": "on", "stack_from_game": "on"}
 REPORT = {}
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _late_import_eq_cal3():
+    global E3, T3
+    from s9 import eq_cal3 as _E3, eq_cal3_tables as _T3
+    E3, T3 = _E3, _T3
 
 
 @pytest.fixture(scope="module")
