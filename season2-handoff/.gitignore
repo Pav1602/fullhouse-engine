@@ -157,3 +157,10 @@ docs/season2/notes/handover-shorthanded.md
 results/experiments/handover/
 bots/variants/handover_*
 tools/handover.py
+docs/season2/notes/ev10-candidate.md
+results/experiments/ev10/
+docs/season2/notes/advised-build.md
+results/experiments/advised/
+bots/variants/*_r1
+tools/make_advised.py
+tests/test_advised.py
