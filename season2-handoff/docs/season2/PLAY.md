@@ -7,10 +7,10 @@ Your seat is last season's `bots/human_cli`, improved. Season 1 way (repo root, 
 
 ## Start a game
 ```
-.venv/bin/python tools/play.py                                  # heads-up vs our release candidate, 50 hands
-.venv/bin/python tools/play.py --table 6max                     # you, our bot and four house players
-.venv/bin/python tools/play.py --bot ev11                       # other bot: ev8u, ev11, skantbot8, or a path to bot.py
-.venv/bin/python tools/play.py --table 6max --opponents ev8u,ev8u,ev8u,ev8u,ev8u   # five copies of the bot
+.venv/bin/python tools/play.py                                  # heads-up vs skantbot2 v1, 50 hands
+.venv/bin/python tools/play.py --table 6max                     # you, v1 and four house players
+.venv/bin/python tools/play.py --bot rc                         # other bot: v1 (default), rc (the earlier release candidate), skantbot8, or a path to bot.py
+.venv/bin/python tools/play.py --table 6max --opponents v1,v1,v1,v1,v1   # five copies of the bot
 .venv/bin/python tools/play.py --hands 200 --seed 7 --stack 10000 --reveal
 ```
 The six-player table prints who sits where. Other options: `--pace 0.4` (seconds between bot moves),

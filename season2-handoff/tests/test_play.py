@@ -68,7 +68,7 @@ def test_six_player_default_table_human_folds(tmp_path):
         assert [a["action"] for a in r["actions"][:2]] == ["small_blind", "big_blind"]
         assert sum(v["stack_end"] for v in r["result"].values()) == 60000
     assert sum(sess.stacks.values()) == 60000
-    assert "seat 3: ev8u" in text   # the table says who sits where
+    assert "seat 3: ev11" in text   # the table says who sits where (the default bot, v1, is the frozen build ev11)
 
 
 def test_illegal_inputs_are_reasked_and_never_reach_the_engine(tmp_path):

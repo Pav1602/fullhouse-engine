@@ -41,7 +41,8 @@ PLAY_OUT = S2 / "results" / "play"
 ALLOWED_ROOTS = [FROZEN, HOUSE, HOUSE_FAMILY]          # plus REPO/bots/skantbot*  (checked in check_path)
 DENIED_NAMES = ["src", "candidates", "forecast", "virtual", "qual"]   # under S2/pool/, plus anything named staged*
 
-DEFAULT_BOT = "ev8u"
+DEFAULT_BOT = "v1"
+NAMED = {"v1": "ev11", "skantbot2-v1": "ev11", "rc": "ev8u"}     # named builds -> frozen folder (v1 = the build that passed the final test, 20 Dec 2026)
 DEFAULT_MIX = ["tight", "loose", None, "aggressive", "station"]     # None = the --bot seat
 HUMAN = "human"
 MATCH_LOG_MAX = 200
@@ -98,7 +99,7 @@ def check_path(path, i_wrote_this=False):
 
 def resolve_bot(name, i_wrote_this=False):
     """Short name or path -> (display_id, directory or file, is_ours_for_trace)."""
-    s = str(name)
+    s = NAMED.get(str(name), str(name))
     if not ((os.sep in s) or s.endswith(".py") or s.startswith(".") or s.startswith("~")):
         for root in (FROZEN, HOUSE, HOUSE_FAMILY):
             if (root / s / "bot.py").is_file():
@@ -358,7 +359,7 @@ def _default_input(prompt):
 def build_parser():
     ap = argparse.ArgumentParser(prog="play.py", description="Play poker against our bots in the terminal.")
     ap.add_argument("--table", choices=["hu", "6max"], default="hu", help="hu = heads-up (default), 6max = six players")
-    ap.add_argument("--bot", default=DEFAULT_BOT, help="our bot: ev8u (default), ev11, skantbot8, or a path to a bot.py")
+    ap.add_argument("--bot", default=DEFAULT_BOT, help="our bot: v1 (default, skantbot2 v1 = ev11), rc (the earlier release candidate = ev8u), skantbot8, or a path to a bot.py")
     ap.add_argument("--opponents", default=None, help="comma list for the other seats, e.g. ev8u,ev8u,ev8u,ev8u,ev8u")
     ap.add_argument("--hands", type=int, default=50)
     ap.add_argument("--seed", type=int, default=None, help="deck seed (default: time-based, printed)")

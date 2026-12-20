@@ -407,3 +407,12 @@ Short dated lines. Detail is in `EXPERIMENTS.md` (entries dated 2026-12-20, even
 - Probe learners: two of three cannot farm the build; the third takes about 12 BB/100 heads-up through the spread of results.
 - Change of plan: no more switches for the whole style. The style difference is being split into situations by single-hand replay (E106).
 - Final test at 20:05: reference half done except one unit; candidate half about a third through its three container units; verdict about 02:00.
+
+## 20 December, night (5): v1 named, and the pool rebuilt around behaviour
+
+- Final test finished 23:03: `ev11` passed against `ev8u` (weighted total +1.9 [+0.5, +3.4] BB/100; no errors or time-outs in 1,440 container matches). `ev11` is skantbot2 v1; `tools/play.py` now starts it by default.
+- An agent playing by hand found a hole in 25 hands that the bot matches had missed. Cause on our side: the tables used day to day held too few kinds of play, and coverage was never measured with bet sizes or lines.
+- Pool programme started (E107): coverage map, reading 25 (54 behaviour types), catalogue opponents in develop and held-back variants, habit grid, five red-team authors (two sealed), six AI play sessions, and the best-response probe (E76, queued since week one).
+- First red-team results: two bots beat both builds heads-up on their own seeds; on fresh seeds the edge is smaller (we went broke in 48 and 43 of 80 matches). Both lose at six-player tables.
+- Closed: the seat-order belief fix does not go forward alone (+0.33 [-0.29, +0.90]).
+- Disk: free 725 GB; stored matches 6.1 GB (from 16 GB); the container store fell to 3.0 GB when the final test's pools ended.
