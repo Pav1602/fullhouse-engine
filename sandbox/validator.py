@@ -338,14 +338,27 @@ def validate(bot_path: str) -> dict:
 # CLI
 # ---------------------------------------------------------------------------
 
+OFFICIAL_VALIDATOR = Path(__file__).resolve().parent.parent / "season2-handoff" / "sandbox" / "validator.py"
+
+
+def validate_official(bot_path: str) -> dict:
+    """Season 2 rules: run the vendored organiser validator itself (one copy of the rules)."""
+    spec = importlib.util.spec_from_file_location("official_validator", str(OFFICIAL_VALIDATOR))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.validate(bot_path)
+
+
 def main():
     import argparse
     parser = argparse.ArgumentParser(description="Validate a Fullhouse bot.py")
-    parser.add_argument("bot_path", help="Path to bot.py")
+    parser.add_argument("bot_path", help="Path to bot.py (official rules also take a directory or .zip)")
     parser.add_argument("--json", action="store_true", help="Output as JSON")
+    parser.add_argument("--rules", choices=("legacy", "official"), default="legacy",
+                        help="legacy = season 1 rules (default); official = season 2 organiser rules")
     args = parser.parse_args()
 
-    result = validate(args.bot_path)
+    result = (validate_official if args.rules == "official" else validate)(args.bot_path)
 
     if args.json:
         print(json.dumps(result, indent=2))
