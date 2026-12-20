@@ -1,55 +1,61 @@
 # Status
 
-Updated 20 December 2026, 07:45. Paths are relative to `season2-handoff/`. Figures are big blinds won per 100 hands (BB/100) unless stated, with 95% intervals. Notes marked local are not in the public repository. "Strong" means two rival bots we wrote in about twenty minutes each.
+Updated 20 December 2026, 11:50. Paths are relative to `season2-handoff/`. Figures are big blinds won per 100 hands (BB/100) unless stated, with 95% intervals. Notes marked local are not in the public repository. "Strong" means two rival bots we wrote in about twenty minutes each. "Pays" means above zero with the interval excluding zero; "harms" means below -2 with the interval excluding zero.
 
 ## Bottom line
 
-**(a) Two gains are confirmed on fresh cards; neither is in the release candidate yet.**
+**(a) The next candidate is not settled: one of its three changes looks like a loss at weak tables.** Fresh seeds 2561-2600, same decks in every build, 11,640 matches, 0 excluded (`docs/season2/notes/advised-build.md`, local).
 
-| Change, against the unchanged bot on the same decks | Weak tables | Strong tables | Matches |
+| Compared on the same decks | Weak table | Strong tables, pooled | Real-entry stand-ins | House bots | Older rivals |
+|---|---|---|---|---|---|
+| Gate base `ev10c` against the unchanged bot | -4.7 [-11.0, +1.7] | +4.0 [+0.3, +7.9] | +1.4 [-1.5, +4.3] | -0.2 [-3.3, +3.0] | -8.1 [-16.9, +1.3] |
+| Defence fix alone (E75) against the unchanged bot | +1.1 [-4.4, +6.1] | +1.5 [-2.3, +5.1] | not run | not run | not run |
+| Plan-priced calls, added to the defence fix | -5.8 [-11.6, +0.2] | +2.6 [-0.6, +5.9] | not run | not run | not run |
+| Three-decision rule (E72), added to `ev10c` | +5.1 [-1.6, +12.5] | +2.2 [-0.9, +5.4] | +3.1 [+0.3, +6.1] | +1.8 [-0.2, +3.7] | +0.3 [-5.4, +6.3] |
+
+By the readings fixed before the run: the rule is "absorbed, no harm" on this base; the plan-priced calls are flagged (the same calls on a second base, same decks, are -7.9 [-15.2, -0.9] at the weak table); no unit harms clear against the unchanged bot. Running now (E83): eight builds, every combination of the three changes, on fresh seeds, each change judged averaged over the other two; a change that harms any weak field is out.
+
+**(b) Tournament result, final at 24 tournaments per field** (organisers' pairing code, 60 bots, 40 rounds, E71; `docs/season2/notes/swiss-scoring.md`, local; re-run: `PYTHONHASHSEED=0 .venv/bin/python -m tools.swiss_report`).
+
+| Share of the field that is strong | Top-14 chance | Top-6 chance | Mean place |
 |---|---|---|---|
-| Three kinds of decision answered by strong bot 2 (E72, rule fixed in advance) | +12.1 [+4.7, +19.3] | +6.0 [+3.2, +8.8] pooled | 3,360, 0 dropped |
-| Candidate base `ev10b`: defence fix (E75), plan-priced calls, hardening, trims removed | -4.7 [-19.7, +10.2] six-handed; stand-in unit +4.3 clear | five strong +15.4 [+7.2, +23.7] | 3,040 per arm, 0 excluded |
+| 10% | 1.00 | 0.58 [0.38, 0.75] | 5.7 [5.1, 6.2] |
+| 25% | 0.33 [0.17, 0.54] | 0.00 | 15.4 [14.3, 16.5] |
+| 50% | 0.00 | 0.00 | 27.0 [24.6, 29.3] |
 
-`ev10b` pooled over all 13 units: +2.58 [+0.93, +4.23]; heads-up against 14 opponents +3.08, clear. The weak six-handed slip is not clear and gets a second look on fresh seeds before any gate. Removing the trims of our own bets, isolated on the same decks, showed no gain (-0.72 [-1.69, +0.23] pooled) and harms one stand-in unit (-2.77 [-5.40, -0.15]), so that ruling is reversed: the trims stay, and the gate build is `ev10c` (`ev10b` with the trims left in, about 15 decisions in 10,405 apart). Sources: `docs/season2/notes/blend-coin.md` section "FU: D confirmation", `docs/season2/notes/ev10-candidate.md` (both local). Running now: the first row built into one uploadable file and measured on top of `ev10b` (they overlap in one kind of decision, so the gains may not add).
+A perfect switch between our bot and strong bot 2 would place 1.8, 5.5 and 4.3 on a first-order estimate, which overstates. With only six strong bots in sixty, our bot still plays 29% of its matches, and half of those in rounds 26 to 40, against five of them: the pairing seats winners together (E82). So strong-table play counts in proportion to how well we do, even though our strong bots are more extreme than last season's real top tables (E79).
 
-**(b) In a played-out tournament the unchanged bot qualifies only if strong bots are rare, and that field is a stress case, not a forecast.** Organisers' pairing code, 60 bots, 40 rounds (E71; planning read at 8 tournaments per field, call at 24): with strong bots a tenth, a quarter and half of the field, our mean place is 5.9 [5.3, 6.5], 13.8 [11.8, 15.9] and 25.3 [21.0, 29.5], and the chance of a top-14 place 1.00, 0.63, 0.00. Swiss seating puts strong bots on our table as soon as we rise. But against last season's real top tables our strong bots are more extreme on 5 of 8 measures (raiser bets 45% of flops there, 80 to 86% at our strong tables; E79). `docs/season2/notes/swiss-scoring.md`, `real-vs-sim-table-shape.md` (local).
+**(c) Why we lose at strong tables: not slow learning.** A build handed every opponent's true long-run rates from hand one moved the result by +1.3 [-5.4, +7.6] at one strong table and -5.3 [-9.7, -1.1] at the other (E81; 120 matches per arm, seeds 2301-2320; `docs/season2/notes/rates-vs-truth.md`, local). The estimates are not the bottleneck; the part of each sum that values a play when the opponent does not fold takes no account of who the opponent is. Heavy-tailed priors are dropped. Started instead (E85): judge each opponent separately, count the aggressive ones, and let our second bot answer while enough of them are seated. Its kill-test on stored tournament tables is running.
 
-**(c) Where the strong-table loss is.** With one strong opponent our bot beats both strong bots in its seat; with two or more it is well behind, and the gap is there with five and six players still in. About 80% of it [44%, 170%] is lost directly to the strong bots in a few small, frequent lines, not in big pots (`docs/season2/notes/swiss-where-chips-go.md`, local). A test now running separates two causes: the bot's estimates of how an opponent responds are still near last season's values when it matters, or its sums are wrong even with the true rates (E81).
+**(d) One file can hold both of our bots.** Identical to the bench version on 12 of 12 stored matches; with no rules, identical to the base on 10,405 stored decisions; both validators and the contract check pass; about 600 kB; no fault in 4,200 matches; the second bot's code checked against 5,308 third-party files, nothing beyond protocol boilerplate matches (`results/experiments/advised/provenance_side_by_side.md`, local).
 
-**(d) Tested today and dropped.**
-- Handing the seat to another style once the table shrinks (E80): one or two strong +4.4 [-1.4, +10.6]; weak table -6.4 [-14.0, -0.3].
-- The prediction that the defence fix would rescue the entering modules at strong tables (E77): failed, none of three recovered.
-- Switching style by table: three searches found no signal that holds (E68 twice, E72 part C).
-
-**(e) The release candidate is still `ev8u`** (Gate 2 passer `ev8t`, identical play). `ev10a` and `ev10b` are frozen with both validators passing, 448 tests passed, 2 expected failures.
+**(e) The release candidate is still `ev8u`** (Gate 2 passer `ev8t`, identical play).
 
 ## Verified
 
-- Defence fix, version 2 (E75): harms on none of five no-harm units on fresh seeds; heads-up +2.4 [+1.5, +3.3]; five strong +5.0 [-0.7, +10.8] (`docs/season2/notes/defence-trace.md`, local).
-- Coin audit complete, 0 matches excluded (`docs/season2/notes/coin-audit.md`, local).
-- Matches that start heads-up: ours wins 0.20 and 0.18 against the two strong bots, 0.86 against last season's stand-ins (E74; 3,840 matches).
-- Gate 2 and `ev8u` identity: `results/gate2/ev8t/report.md` (local); `docs/season2/notes/format-assumptions.md`. Bench fast path: 140 of 140 stored matches identical (`docs/season2/notes/bench-speed.md`).
+- Defence fix, version 2 (E75): harms on none of five no-harm units on fresh seeds; heads-up +2.4 [+1.5, +3.3] (`docs/season2/notes/defence-trace.md`, local).
+- Trims of our own bets stay: removal isolated on the same decks shows no gain and harms one stand-in unit (`docs/season2/notes/ev10-candidate.md`, local).
+- Tested and dropped today: hand-over when the table shrinks (E80), the prediction that the defence fix rescues the entering modules (E77), heavy-tailed priors (E81).
+- Gate 2 and `ev8u` identity: `results/gate2/ev8t/report.md` (local). Bench fast path: 140 of 140 stored matches identical (`docs/season2/notes/bench-speed.md`).
 
 ## Not verified
 
-- Whether 2027 entrants resemble our strong bots. No 2027 rules are published; the final stage is named a "single-elimination bracket" with no format (`engine_2027/README.md:173-174`).
-- `ev10b` at weak six-handed tables (slip not clear). `ev10c` itself has played no matches yet.
-- Whether the code of strong bot 2 is wholly ours to ship (provenance check is the first, blocking step of the uploadable build).
-- Nothing since Gate 2 has run in the container or on validate bots; all of today is develop-stage.
-- Tournament figures beyond 8 per field. An unplanned re-run of twelve sealed line-ups (no score read) is logged in `SEALED_LOG.md`.
+- Whether 2027 entrants resemble our strong bots. No 2027 rules are published.
+- Nothing since Gate 2 has run in the container or on validate bots; all of today is develop-stage, fast path.
+- The two-bot file at half a core in the container (slowest decision 189 ms in-process on a loaded machine).
+- The hardened builds import `os` to cap threads. Neither validator objects, but a stricter one might; the gate build goes without it unless the container timing needs it.
+- An unplanned re-run of twelve sealed line-ups (no score read) is logged in `SEALED_LOG.md`.
 
 ## Running now
 
-- Uploadable form of the three-decision rule, measured on `ev10a` and `ev10b` (fresh seeds 2561-2600 and three no-harm units).
-- E81 diagnosis: estimates used against true rates, then a build handed the true rates.
-- E71 tournaments 9 to 24 per field (66 of 95 done).
+- E83: the eight-build comparison (weak table 80 seeds first, then stand-in fields, then strong tables).
+- E85: detector kill-test on stored tournament tables, then a build if it passes. No new matches in that job.
 
 ## Waiting on Guneet
 
-- The repository is public and a bot written from our code beats ours: keep the final build out of it, or make it private.
-- The organiser email is drafted (`docs/season2/organiser-email-draft.md`, local, 12 questions). The four that matter most: a patch window with logs released, stable bot ids, whether a bot's process carries on between matches, and what a bracket match is. Only you can send it.
+- The repository is public and a bot written from our code beats ours at strong tables: keep the final build out of it, or make it private.
+- The organiser email is drafted (`docs/season2/organiser-email-draft.md`, local, now 14 questions). The ones that matter most: a patch window with logs, stable bot ids, whether a bot's process carries on between matches, what a bracket match is, whether `import os` is allowed. Only you can send it.
 
 ## Next step
 
-Read the uploadable-rule run by its fixed readings and settle the candidate (`ev10c` with or without the rule). Act on the E81 result: faster-moving estimates if the true rates rescue the losing modules, new terms in their sums if not. Then Gate 3 against `ev8u`, in the container, on fresh validate seeds, the held-back rival half and real entries, with bars written first: weak tables and real entries are the main bars, strong tables a no-worse bar with the gain reported.
+Read E83 by its fixed verdicts and freeze the candidate. Read the E85 kill-test: if the detector works and the value lines up, measure the switching build on fresh seeds at tables with 0 to 5 strong opponents and on the calm fields, then as a true arm in the tournament. Then Gate 3 against `ev8u`, in the container, on fresh validate seeds, the held-back rival half and real entries, bars written first and weighted by the tournament exposure in (b).

@@ -164,3 +164,8 @@ results/experiments/advised/
 bots/variants/*_r1
 tools/make_advised.py
 tests/test_advised.py
+docs/season2/notes/rates-vs-truth.md
+results/experiments/oracle/
+bots/variants/oracle_*
+docs/season2/notes/candidate-factorial.md
+results/experiments/factorial/

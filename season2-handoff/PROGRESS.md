@@ -306,3 +306,19 @@ Short dated lines. Detail is in `EXPERIMENTS.md` (entries dated 2026-12-20) and 
 - 20 Dec. Reading, `reading-safe-exploitation-and-tournaments.md`: "risk only what you have won" is not safe (Ganzfried and Sandholm 2011, Proposition 1); safe versions count what the opponent has given away, not chips won.
 - 20 Dec. Reading, `heads-up-sources.md`: no published loss figure for all-in-or-fold play at 15 to 30 big blinds was found; it has to be measured here.
 - 20 Dec, morning. E76 queued (local best response probe). E77 queued behind E75. E78 and E79 analyses and a reading job on short-handed play started (see `IDEAS.md`).
+
+## 20 December, morning
+
+Short dated lines. Detail is in `EXPERIMENTS.md` (entries dated 2026-12-20) and the local notes named there.
+
+- E75, second version: the range follows the line of bets. Neither version harms on any no-harm table. The plan-priced one (`v2p`) goes forward: heads-up +2.37 [+1.48, +3.26] BB/100 on fresh seeds, pooled about +2.10 (`defence-trace.md`, local).
+- E77: with the defence fix on, the entering modules do not recover at strong tables (none of three recovered, one partly). The strong-table loss needs another cause (`coin-audit.md`, local).
+- E78: a strong table is not mainly a short-handed game. The late-table share is mixed (82% in one mix, -104% in another, intervals span everything). Most of the early gap is in hands against the strong bots (`swiss-where-chips-go.md`, local).
+- E79: real top tables are calmer than our strong tables on 5 of 8 statistics (winner share 68% against 81% to 85%). Our strong tables are a stress case, not a forecast (`real-vs-sim-table-shape.md`, local).
+- E80: handing the seat to strong bot 2 when the table shrinks: pooled +4.4 [-1.4, +10.6] and +3.3 [-4.0, +12.0], and a loss at the weak table. Dropped (`handover-shorthanded.md`, local).
+- E72 part D: the three-decision rule holds on fresh seeds (3,360 matches). Weak table +12.1 [+4.9, +19.8]; strong pool +6.0 [+3.2, +8.8] (`blend-coin.md`, local).
+- Builds: `ev10a` and `ev10b` run level or better pooled (+1.38 and +2.58), but removing the trims is not shown to help and harms one unit. The trims stay. `ev10c` (`ev10b` with the trims in) is the base for the next comparison (`ev10-candidate.md`, local).
+- Single-file build of the three-decision rule passes the identity, validator, size and timing checks. On `ev10c` the rule is absorbed, no harm (weak table +5.1 [-1.6, +12.5]). Plan-priced calls are flagged at the weak table, so a larger run is needed. No unit harms against `ev8t` (`advised-build.md`, local).
+- E71, final call at 24 tournaments per mix: `ev8t` P(top 6) is 0.583, 0.000 and 0.000 as the share of strong bots goes from a tenth to a half; mean rank 5.71, 15.38 and 27.00. Knowing the table is worth a place in all three mixes. The first-order arms overstate (bias check), and the strong bots are more extreme than real ones (`swiss-scoring.md`, local).
+- Reading: little is published on play by player count or on fast outlier detection with counts; the figures that exist feed E81 (`reading-shorthanded-and-entry.md`, `reading-fast-detection-and-reraise-defence.md`, local).
+- E81 (do the modules use opponent rates that lag the truth) is started. No result yet (`rates-vs-truth.md`, local).
