@@ -1406,3 +1406,66 @@ Command: reading of the veto counters in the stored logs against the true equiti
 Seeds: as in the plan-priced calls trace.
 Result: about right at the weak table; at the strong tables it acts more often than the true values support. The volume is small: changed replies per match are under one at the weak table and fewer at the strong tables (368 over 480 matches at the weak table; 75 and 44 over 120 at the strong tables).
 Decision (coordinator): no change yet.
+
+## 2026-12-20 (late afternoon) Joint correction of the preflop formulas, on paper (results/experiments/trace_ledger/ (local): shadow_joint.out, shadow_joint_k5.out, shadow_joint_k10.out)
+Question: does correcting both faulty terms of the preflop formulas together meet the bar that correcting one did not?
+Command: paper test over the stored traces (`shadow_joint.py`); no build, no new matches. Bar fixed before the run: at least +3 at both strong tables and no worse than -1 on each of the other four fields. Main file uses k = 2; `_k5` and `_k10` are the stricter-prior runs.
+Seeds: 2681-2700 at the weak table and both strong tables; three calm fields as in the ledger entry above.
+Result, BB/100 [95% over seeds], order: strong table 1, strong table 2, weak table, stand-ins, house bots, older rivals. Learning the probability from our own raises, second table refit (best version): +5.44 [+4.53, +6.39], +3.33 [+0.84, +5.61], -3.21 [-5.48, -0.87], -7.73, -1.92, -1.04. Learning the probability alone: +6.58, +4.77, -7.22, -14.35, -9.77, -2.29. The k = 5 and k = 10 runs shrink the strong-table gain and the losses together; none meets the bar.
+Decision (coordinator): bar missed, not built.
+
+## 2026-12-20 (late afternoon) Sequential test on the answers to all our raises, on paper (results/experiments/trace_ledger/ (local): shadow_seq.out, shadow_seq_curve.out)
+Question: can a running test on how often our raises take the pot tell a strong table from the rest early enough to switch the raise rules off?
+Command: paper test over the stored traces. Threshold fixed first at a false-alarm rate of 0.05 on the other fields. Then a second look along the whole threshold curve with the chip bar alone (no false-alarm cap); `shadow_seq_curve.out` marks itself as a second look at the same develop data.
+Seeds: 2681-2700, six rotations, the same fields as the entries above.
+Result: at the fixed false-alarm rate no strong-table match is detected by hand 80 (sensitivity 0.00 at both); footprint +0.17 [-0.33, +0.62] and +0.80 [-0.11, +1.74] at the two strong tables. Second look: no threshold meets the bar; the nearest miss gains +3.42 and +1.46 at the strong tables and costs -0.1 to -1.2 on the other four. The strong tables differ from the calm fields from the first fifty hands and stay different all match (shares by hand bucket: local file).
+Decision (coordinator): not built on that bar.
+
+## 2026-12-20 (late afternoon) Our own stack as the signal, and a cut by class of hand, on paper (results/experiments/trace_ledger/ (local): shadow_stack.out)
+Question: does the size of our own stack, or a cut by class of hand, separate the strong tables from the rest well enough to switch the raise rules off?
+Command: paper test over the stored ledgers (`shadow_stack.py`); nothing new was run. Chip bar as above.
+Seeds: as the entries above.
+Result: no stack threshold from 9,500 to 5,000 meets the bar. At 9,000: +4.83 [+3.58, +6.02] and +2.51 [+0.24, +4.97] at the strong tables, -2.3 to -3.6 on the other four. No set of hand classes earns on the weak and calm fields without losing at the strong tables. Size of the prize: the rules earn heavily on the four weak and calm fields and lose at the two strong tables (per-field figures: local file).
+Decision (coordinator): the rules stay as they are for now.
+
+## 2026-12-20 (late afternoon) Why the strong bots answer our raises differently (results/experiments/trace_us/ (local): FINDINGS.md, trace4.out)
+Question: what in each strong bot's own code makes it fold to our raises less often than to a copy's?
+Command: code read, then our logged states rebuilt and fed to the bots' own `decide()`; one input changed per re-run, fold share read.
+Seeds: logged matches 2681-2700, six rotations.
+Result: the as-logged replays agree with the logged fold or non-fold on 92 to 99.9% of decisions. The cause is named for each of the three bots, with file and line in their code, and it is a different cause in each (local file). Changing only the named input in the replay moves the first strong bot's answer most of the way to how it answers its own copies. The obvious cheap fix was checked by arithmetic and does not rescue the second case (coordinator's arithmetic, not re-checked here).
+Decision (coordinator): no change from this alone; feeds the entry question in the exchange-rate and hybrid entries below.
+
+## 2026-12-20 (late afternoon) Single-hand replay tool (tools/forkhand.py, tests/test_forkhand.py, results/experiments/forkhand/validate.out (local))
+Question: can one changed decision be measured by replaying only the hand it changes, and does that agree with the stored first-hand method?
+Command: `tools/forkhand.py`: a first pass finds the hands where two builds differ, each such hand is replayed with the other build's choice. Checks in `validate.out`.
+Seeds: weak table 2681-2700 (120 matches); house bots 3061-3070 (360 matches); control runs on 6 matches.
+Result: same bot on both sides: 0 changed hands on 6 matches; 50 of 50 forced replays identical. Trims in minus out, BB per trim: weak table, all changed hands -6.40 [-12.37, -1.29] (n 161), first changed hand -6.80 [-14.81, +0.45] (n 82), equal to the stored first-hand rows in 82 of 82. House bots, all changed hands +5.73 [+4.03, +7.79] (n 238), first hand +5.71 [+2.58, +8.71] (n 169), equal in 169 of 169. 0 failed replays of 399. Information per machine hour: 2.5 and 2.8 times the first-hand method.
+Decision (coordinator): adopted as the measuring tool for single changed decisions. It cannot see opponents reacting to how often we do something.
+
+## 2026-12-20 (late afternoon) Bust index at the strong tables, original form (results/experiments/trace_bust/ (local): HAND_INDEX.md, stack_path.out, survivors.out)
+Question: which hands bust us, or cost 2,500 chips or more, at the strong tables, and how did the stack get there?
+Command: logging copies of the shipped build (arm fx00); every bust hand and every hand losing 2,500 or more is indexed by class; stack paths read before the bust.
+Seeds: 2681-2700, six rotations, strong table 1, strong table 2 and the weak table; 360 of 360 matches reproduce exactly (`check_repro.out`).
+Result: 192 such hands at strong table 1 (109 of 120 matches end broke) and 188 at strong table 2 (110 of 120); their chips are 80% and 104% of the loss there (-774,767 of -972,058; -938,888 of -899,494). Median stack 100 big blinds a hundred hands before the bust and 20 and 30 at the bust hand; only 14% and 23% of busts start from 80 big blinds or more. In the three largest non-luck groups the bot's own number is on the wrong side of the truth in 0 to 4% of decisions, and those kinds of decision earn overall (ex-ante reading, from the file).
+Decision (coordinator): the loss is a slow drain, not a few wrong big hands; fixing the bust hands would lose chips.
+
+## 2026-12-20 (late afternoon) Tournament exchange rate (tools/swiss_surrogate.py, results/experiments/exchange/exchange.md (local))
+Question: how many BB/100 at weak tables buy the same tournament gain as one BB/100 at strong tables?
+Command: `tools/swiss_surrogate.py`. Stored tournament matches only, no poker played; 8,000 simulated tournaments per row; paired draws.
+Seeds: none (stored matches).
+Result: check without tuning, 2,000 tournaments per mix: our mean place 5.76 / 14.62 / 27.57 against the stored 5.71 / 15.38 / 27.00 (the middle one at the edge of the stored band). One BB/100 at tables of four or five strong bots buys the same mean-place gain as 2.9 (2.3 to 3.7) BB/100 at weak tables with 10% of the field strong, 4.7 (3.5 to 7.4) with 25%, 7.6 (5.8 to 11.8) with 50%. Ten points off our share of matches going broke at strong tables (about 0.87) is worth 6 to 8 BB/100 there. Named trades (weak, strong): (+3, -2) not worth having; (0, +6) worth having in every mix; (-38, +11) hurts at 10%, about neutral at 25%, helps at 50%.
+Decision (coordinator): mixed-sign changes are read with this rate from now on, the 10% figure as the cautious case. Limit: results are shifted, not replayed.
+
+## 2026-12-20 (late afternoon) The second bot as the entry, and a hybrid (results/experiments/exchange/hybrid.md (local))
+Question: would entering the second bot, or switching between ours and the second bot by table, beat entering ours?
+Command: `tools/swiss_surrogate.py hybrid` on stored tournaments and the stand-in simulation (8,000 tournaments per oracle row, 4,000 per grid row).
+Seeds: none (stored matches).
+Result, mean place with 10 / 25 / 50% strong: stored, our bot 5.7 / 15.4 / 27.0, strong bot 1 4.0 / 9.2 / 17.4, strong bot 2 (the second bot) 3.6 / 7.9 / 14.7. Stand-in simulation: second bot everywhere 3.98 / 8.24 / 14.64; perfect hybrid switching at two or more strong opponents 3.39 / 7.49 / 14.15; baseline 5.75 / 14.57 / 27.62. A hybrid beats both pure entries only when a strong table is almost never judged weak (at one in ten it is borderline at 25% and loses at 50%).
+Decision (coordinator): direct measurement of four entries on the same seeds started (`results/experiments/entry4/`, local); nothing changed in the bot yet.
+
+## 2026-12-20 (late afternoon) Final test, reference arm, progress (results/gate3/ev11/run_log.md (local))
+Question: how far is the blind reference arm?
+Command: counts only, via `results/gate3/progress.py`; no chip results read.
+Seeds: as in the plan (`docs/season2/gate3-plan.md`).
+Result: at 16:10 the house unit is done: 1,680 of 1,680 matches, 0 first-attempt errors or time-outs, slowest decision 0.037 s. The container units are running at about 300 to 360 matches an hour and are expected to finish about 20:00 (plus or minus 1.5 hours, depends on other jobs).
+Decision (coordinator): keep running; no chip results read until the candidate is frozen.

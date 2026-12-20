@@ -350,3 +350,17 @@ Short dated lines. Detail is in `EXPERIMENTS.md` (entries dated 2026-12-20, afte
 - Pre-freeze checks on both candidates pass in the container (0 errors, slowest 176 ms); one replay difference under heavy load is open (`ev11prep/summary.txt`, local).
 - Final test: reference arm started blind at 15:19, 96 of 720 matches on the first field at 15:40 (`results/gate3/ev11/run_log.md`, local).
 - Veto check on the shipped bot: small volume, no change yet (`trace_v/HAND_INDEX.md`, local).
+
+## 20 December, evening
+
+Short dated lines. Detail is in `EXPERIMENTS.md` (entries dated 2026-12-20, late afternoon) and the local notes named there.
+
+- Joint correction of the preflop formulas, on paper: best version +5.4 and +3.3 at the two strong tables, -3.2 weak table, -7.7 stand-ins, -1.9 house bots, -1.0 older rivals. Bar (at least +3 at both strong tables, no worse than -1 elsewhere) missed; not built (`trace_ledger/shadow_joint*.out`, local).
+- Sequential test on the answers to our raises: nothing detected by hand 80 at the fixed false-alarm rate; no threshold meets the chip bar on a second look (nearest +3.4 and +1.5). Not built (`trace_ledger/shadow_seq*.out`, local).
+- Our own stack as the signal, and a cut by class of hand: no threshold meets the bar. The rules stay (`trace_ledger/shadow_stack.out`, local).
+- Why the strong bots answer our raises differently: a different named cause for each bot, confirmed by swapping one input in a replay of their own code. No change from this alone (`trace_us/FINDINGS.md`, local).
+- Single-hand replay tool adopted for single changed decisions: 0 failed replays of 399, 2.5 to 2.8 times the information per machine hour. It cannot see opponents reacting to how often we do something (`forkhand/validate.out`, local).
+- Bust index at the strong tables: 192 and 188 hands explain 80% and 104% of the loss; a slow drain, not a few big hands; fixing the bust hands would lose chips (`trace_bust/HAND_INDEX.md`, local).
+- Tournament exchange rate: 1 BB/100 at strong tables equals 2.9 / 4.7 / 7.6 BB/100 at weak tables with 10 / 25 / 50% of the field strong. Mixed-sign changes are read with it from now on (`exchange/exchange.md`, local).
+- The second bot as the entry, and a hybrid: stored mean place 3.6 / 7.9 / 14.7 against our 5.7 / 15.4 / 27.0; a hybrid only pays when strong tables are almost never judged weak. Direct four-entry measurement started (`exchange/hybrid.md`, `entry4/`, local).
+- Final test: reference arm house unit done (1,680 matches, 0 errors or time-outs); container units expected about 20:00 (`results/gate3/ev11/run_log.md`, local).
