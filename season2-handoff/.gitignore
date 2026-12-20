@@ -124,3 +124,36 @@ results/experiments/freefold/
 docs/season2/notes/gen2-table-read.md
 results/experiments/gen2/read/
 results/experiments/shortallin/
+
+# 19 Dec: hand-one facts and organiser email draft show our thinking; local only
+docs/season2/notes/hand-one-facts.md
+docs/season2/organiser-email-draft.md
+
+# Swiss scoring study (local note and records)
+docs/season2/notes/swiss-scoring.md
+results/experiments/swiss/
+
+# blend coin test (local)
+docs/season2/notes/blend-coin.md
+results/experiments/blend/
+
+# bracket check (local)
+docs/season2/notes/bracket-check.md
+results/experiments/bracket/
+
+# def_freq (local)
+docs/season2/notes/defence-trace.md
+results/experiments/deffreq/
+
+# own-notes cross-check (local)
+docs/season2/notes/own-notes-vs-live-ideas.md
+docs/season2/notes/blend-coin-followups.md
+
+docs/season2/notes/swiss-where-chips-go.md
+results/experiments/swiss_stages/
+docs/season2/notes/real-vs-sim-table-shape.md
+results/experiments/table_shape/
+docs/season2/notes/handover-shorthanded.md
+results/experiments/handover/
+bots/variants/handover_*
+tools/handover.py
