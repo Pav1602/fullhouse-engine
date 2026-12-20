@@ -364,3 +364,24 @@ Short dated lines. Detail is in `EXPERIMENTS.md` (entries dated 2026-12-20, late
 - Tournament exchange rate: 1 BB/100 at strong tables equals 2.9 / 4.7 / 7.6 BB/100 at weak tables with 10 / 25 / 50% of the field strong. Mixed-sign changes are read with it from now on (`exchange/exchange.md`, local).
 - The second bot as the entry, and a hybrid: stored mean place 3.6 / 7.9 / 14.7 against our 5.7 / 15.4 / 27.0; a hybrid only pays when strong tables are almost never judged weak. Direct four-entry measurement started (`exchange/hybrid.md`, `entry4/`, local).
 - Final test: reference arm house unit done (1,680 matches, 0 errors or time-outs); container units expected about 20:00 (`results/gate3/ev11/run_log.md`, local).
+
+## 20 December, early evening
+
+Short dated lines. Detail is in `EXPERIMENTS.md` (entries dated 2026-12-20, early evening) and the local notes named there.
+
+- Rule follow-up: the reading fixed for dropping the flop part of the three-part rule is not met (below zero on two units, above zero with the interval excluding zero on three). All three parts stay (`trace_r/`, local).
+- Candidate frozen at 17:35 (`ev11` = hardened base plus the three-part rule); candidate arm started on the reference arm's settings. Nothing read except match counts and safety counts (`results/gate3/ev11/run_log.md`, local).
+- Outside checks, interim: static checks pass; the rule changes 3.60 decisions per match on 20 house matches; no slow or failed hero decision in the first 30 container matches. Three plan readings added to `gate3-plan.md`, two of them marked as made after safety counts were seen (`ev11/outside/outside_checks.md`, local).
+- Stop-loss on the bluff-raise rules, on paper (E97): meets its reading (Score1 +7.01 [+3.16, +11.06]) but no better than the two earlier switches. Not built on its own (`trace_ledger/budget_shadow.out`, local).
+- Reading pass on playing for tournament place: the robust bot won the rank-style ACPC division; no published size for the weighting; our own notes' "chips are all equal" lines are right inside one match only (`notes/reading-22-tournament-place.md`).
+- Gift gate on paper (E98): killed at step 1; no pre-registered gift is free of false alarms on both strong designs (`giftgate/gift.md`, local).
+
+## 20 December, evening (2)
+
+Short dated lines. Detail is in `EXPERIMENTS.md` (entries dated 2026-12-20, evening) and the local notes named there.
+
+- Four entries on the same seeds (1,140 matches each): our bot +64.8 / -19.5 BB/100 at non-strong / five-strong tables; strong bot 2 +48.0 / -0.8; cross 1 +69.9 / -12.6; cross 2 +41.0 / -13.9. Cross 1 beats our bot on both pooled measures (+5.0 [+0.3, +10.0] and +6.9 [+2.1, +11.7]); cross 2 is worse at weak tables. Strong bot 2 earns 48 less on the house field and goes broke in 44% of matches there against 13%. 0 hero errors (`entry4/entry4.md`, local).
+- One stale value table brought up to date, measured by single-hand replay: weak table +14.69 [+3.83, +25.96], strong tables -16.46 and -12.15 BB/100. Reading fixed beforehand not met; stays out (`trace_ledger/fork_R.out`, local).
+- Tournament stand-in, longer events and lower strong shares: at 40 rounds strong bot 2 as the entry reaches the top 3 in .505 of tournaments against .065 for our bot at 10% strong; the flip sits between 2.5% and 5% strong. The 40 rounds are our assumption; season 2 length is not published (`exchange/rounds/rounds.md`, local).
+- Play table for humans: `tools/play.py`, 5 tests pass, `docs/season2/PLAY.md`. Being folded into last season's `bots/human_cli` at the owner's request; in progress.
+- Owner: only one bot can be entered. Owner asked for a full read of last season's documents and scripts and a consolidation of tooling onto last season's; both started 18:20. One look logged at 18:07 (descriptions of the held-back bots; no code or results; candidate already frozen). Extra candidate copy for one unit started 18:26 (`results/gate3/ev11/run_log.md`, local).
