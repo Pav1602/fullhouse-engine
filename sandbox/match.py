@@ -6,6 +6,18 @@ Dev mode (USE_DOCKER=false):  bots run as local subprocesses via runner.py
 Prod mode (USE_DOCKER=true):  bots run in isolated Docker containers
 
 The game engine is pure Python — this file handles all I/O and process management.
+
+Usage:
+    python3 sandbox/match.py A/bot.py B/bot.py [...] --hands N [--seed S] [--match-id ID] [--json] [--verbose]
+        --protocol legacy    (default) last season's protocol: after each hand every bot gets a
+                             hand_complete message with all hole cards; no warm-up, no match_action_log.
+        --protocol official  the season 2 official protocol (warm-up message, match_action_log, no
+                             hand_complete). Delegates to season2-handoff/sandbox/match.py (not a copy);
+                             bots may be bot.py paths or bot folders. Third-party bots under
+                             season2-handoff/pool/{src,candidates,forecast,staged*,virtual,qual} need USE_DOCKER=true.
+    Example (official, seeded):
+        PYTHONHASHSEED=0 python3 sandbox/match.py --protocol official --seed 7 --hands 60 \\
+            season2-handoff/pool/house/nlhe6-neutral-e0 season2-handoff/pool/house/nlhe6-tight-e0
 """
 
 import json
@@ -233,19 +245,29 @@ if __name__ == "__main__":
     parser.add_argument("--verbose", action="store_true")
     parser.add_argument("--json", action="store_true", help="Output result as JSON (for worker)")
     parser.add_argument("--match-id", default=None)
+    parser.add_argument("--seed", type=int, default=None,
+                        help="Deterministic seed: same seed + same bots = same cards (default: unseeded)")
+    parser.add_argument("--protocol", choices=["legacy", "official"], default="legacy",
+                        help="legacy (default): last season's hand_complete protocol. "
+                             "official: season 2 protocol via season2-handoff/sandbox/match.py")
     args = parser.parse_args()
 
     paths = {}
-    for i, path in enumerate(args.bots):
-        bot_id = Path(path).parent.name or f"bot_{i}"
-        paths[bot_id] = path
+    if args.protocol == "legacy":
+        for i, path in enumerate(args.bots):
+            bot_id = Path(path).parent.name or f"bot_{i}"
+            paths[bot_id] = path
 
     match_id = args.match_id or os.environ.get("MATCH_ID") or f"local_{uuid.uuid4().hex[:8]}"
 
     if not args.json:
-        print(f"Starting match {match_id} with {len(paths)} bots, {args.hands} hands\n")
+        print(f"Starting match {match_id} with {len(paths) if args.protocol == 'legacy' else len(args.bots)} bots, {args.hands} hands\n")
 
-    result = run_match(match_id, paths, n_hands=args.hands, verbose=args.verbose)
+    if args.protocol == "official":
+        from harness.official import run_official_match
+        result = run_official_match(match_id, args.bots, args.hands, seed=args.seed, verbose=args.verbose)
+    else:
+        result = run_match(match_id, paths, n_hands=args.hands, verbose=args.verbose, seed=args.seed)
 
     if args.json:
         # Clean structured output for the worker to parse

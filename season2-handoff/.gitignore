@@ -181,3 +181,22 @@ results/experiments/hustart/
 tools/make_switch.py
 tests/test_switch.py
 bots/variants/hu_*
+
+# 20 Dec: generated copies and per-run folders (machine-written; recipes in results/experiments/retro/STORAGE.md).
+# Hand-written scripts, notes (*.md, *.txt, *.sh), SHA256 files and frozen/ release builds are NOT matched here.
+# Every file is rebuildable: tools/forkhand.py writes wrapper/bot.py per run, make_ghost_sc.py copies s9/ per ghost,
+# tools/bundle.py builds the bots/ and chk/ bundles from the recorded flags.
+results/**/wrapper/
+results/**/s9/
+results/experiments/forkhand/*/
+results/experiments/trace_ledger/build_R/forks/*/
+results/experiments/trace_ledger/build_R/bots/
+results/experiments/trace_ledger/build_R/chk/
+results/experiments/realcode/ghosts_selfcontained/
+results/experiments/revive_profile/build/
+results/experiments/revive_profile/runs/
+results/experiments/revive_profile/bots/
+results/experiments/ev11prep/pkg/
+results/experiments/ev11prep/tmp_*/
+results/experiments/trace_*/bots/
+results/experiments/trace_*/bots_trace/

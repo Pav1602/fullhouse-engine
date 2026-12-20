@@ -1,0 +1,29 @@
+{
+ "paired_diff_mean_by_table": {
+  "table_nlhe6-aggressive-e0_nlhe6-loose-e1-s0_nlhe6-neutral-e0_nlhe6-neutral-e1-s0_nlhe6-tight-e0": 0.0,
+  "table_nlhe6-loose-e0_nlhe6-loose-e1-s0_nlhe6-neutral-e0_nlhe6-neutral-e1-s0_nlhe6-tight-e0": 0.0,
+  "table_nlhe6-aggressive-e0_nlhe6-loose-e0_nlhe6-loose-e1-s0_nlhe6-neutral-e0_nlhe6-neutral-e1-s0": 0.0
+ },
+ "all_zero": true,
+ "note": "2 worker processes: which worker runs which match varies from run to run, so this record can differ between runs",
+ "order_dependence_demo": {
+  "match_X": "cmp_table_nlhe6-aggressive-e0_nlhe6-loose-e1-s0_nlhe6-neutral-e0_nlhe6-neutral-e1-s0_nlhe6-tight-e0_0_norm",
+  "after_match_Y": "cmp_table_nlhe6-aggressive-e0_nlhe6-loose-e1-s0_nlhe6-neutral-e0_nlhe6-neutral-e1-s0_nlhe6-tight-e0_2_norm",
+  "first_diverging_hand": 19,
+  "action_index": 7,
+  "X_alone_action": {
+   "seat": 0,
+   "action": "raise",
+   "amount": 667
+  },
+  "X_after_Y_action": {
+   "seat": 0,
+   "action": "raise",
+   "amount": 665
+  },
+  "acting_seat_name": "test_bot_0",
+  "opponent_ids_present_in_both_matches": [
+   "nlhe6-loose-e1-s0_2"
+  ]
+ }
+}
