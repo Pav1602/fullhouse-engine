@@ -322,3 +322,17 @@ Short dated lines. Detail is in `EXPERIMENTS.md` (entries dated 2026-12-20) and 
 - E71, final call at 24 tournaments per mix: `ev8t` P(top 6) is 0.583, 0.000 and 0.000 as the share of strong bots goes from a tenth to a half; mean rank 5.71, 15.38 and 27.00. Knowing the table is worth a place in all three mixes. The first-order arms overstate (bias check), and the strong bots are more extreme than real ones (`swiss-scoring.md`, local).
 - Reading: little is published on play by player count or on fast outlier detection with counts; the figures that exist feed E81 (`reading-shorthanded-and-entry.md`, `reading-fast-detection-and-reraise-defence.md`, local).
 - E81 (do the modules use opponent rates that lag the truth) is started. No result yet (`rates-vs-truth.md`, local).
+
+## 20 December, afternoon
+
+Short dated lines. Detail is in `EXPERIMENTS.md` (entries dated 2026-12-20) and the local notes named there.
+
+- E81, true rates handed to the modules from hand one: strong table 1 +1.3 [-5.4, +7.6] BB/100, strong table 2 -5.3 [-9.7, -1.1]. The sums are wrong, not the learning speed (`rates-vs-truth.md`, local).
+- E85, strong-opponent detector: sensitivity 0.40 at hand 40 against a bar of 0.80; failed all three fixed readings, no build made (`switch-detector.md`, local).
+- E88, hand the match to the second bot when it starts heads-up: harms by its fixed reading (share won against the weak five -0.102 [-0.135, -0.073]); not adopted, parked until the organisers say what a bracket match is (`hu-start-switch.md`, local).
+- E83, eight builds, all three stages (17,280 matches): defence change out, plan-priced calls out (harm at the weak table), three-decision rule in. Candidate is the rule on the hardened base: pooled weak +3.7 [+1.4, +5.9], strong pool +5.5 [+1.7, +9.2], rival unit -4.9 [-12.9, +3.1], no unit harms (`candidate-factorial.md`, local).
+- The weak-table loss from plan-priced calls is mostly in ordinary matches, not from going broke (-6.98 BB/100 in total, -5.01 of it in the 370 matches where neither build goes broke).
+- Reading on switching between strategies: a floor-weight mixture is the nearest published soft switch; no source gives observation counts for a live switch (`reading-switching-and-robust-response.md`, local).
+- Final-test plumbing dry run: 72 matches in the container, every paired difference exactly 0.0, 0 errors, 179 matches per hour (`results/gate3/README.md`, local).
+- Change of method. The inventory of hand-level proof found none of the 19 shipped parts with trace, hand index, reconciled sum and firing count together, none of the 36 dropped ideas with both a trace and a reconciled sum, and 13 unexplained contradictions (`retro/INVENTORY.md`, local). From now on every deciding result gets a hand-level trace in the original trace-table form before it is reported, and earlier decisions are traced in the ranked order.
+- Running: five traces (plan-priced calls, the trims, every formula term at the strong tables, the three-decision rule, the defence change), outputs under `results/experiments/trace_*/`, results pending. The final test has started in part: the reference arm is run first and blind, before the candidate is frozen (`gate3-plan.md`).

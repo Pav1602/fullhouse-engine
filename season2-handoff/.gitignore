@@ -169,3 +169,15 @@ results/experiments/oracle/
 bots/variants/oracle_*
 docs/season2/notes/candidate-factorial.md
 results/experiments/factorial/
+
+results/gate3/
+docs/season2/notes/switch-detector.md
+results/experiments/switchdet/
+bots/variants/switch_*
+
+# hu-start switch job
+docs/season2/notes/hu-start-switch.md
+results/experiments/hustart/
+tools/make_switch.py
+tests/test_switch.py
+bots/variants/hu_*
