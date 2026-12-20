@@ -222,3 +222,79 @@ def test_e_validate_scenario_refused_without_flag(tmp_path):
     p = _run([sys.executable, "-m", "harness.cli", "compare", "--protocol", "official", a / "bot.py", a / "bot.py",
               "--table", *t, "--seeds", 1, "--hands", 5, "--runs-root", tmp_path / "runs"], check=False, timeout=60)
     assert p.returncode != 0 and "REFUSED" in (p.stdout + p.stderr) and "validate" in (p.stdout + p.stderr)
+
+
+# ---------------------------------------------------------------------------
+# f. --seed-start, lineup key cycling, guard provenance, season 2 pools in load_pool
+# ---------------------------------------------------------------------------
+
+def _off():
+    sys.path.insert(0, str(ROOT)) if str(ROOT) not in sys.path else None
+    from harness import official
+    return official
+
+
+def test_f_lineup_key_cycles_inside_stored_range():
+    off = _off()
+    listed = {"kind": "listed", "lineups": {str(i): ["x"] for i in range(1, 121)}}
+    assert [off.lineup_key(listed, s) for s in (1, 7, 120)] == [1, 7, 120]          # inside the stored range: the seed itself
+    assert [off.lineup_key(listed, s) for s in (121, 122, 240, 241)] == [1, 2, 120, 1]
+    assert off.lineup_key({"kind": "one_type"}, 5000) == 5000                         # computed scenarios take any seed
+
+
+def test_f_guard_tells_generated_from_third_party_by_register():
+    off = _off()
+    for own in (S2 / "pool" / "virtual" / "meta" / "blind_caller", S2 / "pool" / "virtual" / "ghosts" / "bots" / "field_avg", HOUSE / "nlhe6-neutral-e0"):
+        assert not off.is_third_party(own), own
+    reg = json.loads((S2 / "pool" / "registry.json").read_text())
+    assert off.is_third_party(S2 / reg[0]["path"])                                    # registered third-party bot
+    assert off.is_third_party(S2 / "pool" / "candidates" / "nobody_bot")
+    assert off.is_third_party(S2 / "pool" / "staged_husky" / "x")
+    assert off.is_third_party(S2 / "pool" / "unknown_dir" / "x")                       # no provenance: stays strict
+    off.require_container([S2 / "pool" / "virtual" / "meta" / "blind_caller"], False)  # stand-in: allowed in-process
+    with pytest.raises(SystemExit, match="REFUSED"):
+        off.require_container([S2 / "pool" / "candidates" / "nobody_bot"], False)
+    off.require_container([S2 / "pool" / "candidates" / "nobody_bot"], True)           # container mode: allowed
+
+
+def test_f_load_pool_season2_splits():
+    _off()
+    from harness.opponents.registry import load_pool, validate_pool
+    from harness.opponents.season2 import pool_hash, scenario_names
+    pool = load_pool(season2="develop")
+    validate_pool(pool)
+    assert "nlhe6-neutral-e0" in pool and "nlhe6-neutral-e2-s0" not in pool and len(pool) > 50
+    assert len(pool_hash(pool)) == 16 and pool_hash(pool) == pool_hash(dict(reversed(list(pool.items()))))
+    assert "develop_one_neutral" in scenario_names("develop")
+    log = S2 / "SEALED_LOG.md"
+    before = log.read_bytes() if log.exists() else None
+    for split in ("validate", "sealed"):
+        with pytest.raises(SystemExit, match="REFUSED"):
+            load_pool(season2=split)
+        with pytest.raises(SystemExit, match="REFUSED"):
+            scenario_names(split)
+    assert (log.read_bytes() if log.exists() else None) == before                     # refusal path writes nothing
+
+
+def test_f_seed_start_equals_runner_direct(tmp_path, monkeypatch):
+    off = _off()
+    bc, br, _ = off.import_bench()
+    out = tmp_path / "out"
+    p = _run([sys.executable, "-m", "harness.cli", "compare", "--protocol", "official", EV8U, SKB8, "--table", *TABLE,
+              "--seeds", 2, "--seed-start", 5, "--hands", 60, "--workers", 2,
+              "--runs-root", tmp_path / "runs", "--out-dir", out, "--run-id", "cli"], timeout=600)
+    assert "engine seeds 5..6" in p.stdout and "Seeds: 2" in p.stdout
+    rep = json.loads((out / "compare.json").read_text())
+    assert rep["seeds"] == [5, 6]
+    monkeypatch.setattr(br, "RUNS_ROOT", tmp_path / "direct_runs")
+    specs = bc.build_specs(off.hero_dir(EV8U), off.hero_dir(SKB8), [[str(t) for t in TABLE]], [5, 6], 60)
+    recs = br.run_specs(specs, run_id="direct", workers=2, mode="subprocess", progress=False)
+    direct = bc.analyse(recs, 60)
+    assert rep["paired_match_diffs_chips"] == direct["paired_match_diffs_chips"]       # same match ids, same chip results
+    assert rep["overall"]["A_bb100"] == direct["overall"]["A_bb100"] and rep["overall"]["B_bb100"] == direct["overall"]["B_bb100"]
+    def stacks(path):
+        rows = [json.loads(l) for l in (path / "matches.jsonl").read_text().splitlines()]
+        return {r["spec"]["match_id"] + "/" + r["spec"]["tag"]["arm"]: r["final_stacks"] for r in rows}
+    cli_stacks = stacks(tmp_path / "runs" / "cli")
+    assert cli_stacks == stacks(tmp_path / "direct_runs" / "direct")                    # final stacks equal, match by match
+    assert len(cli_stacks) == 2 * 6 * 2 and {k.split("_")[2] for k in cli_stacks} == {"s5", "s6"}   # seeds 5 and 6 only

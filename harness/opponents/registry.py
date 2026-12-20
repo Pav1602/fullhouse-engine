@@ -143,11 +143,16 @@ SKANTBOT_TUNABLE_PATH = str(_REPO_ROOT / "harness" / "skantbot8_dev" / "bot.py")
 SKANTBOT_7_13_DEV_PATH = str(_REPO_ROOT / "harness" / "skantbot7_13_dev" / "bot.py")
 
 
-def load_pool(include_heldout: bool = False) -> dict:
+def load_pool(include_heldout: bool = False, season2: str = None, gate: bool = False) -> dict:
     """
     Return {bot_id: absolute_path} for the evaluation pool.
     By default, returns the EXPANDED training pool.
+    season2="develop" returns season 2's develop split instead (harness/opponents/season2.py);
+    "validate" and "sealed" are refused unless gate=True.
     """
+    if season2:
+        from harness.opponents.season2 import load_split
+        return load_split(season2, gate)
     pool = dict(TRAIN_EXPANDED)
     if include_heldout:
         pool.update(UNSEEN_VALIDATION)

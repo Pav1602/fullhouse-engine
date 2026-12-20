@@ -9,15 +9,20 @@ Options:
     --workers N     Parallel workers (default: 8)
     --hands N       Hands per match (default: 200)
     --opponents F   JSON file {bot_id: bot_path} (default: training pool)
+    --pool SPLIT    legacy: season 2 split (develop|validate|sealed) of our own bots instead of the training pool;
+                    validate/sealed need --i-know-this-is-a-gate (sealed looks are logged); the pool hash is printed
     --output F      Save results JSON to this path
     --protocol P    legacy (default): last season's hand_complete protocol, random pool tables.
                     official: season 2 official protocol through season2-handoff/bench: all six seat
                     rotations, identical match ids across arms, seeded opponents, bootstrap interval.
                     Needs the opponents as --table P1 P2 P3 P4 P5 (five bot folders or bot.py paths)
                     or --scenario NAME (a name from season2-handoff/pool/scenarios/*.json).
-                    Seeds are 1..N. Validate/sealed splits are refused without --i-know-this-is-a-gate.
+                    Engine seeds are K..K+N-1 (--seed-start K, default 1). A listed scenario stores lineups for keys 1..n
+                    only, so its lineup key is ((seed-1) mod n)+1 (printed in the run header; equals the seed inside 1..n).
+                    Validate/sealed splits are refused without --i-know-this-is-a-gate.
                     Third-party bots (season2-handoff/pool/{src,candidates,forecast,staged*,virtual,qual})
-                    need --bench-mode docker. Other official flags: --bench-mode, --out-dir, --run-id,
+                    need --bench-mode docker; our generated bots (pool/virtual ghosts and meta, pool/house) run in-process.
+                    Other official flags: --bench-mode, --out-dir, --run-id,
                     --runs-root, --scenario-file.
 
 Examples:
@@ -63,7 +68,7 @@ def cmd_compare_official(args: argparse.Namespace) -> None:
         br.RUNS_ROOT = _P(args.runs_root).resolve()
     a, b = off.hero_dir(args.bot_a), off.hero_dir(args.bot_b)
     container = args.bench_mode in ("docker", "docker-pool")
-    seeds = list(range(1, args.seeds + 1))
+    seeds = list(range(args.seed_start, args.seed_start + args.seeds))
     run_id = args.run_id or ("front_" + __import__("time").strftime("%Y%m%d_%H%M%S"))
 
     if args.scenario:
@@ -74,7 +79,7 @@ def cmd_compare_official(args: argparse.Namespace) -> None:
         reg = bs.load_registry()
         lineups = {}
         for sd in seeds:
-            lineups[sd] = [str(((off.S2_ROOT / p) if not _P(p).is_absolute() else _P(p)).resolve()) for p in bs.lineup(scn, sd, reg)]
+            lineups[sd] = [str(((off.S2_ROOT / p) if not _P(p).is_absolute() else _P(p)).resolve()) for p in bs.lineup(scn, off.lineup_key(scn, sd), reg)]
         off.require_container([a, b] + [x for l in lineups.values() for x in l], container)
         label = "scenario " + scn["name"]
     else:
@@ -99,7 +104,9 @@ def cmd_compare_official(args: argparse.Namespace) -> None:
 
     print(f"Official protocol: {label}; {len(seeds)} seeds x 6 rotations x 2 arms, {args.hands} hands/match, "
           f"{args.workers} workers, bench mode {args.bench_mode}")
-    print(f"  bot_a: {a}\n  bot_b: {b}\n")
+    print(f"  bot_a: {a}\n  bot_b: {b}")
+    print(f"  engine seeds {seeds[0]}..{seeds[-1]}" + ("; lineup keys " + ",".join(str(off.lineup_key(scn, sd)) for sd in seeds) if args.scenario else ""))
+    print()
     specs = []
     for sd in seeds:
         specs += bc.build_specs(a, b, [lineups[sd]], [sd], args.hands)
@@ -135,7 +142,13 @@ def cmd_compare(args: argparse.Namespace) -> None:
     from harness.match_runner import compare
     from harness.opponents.registry import load_pool, validate_pool
 
-    if args.opponents:
+    if args.pool:
+        from harness import official as off
+        from harness.opponents.season2 import load_split, pool_hash
+        pool = {k: v for k, v in load_split(args.pool, args.i_know_this_is_a_gate).items() if not off.is_third_party(v)}
+        print(f"Season 2 {args.pool} pool: {len(pool)} own bots (third-party bots skipped: they run only in the container); "
+              f"pool hash {pool_hash(pool)}")
+    elif args.opponents:
         pool = json.loads(Path(args.opponents).read_text())
     else:
         pool = load_pool(include_heldout=False)
@@ -200,6 +213,9 @@ def main() -> None:
     p.add_argument("--opponents", default=None,
                    help="JSON file {bot_id: path}. Default: full training pool.")
     p.add_argument("--seeds",   type=int, default=100)
+    p.add_argument("--seed-start", type=int, default=1, help="official: first engine seed; seeds are K..K+N-1")
+    p.add_argument("--pool", default=None, choices=["develop", "validate", "sealed"],
+                   help="legacy: season 2 split of our own bots instead of the training pool (validate/sealed need --i-know-this-is-a-gate)")
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--hands",   type=int, default=200)
     p.add_argument("--mode", default="6max", choices=["hu", "6max"])
