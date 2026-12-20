@@ -336,3 +336,17 @@ Short dated lines. Detail is in `EXPERIMENTS.md` (entries dated 2026-12-20) and 
 - Final-test plumbing dry run: 72 matches in the container, every paired difference exactly 0.0, 0 errors, 179 matches per hour (`results/gate3/README.md`, local).
 - Change of method. The inventory of hand-level proof found none of the 19 shipped parts with trace, hand index, reconciled sum and firing count together, none of the 36 dropped ideas with both a trace and a reconciled sum, and 13 unexplained contradictions (`retro/INVENTORY.md`, local). From now on every deciding result gets a hand-level trace in the original trace-table form before it is reported, and earlier decisions are traced in the ranked order.
 - Running: five traces (plan-priced calls, the trims, every formula term at the strong tables, the three-decision rule, the defence change), outputs under `results/experiments/trace_*/`, results pending. The final test has started in part: the reference arm is run first and blind, before the candidate is frozen (`gate3-plan.md`).
+
+## 20 December, late afternoon
+
+Short dated lines. Detail is in `EXPERIMENTS.md` (entries dated 2026-12-20, afternoon) and the local notes named there.
+
+- Trace of the trims: sign differs by field (weak table -8.19 [-13.13, -3.46], house bots +5.71 [+2.67, +8.86] BB per trim). No change (`trace_trim/`, local).
+- Trace of plan-priced calls: weak table -6.98 [-10.84, -3.17], strong tables +8.62 and +13.45, gain sits in which build survives. Stays out (`trace_v/`, local).
+- Two in-match corrections of those tables, on paper (E90): neither helps. Killed (`trace_trim/shadow*.out`, `trace_v/shadow_e5.out`, local).
+- Ledger of the preflop formulas: strong-table error is mostly one probability, the other fields cancel. Not built; joint paper test next, bar fixed first (`trace_ledger/`, local).
+- Trace of the defence change: every match-level interval includes zero. Stays out (`trace_d/`, local).
+- Trace of the three-decision rule: weak table +5.49 [+1.09, +9.92], decision A +2.97, B +1.16, C -0.30. Rule stays; decision C is being decided on seven fields (`trace_r/`, local).
+- Pre-freeze checks on both candidates pass in the container (0 errors, slowest 176 ms); one replay difference under heavy load is open (`ev11prep/summary.txt`, local).
+- Final test: reference arm started blind at 15:19, 96 of 720 matches on the first field at 15:40 (`results/gate3/ev11/run_log.md`, local).
+- Veto check on the shipped bot: small volume, no change yet (`trace_v/HAND_INDEX.md`, local).

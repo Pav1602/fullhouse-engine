@@ -1,54 +1,55 @@
 # Status
 
-Updated 20 December 2026, 14:50. Paths are relative to `season2-handoff/`. Figures are big blinds won per 100 hands (BB/100) unless stated, with 95% intervals. Notes marked local are not in the public repository. "Strong" means two rival bots we wrote in about twenty minutes each. "Pays" means above zero with the interval excluding zero; "harms" means below -2 with the interval excluding zero.
+Updated 20 December 2026, 16:00. Paths are relative to `season2-handoff/`. Figures are big blinds won per 100 hands (BB/100) unless stated, with 95% intervals. Notes marked local are not in the public repository. "Strong" means two rival bots we wrote in about twenty minutes each. "Pays" means above zero with the interval excluding zero; "harms" means below -2 with the interval excluding zero.
 
 ## Bottom line
 
-**(a) The candidate is chosen: our bot plus the three-decision rule, nothing else.** Eight builds, every combination of three changes, fresh seeds, same decks, 17,280 matches, 0 excluded (E83; `docs/season2/notes/candidate-factorial.md`, local). Each change is averaged over the other two.
+**(a) Six hand-by-hand traces are in, and they overturned three of this morning's readings.** Each trace re-ran the stored matches with a logging copy of the bot (of about 6,100 re-run matches all but one reproduce their stored result exactly on the first pass, and that one did on a second), then split the difference between two builds into the hands where they acted differently while still holding identical cards, and everything after. About nine tenths of a match-level difference turns out to be hands played after the two builds have drifted apart: noise. Read at hand level:
 
-| Field | Defence change | Plan-priced calls | Three-decision rule |
-|---|---|---|---|
-| Weak table | -1.5 [-3.3, +0.4] | -6.2 [-8.9, -3.5] | +7.7 [+4.1, +11.5] |
-| Real-entry stand-ins | +1.5 [-0.9, +3.9] | +1.7 [-1.1, +4.4] | +3.6 [+0.7, +6.4] |
-| House bots | -1.2 [-5.1, +2.2] | +0.1 [-2.0, +2.2] | +1.5 [+0.5, +2.6] |
-| Older rivals | +1.5 [-6.6, +9.2] | -2.0 [-7.3, +2.2] | -0.9 [-6.5, +4.2] |
-| Strong tables, pooled | -0.1 [-2.9, +3.0] | +5.4 [+3.1, +7.7] | +2.0 [-0.9, +4.8] |
+| Change | Weak table | Older rivals | Strong table 1 | Strong table 2 | Reading |
+|---|---|---|---|---|---|
+| Three-decision rule | +3.8 from its three decisions | +1.9 | being split | being split | two decisions carry it, the third is at or below zero on both |
+| Defence change | +3.05 [+1.50, +4.64] | +2.40 [-0.46, +5.16] | -1.01 [-2.72, +0.66] | -2.34 [-4.20, -0.26] | earns against weak bots, loses against strong: stays out |
+| Plan-priced calls | -3.39 [-4.73, -2.07] | not run | +0.57 | -0.85 | loses at the weak table; the strong-table gain seen this morning is not from the calls: stays out |
+| Trims (in the shipped bot), per trim in BB | -8.2 [-13.1, -3.5] | -4.2 [-8.5, +0.2] | not run | not run | house bots +5.7 [+2.7, +8.9], stand-ins -2.6 [-6.5, +1.2]: no change, about 1 to 2 BB/100 at stake either way |
 
-By the verdicts fixed before the run: defence change out (no value shown), plan-priced calls out (harm at the weak table), rule in. The candidate against the same bot without the rule: weak table +5.5 [+1.0, +9.8], stand-ins +4.7 [-0.1, +9.6], house +0.8 [-1.0, +2.5], strong tables +5.5 [+1.7, +9.2], older rivals -4.9 [-13.0, +2.9]. No field harms. Two things are not explained yet and are being traced: why plan-priced calls lose at the weak table and pay at strong tables, and whether the older-rival point is chance.
+The match-level table in the previous status said the defence change did nothing at the weak table and that plan-priced calls paid at strong tables. Both were drift. Outputs: `results/experiments/trace_{r,d,v,trim,ledger}/HAND_INDEX.md` (local).
 
-**(b) A gap in method, found by Guneet and now being closed.** Decisions were being read off match-level differences. The original bot was built by tracing real hands: the bot's own numbers at each decision next to the true values, every hand classified by cause, and the hand-level sum checked against the match result. An inventory of every idea (`results/experiments/retro/INVENTORY.md`, local) shows how far short we were: of 19 parts in the bot we would ship, none has all of trace, hand index, reconciled sum and firing count; of 36 dropped ideas, none has both a trace and a reconciled sum; 13 places where two measurements of the same thing disagree were never explained. Five traces in the original form are running, in the inventory's ranked order (see Running now). First traced number: of the 7.0 lost by plan-priced calls at the weak table, 5.0 is in matches where neither build goes broke and 2.0 is from extra busts, so it is not mainly a risk effect (same 480 match ids in both builds, `results/runs/factorial_A/matches.jsonl`, local).
+**(b) One cause sits behind three of them.** The trims, the plan-priced calls and one veto in the shipped bot each read our chance of winning from a table averaged over the fields it was fitted on, and use it against every opponent. The tables are right on those fields and wrong on the newer weak and strong bots, in opposite directions. Two ways of letting the bot correct the tables during a match were tested on the logged hands and both failed for lack of showdowns in 400 hands (E90).
 
-**(c) The final test has started on the half that does not depend on the candidate.** Plan and bars: `docs/season2/gate3-plan.md` (seven bars, fixed before any result). The reference bot is being run first and blind on every fresh-seed field; nobody reads its results and the analysis refuses to run until the candidate is frozen. Every pre-freeze check is being run on both builds that could have been chosen, including the one risk never tested: the candidate holds two bots in one file and drops the second for a hand if it takes over 300 ms, which never happened on the fast bench but may at half a core in the real sandbox.
+**(c) The largest strong-table lever found so far is in the preflop formulas.** Every term of every preflop value formula was set against what really happened, on six fields (`results/experiments/trace_ledger/TERMS.md`, local; parts add to 1e-10). At the strong tables nearly all of the error is in one probability, and the reason is that the strong bots answer our raises differently from the way they answer each other. At the weak and calm fields that probability and a second table are both off, in opposite directions, and cancel, so prediction matches outcome there by accident. Learning the probability from the answers to our own raises, on paper: +6.50 [+5.39, +7.80] and +4.41 [+1.23, +7.25] at the two strong tables, but -2.2 to -13.8 on the other four fields because of the second table. So it is not built as it stands; the joint correction is on paper now, with its bar fixed first (at least +3 at both strong tables, no worse than -1 anywhere). First-order figures: later hands are taken as they happened.
 
-**(d) Tested this afternoon and not adopted.** Counting strong opponents one by one and then changing bots (E85): the detector finds 40% of them by hand 40 against a bar of 80%, so no build was made (`docs/season2/notes/switch-detector.md`, local). Handing a match that starts heads-up to our second bot (E88): it wins more chips but a smaller share of matches against weak opponents, -0.10 [-0.14, -0.07], so it is parked until the organisers say what a bracket match is (`docs/season2/notes/hu-start-switch.md`, local).
+**(d) The candidate is not frozen yet, on purpose.** Its sandbox checks passed: at half a core, 20 container matches per build, no errors or time-outs, slowest decision 160 ms, 99th percentile 91 ms, peak memory 51 MB, the second bot never dropped, and the fast bench matches the container on 20 of 20 matches (`results/experiments/ev11prep/summary.txt`, local). Two questions decide what gets frozen and both are due within hours: whether the rule keeps its third decision, and whether the preflop correction survives its paper test. The reference half of the final test is the slower job in any case (seven fields, first field 96 of 720 matches after 20 minutes), so nothing waits on this. Running the final test on a build I expect to replace would spend the held-back bots for nothing.
 
-**(e) Tournament picture, unchanged** (24 tournaments per field, organisers' pairing code, E71): mean place 5.7 with 10% strong bots in the field, 15.4 with 25%, 27.0 with 50%. Winning seats us with the strong bots (E82), so strong tables count in proportion to how well we do.
+**(e) Tournament picture, unchanged** (24 tournaments per field, organisers' pairing code, E71): mean place 5.7 with 10% strong bots in the field, 15.4 with 25%, 27.0 with 50%. Winning seats us with the strong bots (E82), which is why (c) matters most.
 
 **(f) The release candidate is still `ev8u`** until the final test says otherwise.
 
 ## Verified
 
-- The eight builds: rebuilds of the two frozen ends are byte-identical; both validators pass on the six new files; 0 bot errors in 17,280 matches.
-- One file can hold both bots: with no rules it is identical to the base on 10,405 stored decisions; no fault in 4,200 fast-path matches (`docs/season2/notes/advised-build.md`, local).
-- Final-test plumbing: reference against itself in the container gives a difference of exactly 0.0 on all 36 pairs, no errors (`results/gate3/README.md`, local).
+- Hand-level method: logging copies reproduce stored results in every re-run match; inside the same-cards window both builds hold identical cards (0 violations); the parts add to the match total exactly.
+- Candidate in the sandbox at half a core, as in (d). Both official validators and the contract check pass; a copy without `import os` plays identically on 10,405 stored decisions.
+- Final-test plumbing: split-arm dry run, 66 pairs, every difference exactly 0.0 (`results/gate3/ev11/run_log.md`, local).
 
 ## Not verified
 
-- Why any of today's results came out as they did. That is what the traces are for; until they report, (a) is a measured difference without a cause.
-- The two-bot file in the container at half a core. Nothing since Gate 2 has run on validation bots; the reference arm running now is the first, and it is unread.
+- One replay check failed: under heavy machine load (25 or more) the same file gave different replies on 4 of 10,405 decisions in one pass of several. It did not recur in 20 further replays. The base bot has a wall-clock cap on one simulation loop (`s9/legacy_base.py:2157`), present in the reference build too, which is the likely cause; not proven.
+- The rule's extra busts on the older rivals: 17 matches where only the candidate goes broke against 6 the other way (p = 0.035), mostly not in hands where the rule acted. Being traced.
+- Anything in (c) beyond first order: a dropped raise changes the hands after it. A tool that replays a single changed hand from an identical state is being built to measure that.
 - Whether 2027 entrants resemble our strong bots. No 2027 rules are published.
-- `import os` (used to cap threads): the final official validator allows it, an older one rejects it. A twin without it, identical in play, is being built.
 
 ## Running now
 
-- Traces, original trace-table form, outputs under `results/experiments/trace_*/` (local): plan-priced calls (weak and strong tables); the trims in the shipped bot; every term of every formula against what really happened at the weak and strong tables; the three-decision rule (weak table and older rivals); the defence change.
-- Final test, reference arm, blind. Pre-freeze checks on both possible candidates.
+- Final test, reference arm, blind (counts only are read).
+- Rule: per-decision split at the strong tables and calm fields; bust trace; two-decision variant.
+- Preflop formulas: joint paper test; a code read of the strong bots to name why they answer us differently.
+- Single-hand replay tool; a reading pass on the four questions the traces raised.
 
 ## Waiting on Guneet
 
 - The repository is public and a bot written from our code beats ours at strong tables: keep the final build out of it, or make it private.
-- The organiser email (`docs/season2/organiser-email-draft.md`, local, 14 questions). Most important: a patch window with logs, stable bot ids, whether a bot's process carries on between matches, what a bracket match is, whether `import os` is allowed. Only you can send it.
+- The organiser email (`docs/season2/organiser-email-draft.md`, local, 14 questions). It matters more after (b): if logs are released and bot ids are stable, the right table per opponent can be worked out between matches. Only you can send it.
 
 ## Next step
 
-Freeze the candidate as `ev11` once the pre-freeze checks pass, and start its arm of the final test. Read each trace as it lands: a change goes in or stays out only when the hand-level sum agrees with the match result and the cause is named. Then work down the rest of the inventory (hand-over rules, stack-off calls, short-handed folds), reusing the logs the first traces produce.
+Decide the candidate from the two open questions in (d), freeze it as `ev11`, and run its arm of the final test beside the reference arm. Then the remaining inventory items (hand-over rules, stack-off calls, short-handed folds), each by hand index and reconciled sum.

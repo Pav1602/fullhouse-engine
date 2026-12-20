@@ -1343,3 +1343,66 @@ Command: not recorded in a log yet (see result). Plan: the reference build `ev8u
 Seeds: from the plan, house 301-340, stand-ins 301-324, real code 301-324, validation rivals 1401-1448, held-back second generation 4001-4020, formats 1501-1510, endgame first unused range.
 Result: none. `results/gate3/ev11/run_log.md` does not exist at the time of writing, so no run is documented there. Written before the candidate was frozen and before any result was read: the reference arm is run first and blind, nobody reads its chip results, and the two hardening pieces of the candidate (explicit namespace for the numeric helpers; thread limits set before the numeric library loads) are checked by identity (0 differing replies on the 10,405 stored decisions), not by the "pieces fire" bar.
 Decision (coordinator): ordering fixed; results to follow in the next entry.
+
+## 2026-12-20 (afternoon) Trace of the trims, a part of the shipped bot (results/experiments/trace_trim/ (local): HAND_INDEX.md, fields.out)
+Question: do the trims of our own bets earn or lose, hand by hand, and does the answer change with the opponent field?
+Command: logging copies of the build with the trims on and off, run on the same decks; reports in `HAND_INDEX.md` and `fields.out`. Figure used: BB per trim on the first trimmed hand of each match, trims on minus trims off, 95% intervals.
+Seeds: weak table 2681-2720, house bots 3061-3080, real-entry stand-ins 561-580, older rivals 3061-3080. 1,200 of 1,200 logging copies reproduce the stored results.
+Result: weak table -8.19 [-13.13, -3.46] (168 matches with a trim); house bots +5.71 [+2.67, +8.86] (169); real-entry stand-ins -2.56 [-6.49, +1.20] (244); older rivals -4.22 [-8.52, +0.18] (93). Same hands at match level at the weak table: +1.96 [-2.06, +6.08] in total, of which the trimmed hands are -2.51 [-3.69, -1.38]. Cause: the table the trims read is an average over the fitting fields, and it is used against every opponent.
+Decision (coordinator): no change to the shipped bot. The sign differs by field and the stake is about 1 to 2 BB/100.
+
+## 2026-12-20 (afternoon) Trace of plan-priced calls (results/experiments/trace_v/ (local): HAND_INDEX.md, split*.out)
+Question: where does the difference between the build with plan-priced calls and the base come from, hand by hand?
+Command: logging copies of both builds on the same decks; each match difference split into hands where the change fired, other hands with the same cards, and hands after the paths drift apart (`analyze_split.py`, `split*.out`).
+Seeds: weak table 2681-2760; strong tables 2681-2700. 960 of 960 weak-table matches reproduce; 240 of 240 at each strong table.
+Result, BB/100 [95% over seeds]: weak table, fired hands -3.39 [-4.73, -2.07], other same-cards hands -1.01 [-3.16, +1.08], after drift -2.58 [-6.03, +0.68], total -6.98 [-10.84, -3.17]. Strong table 1: +0.57, +0.77, +7.28, total +8.62 [+1.82, +16.50]. Strong table 2: -0.85 [-2.07, +0.38], +4.18 [+1.99, +6.42], +10.12 [+1.63, +19.51], total +13.45 [+4.16, +23.13]. The strong-table gain sits in which build happens to survive, not in the calls themselves. Same cause as the trims entry above.
+Decision (coordinator): stays out.
+
+## 2026-12-20 (afternoon) Two in-match corrections of those tables, on paper (idea E90; results/experiments/trace_trim/shadow*.out, results/experiments/trace_v/shadow_e5.out (local))
+Question: would a correction made during the match, from what the opponent shows, repair the trims and the plan-priced calls?
+Command: paper tests over the stored traces; no build, no new matches. Version 1 rescales by how selective or how loose each opponent is. Version 2 scales by our own showdown results.
+Seeds: weak table 2681-2720, house bots 3061-3070 (the trace seeds); strong tables 2681-2700 for the calls.
+Result: version 1 released 290 of 454 costly trims at the weak table (+0.98 [+0.43, +1.57] BB/100) but also 34 of 119 correct ones, and cut good bets on the house field (-0.08 [-0.27, +0.10]). Version 2: by hand 100 the median is 3 to 5 called-bet showdowns at the weak table, 2 on the house field and 1 to 2 at the strong tables; 650 of 763 trims come before ten showdowns; footprint at the weak table +0.09 [-0.32, +0.60]. On the calls, the correction does not move the weak table and makes the error worse on all three tables.
+Decision (coordinator): killed.
+
+## 2026-12-20 (afternoon) Ledger of the preflop value formulas (results/experiments/trace_ledger/ (local): TERMS.md, HYPOTHESES.md, shadow_us.out)
+Question: for every term of every preflop value formula, how far is it from what happened?
+Command: term-by-term logging against the real outcomes, then a first-order paper test of learning one probability from the answers to our own raises (`shadow_us.py`).
+Seeds: 2681-2700 at the weak table and both strong tables, 360 of 360 matches reproduce; three calm fields, 720 of 720 reproduce. The parts add to the total to 1e-10.
+Result, in general words: at the strong tables nearly all the error is in one probability; at the weak table and the calm fields that probability and a second table are off in opposite directions and cancel. Paper test, BB/100 [95% over seeds]: strong table 1 +6.50 [+5.39, +7.80], strong table 2 +4.41 [+1.23, +7.25], weak table -7.90 [-10.87, -4.83], stand-ins -13.79 [-16.79, -10.76], house bots -8.57 [-10.82, -6.43], older rivals -2.16 [-6.24, +1.28].
+Decision (coordinator): not built as it stands. Next on paper: a joint correction of both terms. Bar fixed first: at least +3 at both strong tables and no worse than -1 on the other four.
+
+## 2026-12-20 (afternoon) Trace of the defence change (results/experiments/trace_d/ (local): HAND_INDEX.md, out/report_main.md, out/later_fold.md)
+Question: where does the defence change earn and lose, hand by hand?
+Command: logging copies of the build with and without the change on the same decks; split into hands where the change altered a reply and the rest; a paper test of following a call through to the next street.
+Seeds: weak table 2681-2720 (240 matches), older rivals and both strong tables 120 matches each. 1,200 of 1,200 matches reproduce.
+Result, BB/100 [95% over seeds]. Hands where the change altered a reply, same cards: weak table +3.05 [+1.50, +4.64], older rivals +2.40 [-0.46, +5.16], strong table 1 -1.01 [-2.72, +0.66], strong table 2 -2.34 [-4.20, -0.26]. Match totals: +2.25 [-2.76, +7.15], +1.49 [-9.14, +12.34], +1.32 [-2.45, +5.64], +6.72 [-1.95, +15.67]; every interval includes zero. One input of the module was found never to be written: a constant was used in 13,559 of 13,559 logged prices (the count of about 47 changed replies if the counted value were used is the coordinator's figure and was not re-checked here). Paper test of calling and following through on the next street: weak table -2.23 [-2.89, -1.62], older rivals -0.51 [-2.47, +1.45], strong table 1 +1.16 [+0.22, +2.26], strong table 2 -1.02 [-1.88, -0.22].
+Decision (coordinator): the change stays out. It earns against weak bots, loses against strong ones, and the follow-through does not turn that round.
+
+## 2026-12-20 (afternoon) Trace of the three-decision rule (results/experiments/trace_r/ (local): HAND_INDEX.md, split*.md, bust_split*.md)
+Question: which of the rule's decisions A, B and C earn, and where do the matches that go broke come from?
+Command: logging copies of the build with and without the rule on the same decks; paired difference split by which decision was used in the hand; matches also split by who went broke (`bust_split.py`).
+Seeds: weak table 2681-2760 (960 matches reproduce, 0 mismatches); older rivals as in the earlier comparison.
+Result, BB/100 [95% over seeds]. Weak table, total +5.49 [+1.09, +9.92] (stored +5.5): decision A +2.97 [+2.20, +3.71], decision B +1.16 [-0.04, +2.31], decision C -0.30 [-0.78, +0.18]. Older rivals, total -4.87 [-13.08, +2.72]: same-cards hands A +1.49 [+0.18, +2.97], B +0.88, C -0.46; hands after drift -6.26 [-14.36, +1.38]. Matches where only one build goes broke: older rivals 17 with only the candidate against 6 the other way (sign test p = 0.035); weak table 38 against 28 (p = 0.27). In most of those matches the bust hand did not use the rule. One of the 960 weak-table re-runs differed on the first pass and reproduced on two re-runs (from the coordinator; the stored check file shows 960 of 960 matching).
+Decision (coordinator): the rule stays in the candidate. Whether decision C stays is being settled on all seven fields, with the reading fixed first: C leaves if it is at or below zero on at least five of seven and significantly above zero on none.
+
+## 2026-12-20 (afternoon) Pre-freeze checks on both possible candidates (results/experiments/ev11prep/summary.txt (local))
+Question: do both possible final candidates pass the upload checks, and what do they cost in time and memory?
+Command: both official validators and the contract check; a copy without `import os` replayed on the stored decisions; container runs at half a core, 20 matches per build; fast bench against container; replays under machine load.
+Seeds: 20 matches per build; 10,405 stored decisions.
+Result: validators and contract check pass for both. The copy without `import os` is identical on 10,405 stored decisions. Container, 20 matches per build: 0 errors, time-outs or illegal replies; slowest decision 160 ms and 176 ms; 99th percentile 91 and 117 ms; peak memory 51 and 75 MB; the second bot was never dropped. Fast bench equals the container on 20 of 20 matches. One check failed: under machine load of 25 or more, one replay pass of several differed on 4 of 10,405 decisions; 20 further replays and 5 passes with the time limit removed gave 0 differences. Likely cause is a wall-clock cap in the base bot (not proven; place in the local notes).
+Decision (coordinator): checks pass except the load-dependent replay difference, which is open and must be settled before the freeze.
+
+## 2026-12-20 (afternoon) Final test, reference arm started blind (results/gate3/ev11/run_log.md (local))
+Question: can the reference arm of the final test run without anyone reading its chip results?
+Command: `results/gate3/tools/run_arm.sh --arm reference ... --gate-go`, started 15:19 on 20 December; restarted three times for machine load (resume, nothing lost). Only match counts are read.
+Seeds: as in the plan (`docs/season2/gate3-plan.md`).
+Result: 96 of 720 matches done on the first field at 15:40 (from the coordinator; not re-checked against the log tail).
+Decision (coordinator): keep running; no chip results read until the candidate is frozen.
+
+## 2026-12-20 (afternoon) Veto check, shipped bot (results/experiments/trace_v/HAND_INDEX.md (local))
+Question: from the plan-priced-calls logs, is the shipped veto about right?
+Command: reading of the veto counters in the stored logs against the true equities (`HAND_INDEX.md`, section B).
+Seeds: as in the plan-priced calls trace.
+Result: about right at the weak table; at the strong tables it acts more often than the true values support. The volume is small: changed replies per match are under one at the weak table and fewer at the strong tables (368 over 480 matches at the weak table; 75 and 44 over 120 at the strong tables).
+Decision (coordinator): no change yet.
