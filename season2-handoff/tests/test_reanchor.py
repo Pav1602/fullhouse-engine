@@ -29,7 +29,10 @@ def _requests(reset, hands=60, idx=7):
     else:
         M.run_match("m%d" % idx, bots, n_hands=hands, seed=1000 + idx)
     p = Path(d) / "b0.jsonl"
-    return [json.loads(l) for l in open(p)]
+    out = [json.loads(l) for l in open(p)]
+    import shutil
+    shutil.rmtree(d, ignore_errors=True)   # read into memory above; do not leave the dump in /tmp
+    return out
 
 
 def _run(reqs, reanchor):

@@ -385,3 +385,25 @@ Short dated lines. Detail is in `EXPERIMENTS.md` (entries dated 2026-12-20, even
 - Tournament stand-in, longer events and lower strong shares: at 40 rounds strong bot 2 as the entry reaches the top 3 in .505 of tournaments against .065 for our bot at 10% strong; the flip sits between 2.5% and 5% strong. The 40 rounds are our assumption; season 2 length is not published (`exchange/rounds/rounds.md`, local).
 - Play table for humans: `tools/play.py`, 5 tests pass, `docs/season2/PLAY.md`. Being folded into last season's `bots/human_cli` at the owner's request; in progress.
 - Owner: only one bot can be entered. Owner asked for a full read of last season's documents and scripts and a consolidation of tooling onto last season's; both started 18:20. One look logged at 18:07 (descriptions of the held-back bots; no code or results; candidate already frozen). Extra candidate copy for one unit started 18:26 (`results/gate3/ev11/run_log.md`, local).
+
+## 20 December, evening (3): last season's originals and the tooling fold
+
+Short dated lines. Detail is in `EXPERIMENTS.md` (entries dated 2026-12-20, evening) and the local notes named there.
+
+- Season 1 deep read: four readers on the original documents and scripts, 176 conclusions with file and line (`results/experiments/retro/season1/`, local). Seven disagreements with this season sent to hand-level proof.
+- Tooling folded onto last season's: one human seat (`bots/human_cli`), one statistics module and one reply judge in `harness/`, and last season's two commands now run the real protocol by handing over to the season 2 runner. 66 tests. Pushed `153e260`, `3ea5683`.
+- Last season's self-compare test, run without its shortcut: not reliably zero (one run +694.8 on a table); cause is bot memory kept between matches inside a reused worker. The season 2 runner gives exactly 0.0.
+- Generated files: 9,355 one-per-replay wrapper files made most of the 2.2 million lines; ignore rules cut untracked entries from 20,313 to 819; nothing deleted; delete list waits for the owner.
+- Last season's opponent profile is dead in our base (0 of 17 fields fed; 15 dials inert all season). Fed as it was, it does not improve the equity number and is not surgical: stopped. The range fix alone is being measured.
+- Proofs: last season's all-in rule stands (420 decisions; the three-hand "too tight" reading refuted). The re-raise override is not the cause of the bust hands (the index had selected losing hands). Last season's real busts were mostly single pots (7 of 9).
+- Reading 23: an opponent faces a bet about 80 times in 400 hands but faces ours only 12 to 16 times.
+- Safety item open: one candidate house match in 1,680 had a 1.028 s decision under heavy machine load; replay with CPU timing is running.
+
+## 20 December, evening (4): what was closed, what was cleaned, where the trade sits
+
+- Disk and machine: temp folders, package caches and 80 stopped or idle containers removed (free disk 471 GB to 511 GB); two tests that leaked temp folders fixed; a side worker that was dumping large decision logs and running containers during the final test was stopped and cleaned (6.2 GB to 0.14 GB); a load governor now pauses side replays when the machine is too busy for the final test.
+- Closed by readings fixed beforehand: learning within a match how opponents answer our own bets; valuing the hands still to play when the stack is at risk (worth having only where staying at the table has positive value).
+- Kept: a per-opponent count from the action log that separates our good large calls from our bad ones at weak and strong tables alike (E105).
+- Probe learners: two of three cannot farm the build; the third takes about 12 BB/100 heads-up through the spread of results.
+- Change of plan: no more switches for the whole style. The style difference is being split into situations by single-hand replay (E106).
+- Final test at 20:05: reference half done except one unit; candidate half about a third through its three container units; verdict about 02:00.

@@ -1,48 +1,48 @@
 # Status
 
-Updated 20 December 2026, 18:35. Paths are relative to `season2-handoff/`. Figures are big blinds won per 100 hands (BB/100) unless stated, with 95% intervals. Notes marked local are not in the public repository. "Strong" means two rival bots our own sub-agents wrote in about twenty minutes each.
+Updated 20 December 2026, 20:10. Paths are relative to `season2-handoff/`. Figures are big blinds won per 100 hands (BB/100) unless stated, with 95% intervals. Notes marked local are not in the public repository. "Strong" means two rival bots our own sub-agents wrote in about twenty minutes each.
 
 ## Bottom line
 
-**(a) skantbot2 v1 is hours away and can be played now.** `ev8u` is the release candidate: it has passed every test and is safe in the official container. `ev11` (the same bot hardened, plus the three-part rule; all three parts stay, `results/experiments/trace_r/units_table_fx00_r1.md`, local) was frozen at 17:35 and is in its final test, both halves running; the verdict comes in the small hours. Whichever stands is v1, and no further ideas go into it. To play it by hand: `.venv/bin/python tools/play.py` (guide: `docs/season2/PLAY.md`).
+**(a) skantbot2 v1 is a few hours away and can be played now.** `ev8u` is the release candidate. `ev11` (the same bot hardened, plus the three-part rule) is in its final test, read blind until both halves finish. Reference half: done except the older-rivals unit (80 of 288). Candidate half: house, stand-in and format units done (1,680 / 576 / 720 matches, 0 errors after retry); second-generation 225 of 720, real season 1 bots 168 of 432, older rivals 115 of 288. Verdict expected about 02:00 (`python results/gate3/progress.py results/gate3/ev11 candidate`). To play it: `docs/season2/PLAY.md`.
 
-**(b) v1 cannot win a field that holds a handful of strong bots.** Stand-in tournament built from stored matches (60 bots, 40 rounds, 8,000 runs per cell; `results/experiments/exchange/rounds/rounds.md`, local):
+**(b) v1 cannot win a field that holds a handful of strong bots**, and only one entry per team is allowed. In a stand-in tournament of 60 bots our bot finishes first 0.2% of the time with 10% of the field strong, against 17.7% for strong bot 2 (`results/experiments/exchange/rounds/rounds.md`, local). On identical seeds our bot makes +64.8 at weak tables and -19.5 at tables of five strong bots; strong bot 2 makes +48.0 and -0.8 (`results/experiments/entry4/entry4.md`, local). So v2 is one bot, judged by tournament place.
 
-| Share of field that is strong | Our bot: 1st / top 3 | Strong bot 2 entered instead | Perfect mix of the two |
-|---|---|---|---|
-| 10% | 0.2% / 6.5% | 17.7% / 50.5% | 20.9% / 58.5% |
-| 25% | 0% / 0.3% | 8.5% / 22.9% | 9.7% / 26.0% |
-| 50% | 0% / 0% | 5.0% / 14.0% | 5.3% / 14.9% |
+**(c) The trade between weak and strong tables sits in one part of the hand.** Crossing the two bots by part of the hand: one part of strong bot 2 with the rest ours beats our bot at both kinds of table (+5.0 [+0.3, +10.0] and +6.9 [+2.1, +11.7]); with that part held equal, the style of the other part is worth about +12 at strong tables and -22 at weak ones (`entry4.md`). Five switches for our whole style have failed on that trade. Two more ideas were closed this evening by readings fixed beforehand: learning within the match how opponents answer our own bets (the bets it would cancel earn money, and there are too few observations per opponent; `results/experiments/retro/betfold/BETFOLD.md`, local), and valuing the hands still to play when the stack is at risk (+6.3 [2.4, 10.5] at the weak table, but -14.2 at strong tables as a blind constant and still about -8 with a per-opponent gate; `results/experiments/retro/bustcost/BUSTCOST.md`, local). Running now: the style difference in that part split into six situations by single-hand replay, to find the situations that favour one style everywhere and to test whether a per-opponent count predicts the rest (E106; `results/experiments/retro/presit/`, local).
 
-Our bot is the better entry only below about three strong bots in sixty (the flip is between 2.5% and 5%). The weighting of strong tables holds from 20 rounds up; in a 5 to 10 round event with few strong bots it does not. The winner in these runs went broke in 58% of its own matches. Knowing the table perfectly adds little over simply entering the other design, so the gain is in the style entered, not in a switch.
+**(d) Last season's original documents were read in full and the disagreements traced** (176 conclusions listed with file and line; `results/experiments/retro/season1/`, local). Held up: last season's rule for facing all-ins (420 decisions against the real cards); its two arithmetic fixes; its principle of judging an opponent against its own history, which reappeared in today's data (E105). Did not hold: the old runner's self-compare test (two copies of one bot gave +694.8 on one table; the season 2 runner gives exactly 0.0 on 36 matches); the per-opponent profile in our base, which nothing has fed since the event (0 of 17 fields; reviving it whole is not surgical); half of last season's regression hands, which did not use the real cards. Last season's named hands are now a standing suite (29 pass, 7 fail, 5 skipped on both builds; local). One of three probe learners takes 12.7 [6.2, 19.2] from the candidate heads-up, through the spread of results and not through wrong decisions (`results/experiments/retro/probes/PROBES.md`, local).
 
-**(c) Direct play agrees** (four entries on the same seeds, 1,140 matches each; `results/experiments/entry4/entry4.md`, local). Weak and calm tables / tables of five strong bots: our bot +64.8 [60.7, 68.9] / -19.5 [-22.0, -16.6]; strong bot 2 +48.0 [41.9, 54.0] / -0.8 [-7.2, +6.1]. Crossing the two bots by part of the hand shows one part where theirs is better everywhere (by 5 to 13; the rule in `ev11` already takes a similar amount) and one part that carries the whole trade-off (which is which: local file). Strong bot 2 is no all-rounder: on our house field it earns 48 less than we do and goes broke in 44% of matches against our 13%.
+**(e) Tooling now builds on last season's.** One human seat (`bots/human_cli`), one statistics module (`harness/stats.py`), one reply judge (`harness/judge.py`), and last season's commands run the real protocol (`sandbox/match.py --protocol official`, `harness.cli compare --protocol official`). A lean build of the candidate removes 644 lines with 0 of 10,405 stored replies changed (`results/experiments/retro/lean/`, local).
 
-**(d) Every fix that keeps our bot's style lands on the same trade.** Bringing one stale value table up to date earns +14.7 [+3.8, +26.0] at the weak table and loses 12 to 16 at the strong ones; it stays out (`results/experiments/trace_ledger/fork_R.out`, local). Three different in-match off-switches (the latest a stop-loss on the rules' own results) each buy about +4 at strong tables for -3 to -4.4 elsewhere. A switch keyed to opponents' unsound moves fails outright: the strong bots make those moves too (`results/experiments/giftgate/gift.md`, local).
+**(f) Footprint** (to be kept in every status from now on):
 
-**(e) One entry per team** (Guneet, 20 December). So v2 is one bot: sound by default, learning in play how each opponent answers its own bets, and exploiting as far as that evidence allows. It is judged by tournament place. v1 stays the fallback until v2 passes its own test.
-
-**(f) Two reviews of our own practice are running**, asked for by Guneet: a full read of last season's original documents and scripts (every conclusion listed with file and line; each disagreement with season 2 to be settled by a hand-level trace), and a consolidation of tooling onto last season's (first fold: the new play table into `bots/human_cli`).
+| Item | Size | Note |
+|---|---|---|
+| The bot | 9,460 lines (lean build 8,816) | one file, about 0.4 MB |
+| Free disk | 511 GB (was 471 GB) | temp folders, package caches and 80 stopped or idle containers removed; two tests that leaked temp folders fixed |
+| Sandbox container store | about 50 GB while the final test runs | drops to about 0.45 GB when the store is switched after the test (4 matches byte-identical on the new store) |
+| Stored matches (`results/runs`) | 16 GB | 11 GB is on a delete list, waiting for a yes |
+| Generated wrapper files | 0.26 GB, about 20,000 files | on a delete list; the tool that writes them gets fixed first |
 
 ## Verified
 
-- Stand-in tournament reproduces the stored placings inside their own 95% bands (5.76 / 14.62 / 27.57 against 5.71 / 15.38 / 27.00).
-- Four-entry run: both crossed builds give identical per-hand results to the single bots when one bot owns every part (3 of 3 matches each); no hero error or time-out in 1,140 matches per entry.
-- `ev11` file checks pass (both validators, contract, banned names); the rule changes 3.60 decisions per match on 20 house matches (`results/gate3/ev11/outside/outside_checks.md`, local).
-- Play table: 5 tests pass; `ev8u`, `ev11` and skantbot8 load and play.
+- Tests: `pytest tests/test_play.py tests/test_human_cli.py tests/test_tracker.py tests/test_reanchor.py` 15 pass; from the repository root `pytest tests/test_stats.py tests/test_judge.py` 53 pass and `pytest tests/test_front_door.py` 6 pass.
+- Final test safety so far: 0 matches with an error after retry in every finished unit. The one decision over 1 second (1.028 s) was a stall of the machine: 4 replays took 0.037 to 0.050 s of processor time (`results/experiments/retro/slowdecision/SLOW.md`, local).
+- First-attempt failures in the container units are infrastructure (containers removed by another run carrying the same label, the kernel's key quota, and my own clean-up of idle pools at 19:22), none our bot's. Each is retried once.
 
 ## Not verified
 
-- The final test of `ev11` (running, blind). Its switched-off count for the second bot needs 120 container matches (running).
-- Whether 2027 entrants resemble our strong bots; the 3 to 8 times weighting rests on our simulation alone (`docs/season2/notes/reading-22-tournament-place.md`).
-- Strong bot 2 on last season's real code: never run there. Its origin: written from the entrant kit; a similarity scan found nothing copied; there is no authorship log.
-- The 0% to 5% rows of (b) re-use tables recorded in a 10% field.
+- The final test of `ev11` (running, blind).
+- Whether 2027 entrants resemble our strong bots; the weight of strong tables rests on our simulation.
+- The probe result at six-player tables (same size, interval includes zero at 12 seeds).
+- That single-hand replays add up to whole-match differences (the cross by situation checks this).
 
 ## Waiting on Guneet
 
-- The repository is public: keep the final build out of it, or make it private. Pav needs the bot file to play it (`results/experiments/ev3/frozen/ev8u/bot.py`): send it directly, or say it may be pushed.
-- The organiser email (`docs/season2/organiser-email-draft.md`, local): number of rounds, a patch window with logs, stable bot ids, what a bracket match is. Only you can send it.
+- The repository is public: keep the final build out of it, or make it private. Pav needs the bot file to play it: send it directly, or say it may be pushed.
+- The organiser email (`docs/season2/organiser-email-draft.md`, local). Only you can send it.
+- Delete lists: 11 GB of old match records and the generated wrappers (`results/experiments/retro/STORAGE.md`, local).
 
 ## Next step
 
-Read the four slices of the season 1 review and run the proof for each disagreement. Fold the tooling as the inventory recommends, runner last (the final test is using it). Name v1 on the final test's verdict. Then design v2 from (c) to (e) and from what skantbot8 already had for per-opponent modelling.
+Name v1 on the final test's verdict, then switch the container store and fix the pool code (unique labels, a cap below the key quota). Read the cross by situation and build v2's base from the parts shown free: the part of strong bot 2 that is better everywhere, the situations that favour one style everywhere, and a per-opponent read only where the styles trade.

@@ -67,6 +67,8 @@ def run_one(idx, n, hands, calm=False, year=2026, sb=None, bb=None, stack=None):
     for b in bots:
         p = Path(d) / (b + ".jsonl")
         reqs[b] = [json.loads(l) for l in open(p)] if p.exists() else []
+    import shutil
+    shutil.rmtree(d, ignore_errors=True)   # the request dumps are read into memory above; do not leave them in /tmp
     return res, reqs
 
 
