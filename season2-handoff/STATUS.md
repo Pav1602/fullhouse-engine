@@ -15,7 +15,7 @@ Updated 21 December 2026, 03:10. Paths are relative to `season2-handoff/`. Figur
 | Strong six-player tables | +6.9 [+2.1, +11.7] | four-entry study |
 | Heads-up, 12 closest catalogue types | lost 172 of 840 matches against 283 | seeds 5601-5606, 5671-5699 |
 | Heads-up, red team round 1 (aimed at v1) | went broke in 33, 22, 29 of 60 against 51, 27, 29 | seeds 6951-6980 |
-| Heads-up, red team round 2 (aimed at the crossed build) | went broke in 60 and 44 of 80 against 65 of 80 and 65 of 77 | seeds 12801-12840 |
+| Heads-up, red team round 2 (aimed at the crossed build) | went broke in 60, 46, 44 of 80 against 65, 52, 68 (strong bot 2 whole: 48, 25, 34) | seeds 12801-12840 |
 | Safety in the container | 0 errors or time-outs, slowest decision 202 ms, memory 67 MB | same 768 matches |
 
 It is level with v1 on weak and real fields within noise, ahead at strong tables and sounder heads-up, and the calculation that two seasons of patches did not repair is about 700 lines in it against about 9,000 in our own code. Cautions: it goes broke more often than v1 on the real-entrant line-ups (112 of 384 matches against 95), and the pass on the real field rests on the reference-bot line-up. Fallback, with its trigger: our own code with the range fix (which passed its full-match test tonight, combined +16.0 [+4.7, +28.5]), if after the next build the candidate is still below v1 on the real-entrant line-ups with its interval wholly below -3.
@@ -52,7 +52,7 @@ It is level with v1 on weak and real fields within noise, ahead at strong tables
 ## Not verified
 
 - The cause of the crossed build's deficit on the real-entrant line-ups. Likely: the new file dropped one situation of v1's rule set that fires 13.8 times a match on the real field. `ev12b` restores it; the reading is fixed in `EXPERIMENTS.md`.
-- The heads-up reading fixed for red team round 2 (two of three authors in; it was written unpaired and will be reported as written).
+- That the crossed build is sound heads-up. It is not: by the reading fixed for red team round 2 (mean share of matches lost 62.5%, line 60%) its holes count as large as round 1 found ours; on the same bots v1 is at 77.1%, so the claim is reduced to "less unsound than ours". The sealed round 2 author has not reported.
 - The best-response probe as an absolute figure: it does not rank a house bot as the most exploitable, which is unexplained.
 - Whether 2027 entrants resemble last season's field. No season 2 rules or kit yet.
 
