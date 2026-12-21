@@ -1,6 +1,6 @@
 # Status
 
-Updated 21 December 2026, 13:11. Paths are relative to `season2-handoff/`. Figures are big blinds won per 100 hands (BB/100) unless stated, with 95% intervals. Notes marked local are not in the public repository. "Strong tables" are two tables of rival bots our own sub-agents wrote. "Went broke" means the bot lost its whole stack in that match. "Real code" means last season's entrants' published bots, run only in the container. Every entry below has its command and seeds in `EXPERIMENTS.md` under the same date.
+Updated 21 December 2026, 15:48. Paths are relative to `season2-handoff/`. Figures are big blinds won per 100 hands (BB/100) unless stated, with 95% intervals. Notes marked local are not in the public repository. "Strong tables" are two tables of rival bots our own sub-agents wrote. "Went broke" means the bot lost its whole stack in that match. "Real code" means last season's entrants' published bots, run only in the container. Every entry below has its command and seeds in `EXPERIMENTS.md` under the same date.
 
 ## Bottom line
 
@@ -16,6 +16,8 @@ Updated 21 December 2026, 13:11. Paths are relative to `season2-handoff/`. Figur
 Reading fixed beforehand (no worse than -3 at the top-64-like tables): better. The larger fact is the last column: both builds lose the whole stack in a fifth to a half of matches at four of the six tables and still average +27 to +85, because a stack that survives ends with most of the chips.
 
 **(b2) First v2 candidate (base + value-of-stack curve + the narrowed answer table), read 13:11.** Real entrants' code in the container, 478 paired matches: **+12.04 [+6.70, +17.39]** over the base and **+9.83 [+4.37, +15.41]** over v1; lost stacks 77 (base 123, v1 93). Our own weak fields on fresh seeds: +0.55 [-2.88, +3.98], lost stacks 161 against 198 of 864; strong tables -1.08 [-6.93, +4.86]. Part of the real-code gain is in-sample (one six-number table was measured on that population); two out-of-sample legs are queued. Of the 77 remaining lost stacks 34 come from one untouched part of the hand at even odds; the next build prices those by the curve (E122). Command: `python3 -m harness.cli compare --protocol ab` (new today; reproduces the curve study's table exactly).
+
+**(b3) The candidate's further legs, read 15:48.** Six more real-code line-ups (container, 576 matches per arm): **+10.07 [+4.86, +15.46]** over v1, ahead in both groups (top-64-like +10.80 [+3.90, +17.72], field-like +8.60 [+0.69, +16.46]); lost stacks 155 against 185. Against 18 of our own exploiting bots: +6.7 [+4.3, +9.2] over the base, no new weakness. **Against line-ups of model-written bots it is NOT ahead of v1: -5.45 [-12.98, +2.35], lost stacks 104 against 89**; cause being traced. Not verified: which step from v1 loses there. The candidate can be played: `tools/play.py --table 6max --bot v2c1`.
 
 **(c) Five single changes to the base went to real matches overnight, each with its reading fixed first.**
 

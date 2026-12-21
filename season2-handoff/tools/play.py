@@ -42,7 +42,7 @@ ALLOWED_ROOTS = [FROZEN, HOUSE, HOUSE_FAMILY]          # plus REPO/bots/skantbot
 DENIED_NAMES = ["src", "candidates", "forecast", "virtual", "qual"]   # under S2/pool/, plus anything named staged*
 
 DEFAULT_BOT = "v1"
-NAMED = {"v1": "ev11", "skantbot2-v1": "ev11", "rc": "ev8u"}     # named builds -> frozen folder (v1 = the build that passed the final test, 20 Dec 2026)
+NAMED = {"v1": "ev11", "skantbot2-v1": "ev11", "rc": "ev8u", "v2c1": "ev14a", "skantbot2-v2-candidate-1": "ev14a"}     # named builds -> frozen folder (v1 = the build that passed the final test, 20 Dec 2026)
 DEFAULT_MIX = ["tight", "loose", None, "aggressive", "station"]     # None = the --bot seat
 HUMAN = "human"
 MATCH_LOG_MAX = 200
@@ -393,7 +393,7 @@ def _default_input(prompt):
 def build_parser():
     ap = argparse.ArgumentParser(prog="play.py", description="Play poker against our bots in the terminal.")
     ap.add_argument("--table", choices=["hu", "6max"], default="hu", help="hu = heads-up (default), 6max = six players")
-    ap.add_argument("--bot", default=DEFAULT_BOT, help="our bot: v1 (default, skantbot2 v1 = ev11), rc (the earlier release candidate = ev8u), skantbot8, or a path to a bot.py")
+    ap.add_argument("--bot", default=DEFAULT_BOT, help="our bot: v1 (default, skantbot2 v1 = ev11), v2c1 (skantbot2 v2 candidate 1 = ev14a, 21 Dec 2026), rc (the earlier release candidate = ev8u), skantbot8, or a path to a bot.py")
     ap.add_argument("--opponents", default=None, help="comma list for the other seats, e.g. ev8u,ev8u,ev8u,ev8u,ev8u")
     ap.add_argument("--hands", type=int, default=50)
     ap.add_argument("--seed", type=int, default=None, help="deck seed (default: time-based, printed)")

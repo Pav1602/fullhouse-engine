@@ -34,7 +34,7 @@ S2 = Path(__file__).resolve().parent.parent
 ROOT = S2.parent
 EXP = S2 / "results" / "experiments"
 PY = str(S2 / ".venv" / "bin" / "python")
-MAX_WORKERS = 4
+MAX_WORKERS = 14      # in-process matches, one process each; the load rule below does the rest (was 4, which silently capped --workers)
 LOAD_LIMIT = 26.0
 CONTAINER_LOAD = 20.0
 
