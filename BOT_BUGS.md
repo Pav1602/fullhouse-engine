@@ -39,7 +39,7 @@ before the tournament even starts.
 the `Config` defaults and strip `import os` for the final submission.
 
 ### Leak 2 (over-fold to all-ins)
-`pot_odds = owed / (pot + owed)` uses uncapped owed when opps bet exceeds bot stack. Affects shove-calling frequency in HU. Mechanical fix is `effective_owed = min(owed, stack)`. Cannot ship without re-tuning `equity_call_threshold`, `pot_odds_buffer_normal`, `variance_c` against the train+heldout pools — Optuna sweep recommended. Quick fix loses ~1700 chips/match on heldout. See `REMEDIATION_PLAN_hand38.md` Stage 3.
+`pot_odds = owed / (pot + owed)` uses uncapped owed when opps bet exceeds bot stack. Affects shove-calling frequency in HU. Mechanical fix is `effective_owed = min(owed, stack)`. Cannot ship without re-tuning `equity_call_threshold`, `pot_odds_buffer_normal`, `variance_c` against the train+heldout pools — Optuna sweep recommended. Quick fix loses ~1700 chips/match on heldout. See `docs/season1/REMEDIATION_PLAN_hand38.md` Stage 3.
 
 ## [RESOLVED in 7.4] Stages 1+2 narrowing + hand 20 paired-board regression
 
@@ -47,7 +47,7 @@ the `Config` defaults and strip `import os` for the final submission.
 - aggressor_likely_range narrows on postflop aggression
 - Paired boards with 1 postflop raise narrow to "strong" subset
   (prevents TP-J cooler on paired-board barrels — see hand 20)
-- See REMEDIATION_PLAN_v74.md, PATH_1_5_HAND_20.md, BUST_LOG_HAND_INDEX.md
+- See docs/season1/REMEDIATION_PLAN_v74.md, docs/season1/PATH_1_5_HAND_20.md, docs/season1/BUST_LOG_HAND_INDEX.md
 - Heldout vs Fix-A4-only: -327 chips/match avg (accepted as cost of hand 20 fix)
 
 ## [DEFERRED to 7.5] Leak 2 — pot-odds uses uncapped owed
@@ -55,7 +55,7 @@ the `Config` defaults and strip `import os` for the final submission.
 - `pot_odds = owed / (pot + owed)` ignores stack cap when opp shoves > bot stack
 - Bot over-folds to all-ins (hand 25 in Pav's bust: folded pair+OESD+FD to A-high bluff)
 - Mechanical fix: `effective_owed = min(owed, stack)`. Requires full Optuna re-tune.
-- Plan: REMEDIATION_PLAN_v75.md
+- Plan: docs/season1/REMEDIATION_PLAN_v75.md
 
 ## [DEFERRED to 7.5] Mode A — over-aggression in c-bet/barrel
 
@@ -67,7 +67,7 @@ the `Config` defaults and strip `import os` for the final submission.
 
 - tests/test_pav_bust_regression.py::test_hand_18 is MC-flaky (equity ~ required_eq threshold)
 - tests/test_pav_bust_regression.py::test_hand_20 uses board cards that don't match the
-  real hand 20 from pav_skantbot_7_bust.txt (real board was 8h 2c Jd | 2h, not 2s Js Qs | 3c).
+  real hand 20 from archive/season1/scripts/pav_skantbot_7_bust.txt (real board was 8h 2c Jd | 2h, not 2s Js Qs | 3c).
   The bot folds in both, but for different reasons. Fix in 7.5 cycle.
 
 ## [DEFERRED to 7.6] Stage B pot-odds fix is incomplete — caused hand-38 regression in 7.5
@@ -82,8 +82,8 @@ the `Config` defaults and strip `import os` for the final submission.
 - Correct fix: cap `pot` to the callable amount (raw pot minus opp's uncallable
   excess). Re-tuning the equity thresholds against the corrected formula likely
   needs a fresh Optuna sweep.
-- 7.5 did NOT ship. `v7.4-stable` remains the submission. See STAGE_EF_FINDINGS.md.
-- REMEDIATION_PLAN_v75.md's claim "Stage B doesn't change hand 38" is false.
+- 7.5 did NOT ship. `v7.4-stable` remains the submission. See docs/season1/STAGE_EF_FINDINGS.md.
+- docs/season1/REMEDIATION_PLAN_v75.md's claim "Stage B doesn't change hand 38" is false.
 
 ## [BUG — test infra] hand-38 regression-test assertions are corrupted
 
@@ -118,7 +118,7 @@ structural leaks plus a nondeterminism bug found during verification:
 
 hand 38 now folds for sound reasons (correct pot-odds vs a correctly-narrowed
 range), not 7.4's bug-cancellation. All exit criteria met; heldout +183/match
-vs 7.4; +875/+1500 vs the adversarial bots. See STAGE_EF_FINDINGS.md. **7.6 is
+vs 7.4; +875/+1500 vs the adversarial bots. See docs/season1/STAGE_EF_FINDINGS.md. **7.6 is
 the ship candidate.** The corrupted hand-38 test assertions (above) were fixed
 in 7.6 Stage 0.
 

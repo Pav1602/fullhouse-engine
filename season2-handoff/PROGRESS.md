@@ -426,3 +426,5 @@ Short dated lines. Detail is in `EXPERIMENTS.md` (entries dated 2026-12-20, even
 - The range fix alone passed its full-match test (combined +15.99 [+4.69, +28.49]).
 - Reading 26 (leagues and exploiters) adopted as method; red team round 2 started against the crossed build, with the reading that can kill E109 fixed beforehand.
 
+- Consolidation: last season's 369 one-off scripts, outputs and notes left the repository root for `archive/season1/scripts/` and `docs/season1/` (65 tracked files as renames; the 304 untracked ones moved locally and stay out of git). The root now shows only the living parts. Root tests: 100 passed after the move.
+- Last season's 7.9-to-7.13 changes re-tested inside this season's base (`results/experiments/retro/v79base/`, local): 9 of 10 are still alive; the two changes of one kind are worth keeping (reverting them costs up to 64 BB/100 combined); of the seven of the other kind one is better in its 7.9 form by the replay reading and goes to a full-match test only if our own code stays the base.

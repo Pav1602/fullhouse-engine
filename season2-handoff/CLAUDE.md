@@ -41,7 +41,7 @@ Writing code is fast for agents. The slow part is running enough hands to trust 
 - `docs/season2/research.md`: literature and field intelligence, with sources
 - `docs/season2/notes/`: the raw research notes behind `research.md`
 
-The older planning files in the repo root (`Tournament analysis.md`, `PLAN_*`, `V8*`, `REMEDIATION_*`) are history. Their lessons are summarised in `repo-audit.md`. Their format facts are stale (200 hands, 256 MB, 32 finalists).
+The older planning files in `docs/season1/` (`Tournament analysis.md`, `PLAN_*`, `V8*`, `REMEDIATION_*`) are history. Their lessons are summarised in `repo-audit.md`. Their format facts are stale (200 hands, 256 MB, 32 finalists).
 
 ## Ground truth
 

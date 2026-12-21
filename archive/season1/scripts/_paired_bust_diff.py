@@ -30,7 +30,7 @@ N_HANDS = 200
 LOSS_THRESHOLD = 2000
 HERO_ID = "hero"   # same id for both bots so opps see identical opponents
 
-ba_spec = importlib.util.spec_from_file_location("_ba", "_bust_analyze.py")
+ba_spec = importlib.util.spec_from_file_location("_ba", "archive/season1/scripts/_bust_analyze.py")
 ba = importlib.util.module_from_spec(ba_spec); ba_spec.loader.exec_module(ba)
 
 

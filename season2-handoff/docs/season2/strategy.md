@@ -46,7 +46,7 @@ Tags used below. **[checked]** means I read the code or the source myself. **[re
 3. **We were passive in a field that folds.** See 1.3.
 4. **We judged changes against the wrong crowd.** Our held-out pool was mostly loose callers and maniacs (median VPIP 0.656). The real field was tight. One finalist published statistics on 74 real bots [checked: I opened the file]: mean VPIP 0.254, PFR 0.144, folding on 61% of actions and calling on 13%. Of the 62 bots with enough data, 43 sit in the two tightest groups and only 3 are calling stations. Our training pool (median VPIP 0.187) was the realistic one, so some changes may have been thrown out for failing against opponents that barely existed.
 5. **We never used the hand histories.** Every finalist write-up that explains an improvement credits reading the released logs.
-6. **Sweeps overfit.** 60 parameters and 1,110 trials produced a "best" trial that lost 10,038 chips on held-out opponents (`V80b_POSTMORTEM.md`).
+6. **Sweeps overfit.** 60 parameters and 1,110 trials produced a "best" trial that lost 10,038 chips on held-out opponents (`docs/season1/V80b_POSTMORTEM.md`).
 7. **Two exposures.** The fork is public, with skantbot8 and all our notes in it. And skantbot8 seeds its random choices from the hand ID and its seat (`bot.py:607-614`), both of which opponents can see, so anyone holding the code can predict its "random" decisions. [checked]
 
 ## 4. The field

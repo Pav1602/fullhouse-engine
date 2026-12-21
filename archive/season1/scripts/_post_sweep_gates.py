@@ -94,19 +94,19 @@ print("PASS")
 
     # ---- Gate D + E: paired-diff vs 7.13 on V81 pools (n_seeds=40 per §8.4) ----
     run("Gate D: skantbot8.1 vs 7.13 on TRAIN_EXPANDED_V81 (n=40)",
-        [".venv/bin/python", "_paired_diff_skb8_vs_713.py",
+        [".venv/bin/python", "archive/season1/scripts/_paired_diff_skb8_vs_713.py",
          "train_v81", "40", "20", "bots/skantbot7.13/bot.py",
          "bots/skantbot8.1/bot.py"],
         f"{RESULTS}/gate_D_skb81_vs_713_train_v81.log")
     run("Gate E: skantbot8.1 vs 7.13 on UNSEEN_VALIDATION_V81 (n=40)",
-        [".venv/bin/python", "_paired_diff_skb8_vs_713.py",
+        [".venv/bin/python", "archive/season1/scripts/_paired_diff_skb8_vs_713.py",
          "heldout_v81", "40", "20", "bots/skantbot7.13/bot.py",
          "bots/skantbot8.1/bot.py"],
         f"{RESULTS}/gate_E_skb81_vs_713_heldout_v81.log")
 
     # Also vs skantbot8 (does sweep actually improve over manual default?)
     run("Bonus: skantbot8.1 vs skantbot8 on HELDOUT_V81 (n=40)",
-        [".venv/bin/python", "_paired_diff_skb8_vs_713.py",
+        [".venv/bin/python", "archive/season1/scripts/_paired_diff_skb8_vs_713.py",
          "heldout_v81", "40", "20", "bots/skantbot8/bot.py",
          "bots/skantbot8.1/bot.py"],
         f"{RESULTS}/bonus_skb81_vs_skb8_heldout_v81.log")
@@ -141,11 +141,11 @@ print("PASS: no >500 chip regression vs maniac/super_nit")
 
     # Gate C bust survey is SLOW (~15 min). Run last in sequence.
     run("Gate C-part1: skantbot8.1 bust survey heldout_v81 (n=100)",
-        [".venv/bin/python", "_bust_survey_param.py", "skantbot8.1",
+        [".venv/bin/python", "archive/season1/scripts/_bust_survey_param.py", "skantbot8.1",
          "bots/skantbot8.1/bot.py", "heldout_v81", "100"],
         f"{RESULTS}/gate_C_skb81_bust_survey.log")
     run("Gate C-part2: bust class comparison vs 7.13 baseline",
-        [".venv/bin/python", "_gate_C_bust_compare.py",
+        [".venv/bin/python", "archive/season1/scripts/_gate_C_bust_compare.py",
          "harness/results/bust_survey_skantbot7.13_heldout_v81_n100.json",
          "harness/results/bust_survey_skantbot8.1_heldout_v81_n100.json"],
         f"{RESULTS}/gate_C_skb81_compare.log")

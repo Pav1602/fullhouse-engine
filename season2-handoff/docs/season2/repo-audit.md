@@ -56,21 +56,21 @@ Unknowns are flagged UNKNOWN. Nothing in either checkout was modified or run.
 - Weaknesses: (1) opponent model possibly dead in production; (2) equity vs ranges is hand-class based, single-villain approximation multiway; (3) predictable/passive: no bluff raises or check-raises, easy to exploit by aggression; (4) pure-frequency charts, tightness multipliers only; (5) opp_profile = first non-folded player, not the aggressor; (6) was_pf_aggressor from last raise anywhere in log; (7) match_delta approximation; (8) position label shrinks with busted players; (9) time check does not bound compute; (10) tuned on LLM tight-folder pool that is a guess at the real field.
 
 ## G. Recorded lessons by file
-- Tournament analysis.md: pre-event planning chat only (28 Apr, stale assumptions 200 hands/32 finalists/256 MB); advice unverified: exploit not GTO, CRN seat swap, held-out opponents, Bayesian stats, patch window is only cross-match learning, SIGALRM Windows issue.
+- docs/season1/Tournament analysis.md: pre-event planning chat only (28 Apr, stale assumptions 200 hands/32 finalists/256 MB); advice unverified: exploit not GTO, CRN seat swap, held-out opponents, Bayesian stats, patch window is only cross-match learning, SIGALRM Windows issue.
 - BOT_BUGS.md: os import rejected by validator; uncapped owed in pot odds; Mode A over-aggressive cbet/barrel caused 7 of 12 bust hands; stage-B fix regressed hand 38; nondeterministic equity RNG.
-- STAGE_EF_FINDINGS.md: pot odds not the real bug, range/equity model is; unseeded MC RNG made CRN ~30% effective; CRN self-compare passes via fast path so tests nothing.
-- STAGE1_DIAGNOSIS_v77.md / TRACE_2A*/2B: 7.6 beat 22/23 pool bots HU, lost only to min_raiser (-2493 +/- 461); range model wrongly equated raises with strength; raise-freq stat redefined as true re-raise freq; Phase 2b stripped (never fired); bot raises facing a bet only 1.9%.
-- PLAN_7.8_parser_fix.md: silent range-parser bug dropped most hyphenated chart entries (HU_BB_CALL 17/19), bot folded most BB defends; fixing gave about +1280 per opp per match in 6-max.
-- PLAN_7.9_sweep.md, SWEEP_V80b_MORNING_CHECKLIST.md: NSGA-II / Optuna sweeps on AWS spot (c7i.48xlarge ~1.84 USD/hr).
+- docs/season1/STAGE_EF_FINDINGS.md: pot odds not the real bug, range/equity model is; unseeded MC RNG made CRN ~30% effective; CRN self-compare passes via fast path so tests nothing.
+- docs/season1/STAGE1_DIAGNOSIS_v77.md / TRACE_2A*/2B: 7.6 beat 22/23 pool bots HU, lost only to min_raiser (-2493 +/- 461); range model wrongly equated raises with strength; raise-freq stat redefined as true re-raise freq; Phase 2b stripped (never fired); bot raises facing a bet only 1.9%.
+- docs/season1/PLAN_7.8_parser_fix.md: silent range-parser bug dropped most hyphenated chart entries (HU_BB_CALL 17/19), bot folded most BB defends; fixing gave about +1280 per opp per match in 6-max.
+- docs/season1/PLAN_7.9_sweep.md, docs/season1/SWEEP_V80b_MORNING_CHECKLIST.md: NSGA-II / Optuna sweeps on AWS spot (c7i.48xlarge ~1.84 USD/hr).
 - REMEDIATION_7.10-7.12: preflop action log boundary bug, BB defender path, narrow_range collapse, missing combo-level ranges; an LLM claim that 7.12 closed bust-195 was falsified.
-- V80b_POSTMORTEM.md: 60-param sweep (1110 trials) overfit train (trial 189 lost +10038 on heldout); 1D sweeps flat; train pool (tight LLM folders) vs heldout (stations/maniacs) structurally different; ship 7.13.
+- docs/season1/V80b_POSTMORTEM.md: 60-param sweep (1110 trials) overfit train (trial 189 lost +10038 on heldout); 1D sweeps flat; train pool (tight LLM folders) vs heldout (stations/maniacs) structurally different; ship 7.13.
 - V81 plan and step notes: relative bet-size signal kept (+19 chips/opp heldout); per-opponent narrowing REJECTED (AF mislabels tight LLM bots as maniacs); sweep 8.1 rejected; ship skantbot8 (03c3db6, tag v81-step1-bet-sizing); pool VPIP median train 0.187 vs heldout 0.656; trace tables and paper hands before changes.
-- bot_logging_NOTES.md: opt-in JSONL logging via SKANT_LOG_PATH in dev bots only. CONTRIBUTING/README (fork): stale copies of official.
+- docs/season1/bot_logging_NOTES.md: opt-in JSONL logging via SKANT_LOG_PATH in dev bots only. CONTRIBUTING/README (fork): stale copies of official.
 
 ## H. Harness
 - Pool (harness/opponents/registry.py), 32 bots: 4 reference (aggressor, mathematician, ref_bot_2, shark), 16 archetypes (all_in_monkey, calling_station, cbet_punisher, donk_bot, fit_or_fold, limp_machine, loose_passive, maniac_aggro, min_raiser, minbet_bot, overbet_bot, push_fold, sticky_trap, super_nit, tag_value, uniform_random), 12 LLM-written (chatgpt-2/7/12, claude-4/9, deepseek-5/10, gemini-1/6/11, grok-3/8). Pool guessed from README prompts; real field behaviour UNKNOWN.
 - Splits: TRAIN_EXPANDED 23 / UNSEEN 7; V81 rebalance 22 / 8.
 - Matches: match_runner.py in-process, default 200 hands, 10 tables, modes 6max and hu. CRN: deck seed = seed*1000003+hand_num; 1 test bot + 5 opps sampled by Random(f"{seed}_{t}"); random seat S; swap run at (S+3)%6; paired_diff = A-B; A==B fast path forces 0.0 (l.346, 411).
-- Throughput: ~2300 matches x 200 hands in ~52 s on 16 workers (trial_106_baseline.log); ~33 s/trial on c7i.48xlarge; 530-540 s/trial locally (PLAN_7.9).
+- Throughput: ~2300 matches x 200 hands in ~52 s on 16 workers (archive/season1/scripts/trial_106_baseline.log); ~33 s/trial on c7i.48xlarge; 530-540 s/trial locally (PLAN_7.9).
 - Results in harness/results: Optuna .db (~138 MB), bust_survey_*.json, gate/pool_signature JSONs, trial_*.log.
 - REAL June 2026 competition hand histories or logs: NONE in either repo (searched JSON/db/log).
