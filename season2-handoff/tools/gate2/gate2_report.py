@@ -7,6 +7,8 @@ from pathlib import Path
 S2 = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(S2))
 from tools.gate2 import lib                                                  # noqa: E402
+sys.path.insert(0, str(S2.parent))
+from harness.stats import bootstrap_ci, stratified_bootstrap_ci               # noqa: E402
 
 RUNS = S2 / "results/runs"
 REF = lib.REF.name
@@ -33,30 +35,12 @@ def val(r):
 
 
 def boot(v, B=4000):
-    v = list(v)
-    if not v:
-        return float("nan"), float("nan"), float("nan")
-    m = statistics.fmean(v)
-    if len(v) < 2:
-        return m, float("nan"), float("nan")
-    rng = random.Random(SEED)
-    n = len(v)
-    ms = sorted(statistics.fmean(v[rng.randrange(n)] for _ in range(n)) for _ in range(B))
-    return m, ms[int(0.025 * B)], ms[int(0.975 * B) - 1]
+    return bootstrap_ci(list(v), n_boot=B, seed=SEED)                        # harness/stats.py (was a local copy; equal output, see results/experiments/consolidate/FOLDS.md)
 
 
 def boot_overall(fams, B=4000):
     """fams: name -> list of seed values.  Overall = mean of family means; seeds resampled within each family."""
-    fams = {k: v for k, v in fams.items() if v}
-    if not fams:
-        return float("nan"), float("nan"), float("nan")
-    rng = random.Random(SEED)
-    pt = statistics.fmean(statistics.fmean(v) for v in fams.values())
-    ms = []
-    for _ in range(B):
-        ms.append(statistics.fmean(statistics.fmean(v[rng.randrange(len(v))] for _ in range(len(v))) for v in fams.values()))
-    ms.sort()
-    return pt, ms[int(0.025 * B)], ms[int(0.975 * B) - 1]
+    return stratified_bootstrap_ci(fams, n_boot=B, seed=SEED)
 
 
 def paired(rc, rr, seats=6):

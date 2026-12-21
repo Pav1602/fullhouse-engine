@@ -48,17 +48,11 @@ def build_specs(hero, scenarios, seeds, hands, engine="2026"):
 
 
 def boot(vals, n_boot=4000, seed=12345):
-    """mean and 95% percentile bootstrap interval of a list of cluster values"""
-    vals = list(vals)
-    if not vals:
-        return (float("nan"),) * 3
-    m = statistics.fmean(vals)
-    if len(vals) < 2:
-        return m, float("nan"), float("nan")
-    rng = random.Random(seed)
-    n = len(vals)
-    means = sorted(statistics.fmean([vals[rng.randrange(n)] for _ in range(n)]) for _ in range(n_boot))
-    return m, means[int(0.025 * n_boot)], means[int(0.975 * n_boot) - 1]
+    """mean and 95% percentile bootstrap interval of a list of cluster values (harness/stats.py)"""
+    import sys, pathlib
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))      # ROOT holds harness/
+    from harness.stats import bootstrap_ci
+    return bootstrap_ci(list(vals), n_boot=n_boot, seed=seed)
 
 
 def boot_ratio(pairs, n_boot=4000, seed=12345):

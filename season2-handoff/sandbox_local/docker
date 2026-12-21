@@ -4,6 +4,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PATH="$HERE/bin:/home/linuxbrew/.linuxbrew/bin:$PATH"
 export CONTAINERS_STORAGE_CONF="$HERE/conf/storage.conf"
+export CONTAINERS_CONF="$HERE/conf/containers.conf"
 [ -n "$FH_DOCKER_LOG" ] && echo "docker $*" >> "$FH_DOCKER_LOG"
 args=(); skip=0
 for a in "$@"; do

@@ -32,12 +32,10 @@ def load_run(rid):
         p = os.path.join(S2, "results", "gate1", "backup", rid + ".jsonl")     # house/ghost runs are also copied here after every batch (results/runs/g1_* was deleted once by another job)
         if not os.path.exists(p):
             return None
+    sys.path.insert(0, S2)
+    from bench.runs import read_records
     ok, seen = {}, set()
-    for line in open(p):
-        line = line.strip()
-        if not line:
-            continue
-        r = json.loads(line)
+    for r in read_records(p):
         seen.add(r["key"])
         if r["status"] == "ok":
             ok[r["key"]] = r

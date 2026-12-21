@@ -186,7 +186,8 @@ def _pool_worker():
     from .seedshim import base_seed, make_generic_shim
 
     label = os.environ["BENCH_POOL_LABEL"]
-    pool = ContainerPool(label)
+    pool = ContainerPool(label)           # token, owner record and arm come from BENCH_POOL_TOKEN / _OWNER / _ARM (set by run_specs)
+    pool.install_exit_cleanup()           # containers are removed on normal exit, exceptions and SIGTERM
     shim_dir = make_generic_shim(Path(os.environ["BENCH_POOL_SHIM"]))
     ctx = {}
 
@@ -341,7 +342,7 @@ class _PoolSlot:
             _kill_group(self.proc)
             self.proc = None
         from .pool import remove_by_label
-        remove_by_label(self.label)
+        remove_by_label(self.label, token=self.env.get("BENCH_POOL_TOKEN"))      # only this run's containers of this label
 
     def close(self):
         if self.proc is not None:
@@ -411,8 +412,15 @@ def run_specs(specs, run_id=None, workers=None, mode=None, timeout_s=1800.0, res
     slots = []
     if mode == "docker-pool":
         import queue
+        from . import pool as _pool
         penv = {**os.environ, "PYTHONHASHSEED": "0", "PYTHONPATH": str(S2_ROOT),
-                "PATH": str(S2_ROOT / "bench" / "container") + os.pathsep + os.environ["PATH"]}
+                "PATH": str(S2_ROOT / "bench" / "container") + os.pathsep + os.environ["PATH"],
+                "BENCH_POOL_TOKEN": _pool.new_token(), "BENCH_POOL_OWNER": _pool.owner_record(),
+                "BENCH_POOL_ARM": os.environ.get("BENCH_ARM") or run_id}
+        try:
+            _pool.reap_orphans()
+        except Exception as e:
+            print("pool: reap failed: %r" % (e,), file=sys.stderr, flush=True)
         free = queue.Queue()
         for i in range(workers):
             sl = _PoolSlot("%s_w%d" % (run_id, i), run_dir, penv)
@@ -445,12 +453,24 @@ def run_specs(specs, run_id=None, workers=None, mode=None, timeout_s=1800.0, res
                 print("[%d/%d] %s %s %.1fs" % (counter[0], len(specs), rec["spec"]["match_id"], rec["status"], rec["wall_s"]),
                       file=sys.stderr, flush=True)
 
-    with ThreadPoolExecutor(max_workers=workers) as ex:
+    _old, ok = {}, False
+    if slots and threading.current_thread() is threading.main_thread():
+        for sg in (signal.SIGTERM, signal.SIGHUP):
+            if signal.getsignal(sg) == signal.SIG_DFL:
+                from .pool import _exit_on_signal
+                _old[sg] = signal.signal(sg, _exit_on_signal)
+    ex = ThreadPoolExecutor(max_workers=workers)
+    try:
         futs = [ex.submit(task, i, s) for i, s in enumerate(specs)]
         for f in futs:
             f.result()
-    for sl in slots:
-        sl.close()
+        ok = True
+    finally:
+        ex.shutdown(wait=ok, cancel_futures=not ok)
+        for sl in slots:             # also on an exception or SIGTERM: stop the workers and remove this run's containers
+            sl.close() if ok else sl.kill()
+        for sg, h in _old.items():
+            signal.signal(sg, h)
     wall = time.time() - t_start
     recs = [results[i] for i in range(len(specs))]
     hands = sum(r.get("n_hands_played", 0) for r in recs if r["key"] not in done)

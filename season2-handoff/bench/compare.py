@@ -46,16 +46,10 @@ def build_specs(a, b, tables, seeds, hands, shim=True, engine="2026", stable_dec
 
 
 def bootstrap_ci(vals, n_boot=10000, seed=12345, alpha=0.05):
-    vals = list(vals)
-    if len(vals) < 2:
-        m = statistics.fmean(vals) if vals else float("nan")
-        return m, float("nan"), float("nan")
-    rng = random.Random(seed)
-    n = len(vals)
-    means = sorted(statistics.fmean(vals[rng.randrange(n)] for _ in range(n)) for _ in range(n_boot))
-    lo = means[int(alpha / 2 * n_boot)]
-    hi = means[int((1 - alpha / 2) * n_boot) - 1]
-    return statistics.fmean(vals), lo, hi
+    import sys, pathlib
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))      # ROOT holds harness/
+    from harness.stats import bootstrap_ci as _bc       # harness/stats.py (ROOT); identical draws and index rule
+    return _bc(list(vals), n_boot=n_boot, seed=seed, alpha=alpha)
 
 
 def analyse(recs, hands):

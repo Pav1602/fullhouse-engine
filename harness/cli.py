@@ -136,7 +136,21 @@ def cmd_compare_official(args: argparse.Namespace) -> None:
         print(f"Results saved to {args.output}")
 
 
+def _seeds_arg(v):
+    """--seeds: a count (legacy, official) or, for --protocol ab, a range such as 14501-14524 or weak=14501-14524,strong=14401-14416."""
+    return int(v) if v.isdigit() else v
+
+
 def cmd_compare(args: argparse.Namespace) -> None:
+    if args.protocol == "ab":
+        from pathlib import Path as _P
+        sys.path.append(str(_P(__file__).parent.parent / "season2-handoff"))
+        from bench import ab
+        return ab.cli_main(args)
+    if args.hands is None:
+        args.hands = 200
+    if not isinstance(args.seeds, int) or args.bot_a is None or args.bot_b is None:
+        sys.exit("REFUSED: a seed range and --report-only need --protocol ab; the other protocols take two bots and a seed count.")
     if args.protocol == "official":
         return cmd_compare_official(args)
     from harness.match_runner import compare
@@ -207,22 +221,25 @@ def main() -> None:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p = sub.add_parser("compare", help="Compare two bots against an opponent pool")
-    p.add_argument("bot_a", help="Path to bot_a's bot.py")
-    p.add_argument("bot_b", help="Path to bot_b's bot.py")
+    sys.path.append(str(Path(__file__).parent.parent / "season2-handoff"))
+    from bench import ab
+    p = sub.add_parser("compare", help="Compare two bots against an opponent pool", epilog=ab.USAGE, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("bot_a", nargs="?", help="Path to bot_a's bot.py")
+    p.add_argument("bot_b", nargs="?", help="Path to bot_b's bot.py")
+    ab.add_arguments(p)
     p.add_argument("--opponents", default=None,
                    help="JSON file {bot_id: path}. Default: full training pool.")
-    p.add_argument("--seeds",   type=int, default=100)
+    p.add_argument("--seeds",   type=_seeds_arg, default=100)
     p.add_argument("--seed-start", type=int, default=1, help="official: first engine seed; seeds are K..K+N-1")
     p.add_argument("--pool", default=None, choices=["develop", "validate", "sealed"],
                    help="legacy: season 2 split of our own bots instead of the training pool (validate/sealed need --i-know-this-is-a-gate)")
     p.add_argument("--workers", type=int, default=8)
-    p.add_argument("--hands",   type=int, default=200)
+    p.add_argument("--hands",   type=int, default=None, help="matches' hands (default 200; 400 for --protocol ab)")
     p.add_argument("--mode", default="6max", choices=["hu", "6max"])
     p.add_argument("--n-tables", type=int, default=10)
     p.add_argument("--output",  default=None)
-    p.add_argument("--protocol", default="legacy", choices=["legacy", "official"],
-                   help="legacy (default) or official (season 2 bench; see module docstring)")
+    p.add_argument("--protocol", default="legacy", choices=["legacy", "official", "ab"],
+                   help="legacy (default), official (season 2 bench; see module docstring) or ab (the standard A/B experiment, season2-handoff/bench/ab.py; see the usage block at the end of --help)")
     p.add_argument("--table", nargs=5, metavar="BOT", default=None, help="official: five opponent bot folders / bot.py paths")
     p.add_argument("--scenario", default=None, help="official: scenario name from season2-handoff/pool/scenarios/*.json")
     p.add_argument("--scenario-file", default=None, help="official: restrict the scenario search to this file")

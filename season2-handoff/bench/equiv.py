@@ -14,6 +14,7 @@ from pathlib import Path
 
 from . import S2_ROOT
 from .runner import MatchSpec, run_specs, dedupe_ids, RUNS_ROOT
+from .runs import read_records
 from .scenarios import load_registry, split_of
 
 
@@ -36,7 +37,7 @@ def make_specs(n, hands):
 
 
 def diff(a, b):
-    load = lambda rid: {json.loads(l)["spec"]["match_id"]: json.loads(l) for l in (RUNS_ROOT / rid / "matches.jsonl").read_text().splitlines()}
+    load = lambda rid: {r["spec"]["match_id"]: r for r in read_records(RUNS_ROOT / rid)}
     A, B = load(a), load(b)
     ident, diffs = 0, []
     for mid in sorted(set(A) | set(B)):
