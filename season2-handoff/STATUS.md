@@ -1,62 +1,60 @@
 # Status
 
-Updated 20 December 2026, 23:20. Paths are relative to `season2-handoff/`. Figures are big blinds won per 100 hands (BB/100) unless stated, with 95% intervals. Notes marked local are not in the public repository. "Strong" means two rival bots our own sub-agents wrote in about twenty minutes each.
+Updated 21 December 2026, 03:10. Paths are relative to `season2-handoff/`. Figures are big blinds won per 100 hands (BB/100) unless stated, with 95% intervals. Notes marked local are not in the public repository. "Strong" means two rival bots our own sub-agents wrote in about twenty minutes each. "Went broke" means the bot lost its whole stack in that match.
 
 ## Bottom line
 
-**(a) skantbot2 v1 is named: it is the build `ev11`** (sha256 `3e6e8de231de4b12`, 9,460 lines). It passed the final test against the earlier release candidate `ev8u` at 23:03. To play it: `.venv/bin/python tools/play.py` (`docs/season2/PLAY.md`).
+**(a) skantbot2 v1 is unchanged: the build `ev11`** (sha256 `3e6e8de231de4b12`, 9,460 lines; final test passed 20 December 23:03). To play it: `.venv/bin/python tools/play.py` (`docs/season2/PLAY.md`).
 
-| Final test, `ev11` minus `ev8u` | Difference | Bar |
+**(b) The base of v2 is decided: the crossed build**, in which our code plays one part of the hand and strong bot 2's code the rest. As one uploadable file it is `ev12a` (sha256 `b8e47c408e856c89`, 9,476 lines; `results/experiments/base2/BASE2.md`, local). Crossed build minus v1, same decks:
+
+| Where | Result | Source |
 |---|---|---|
-| Weak and real fields (house 1,680 matches, stand-ins 576, real season 1 bots 432) | +2.3 [+0.8, +3.8] | pass |
-| Validation rivals (288) | +0.7 [-3.6, +5.0] | pass |
-| Held-back generated rivals (720) | +0.7 [-2.5, +4.0] | pass |
-| Weighted total | +1.9 [+0.5, +3.4] | pass |
-| Other formats (720) / endgame (480) | +3.3 [+1.4, +5.3] / +7.1 [+3.7, +10.5] | pass |
-| Safety, 1,440 container matches | 0 errors or time-outs; slowest decision 0.875 s; memory 59 MB; 0 hands with the second bot switched off | pass, see below |
+| Real season 1 bots, container, 5 line-ups | +0.35 [-8.4, +8.8]; the three real-entrant line-ups alone -5.2 [-13.4, +2.8] | 768 matches, seeds 5901-5916 |
+| Census fields (stand-ins), real and top-64 proportions | +1.5 [-6.5, +9.9] and +1.2 [-14.3, +15.3] | seeds 6201-6320 |
+| Strong six-player tables | +6.9 [+2.1, +11.7] | four-entry study |
+| Heads-up, 12 closest catalogue types | lost 172 of 840 matches against 283 | seeds 5601-5606, 5671-5699 |
+| Heads-up, red team round 1 (aimed at v1) | went broke in 33, 22, 29 of 60 against 51, 27, 29 | seeds 6951-6980 |
+| Heads-up, red team round 2 (aimed at the crossed build) | went broke in 60 and 44 of 80 against 65 of 80 and 65 of 77 | seeds 12801-12840 |
+| Safety in the container | 0 errors or time-outs, slowest decision 202 ms, memory 67 MB | same 768 matches |
 
-Re-run: `python results/gate3/analyze.py results/gate3/ev11 --weights results/gate3/weights_gate.json` (4,896 pairs, 0 dropped; report in `results/gate3/ev11/report.md`, local). The gain is small: v1 is a slightly better `ev8u`. Worst table: one of the eight validation-rival tables, -7.4 [-14.3, -0.8] on 6 seeds. Two bars rest on readings written after safety and firing counts were seen and before any chip result (`docs/season2/gate3-plan.md`, local, lines 22-23): the script marks the safety row FAIL because the bot sent `call` with nothing owed 32 times (`ev8u`: 31), which the engine plays as a check (`engine/game.py:398-399`), never a fold; and one of the three parts of the new rule did not fire against the house bots (the rule as a whole changed 3.6 decisions per match). The next build sends `check`.
+It is level with v1 on weak and real fields within noise, ahead at strong tables and sounder heads-up, and the calculation that two seasons of patches did not repair is about 700 lines in it against about 9,000 in our own code. Cautions: it goes broke more often than v1 on the real-entrant line-ups (112 of 384 matches against 95), and the pass on the real field rests on the reference-bot line-up. Fallback, with its trigger: our own code with the range fix (which passed its full-match test tonight, combined +16.0 [+4.7, +28.5]), if after the next build the candidate is still below v1 on the real-entrant line-ups with its interval wholly below -3.
 
-**(b) v1 is a six-player farming bot with known holes, and the opponent pool did not cover enough kinds of play to show them.** Three findings from this evening, details local:
-- An agent playing by hand found in 25 hands a hole that thousands of bot matches had missed, because no opponent in the day-to-day tables plays that way (`results/experiments/retro/playsession/SESSION.md`).
-- Two red-team bots, written in about 12 minutes each with match access only, reported large heads-up wins over both builds on their own seeds. My re-run on 40 fresh seeds (6901-6940, both seat orders) shows a smaller edge: `ev11` went broke in 48 of 80 matches against one and 43 of 80 against the other (`results/experiments/pool2/redteam/R3_check/`). At six-player tables both red-team bots went broke in 9 of 12 matches and v1 won.
-- v1 cannot win a field that holds a handful of strong bots: first place 0.2% of the time in a stand-in tournament with 10% strong, against 17.7% for strong bot 2 (`results/experiments/exchange/rounds/rounds.md`).
+**(c) Every build we have is beaten heads-up by bots written to beat it, and at strong six-player tables we go broke in about 90% of matches.** Simple purpose-written bots (122 to 600 lines, authors with match access only) break the crossed build in 55% to 75% of heads-up matches and v1 in over 80%. A best-response probe (`tools/lbr.py`, local) puts v1 well above the other builds it measured. The stored six-player matches show the loss at strong tables is spread over every table size, not concentrated in the two-player ending (`results/experiments/pool2/shorthanded/SHORT.md`, local). The repair is one module for one decision, specified from reading 27, which tables eighteen earlier attempts at the same calculation across two seasons (idea E111; details local).
 
-**(c) The pool is being rebuilt around coverage of behaviour, not head count.** It held 287 bots (233 for development), but day-to-day work seated a handful of our own stand-ins, coverage was measured by frequencies only (no bet sizes, no lines across streets), and nothing was written to beat our bot. Started at 22:55, all running unless marked:
-- A coverage map of every development opponent on about 30 behaviours, with the empty cells listed (`results/experiments/pool2/coverage/`).
-- Reading 25, done: 54 behaviour types from public bots, other contests, language-model play and human play, each with a rule that can be scripted (`docs/season2/notes/reading-25-field-behaviours.md`, local). No season 2 rules or kit yet.
-- The 54 types as runnable opponents, two variants each (one to develop on, one held back), each proved to show its habit, then our bot marked against all of them (`results/experiments/pool2/catalogue/`).
-- A habit grid: about 240 combinations of simple habits against our bot, the worst 25 confirmed (`results/experiments/pool2/habits/`).
-- Five red-team authors (two sealed, numbers only) and six AI play sessions in set styles (`results/experiments/pool2/redteam*/`, `play/`).
-- A best-response probe: how much a competent opponent can take from the bot, with no need for the right opponent in the pool (idea E76, queued since the first week; `tools/lbr.py` when it lands).
+**(d) The opponent pool is now measured by behaviour.**
+- What was wrong: 134 opponents had ever been seated in day-to-day work, none of the 233 third-party development bots among them; the four tables most decisions were judged on hold 6 distinct bots; ten behaviour types were held by 0 to 4 bots (`results/experiments/pool2/coverage/COVERAGE.md`, local).
+- The real field: a census of last season's real match records (52,383 hands, 158 bots; aggregate only for validation and sealed bots; logged in `SEALED_LOG.md`) found 36% of the field [28, 44] with no pool bot near it, and one style group that is 13% of the field and 41% of the identified top 64.
+- Built since 22:55 on 20 December: 106 catalogue opponents for 53 behaviour types; 52 stand-ins for the 13 clusters of the real field (coverage tables only: they copy how a cluster bets, not how well, and our builds earn about +70 on them); 234 habit-grid bots; 9 red-team bots in two rounds (3 sealed; 2 still being written); five AI play sessions. Half of every set is held back for the v2 test.
+- What still stands for strength: our model-written rivals sit in the clusters that dominate the identified top 64, so the two strong tables remain the yardstick.
 
-**(d) Closed this evening by readings fixed beforehand:** correcting a wrong belief about seat order (wrong on a fifth of decisions at six-player tables, but the fix alone moved +0.33 [-0.29, +0.90]; `results/experiments/retro/position/POSITION.md`, local); learning how opponents answer our own bets; valuing the hands still to play when the stack is at risk. One fix passed its replay test and is in a full-match test now (E100, combined +11.8 [+3.7, +20.7] by replay; `results/experiments/revive_profile/REVIVE.md`, local).
+**(e) Closed tonight by readings fixed beforehand:** one change at the shared calculation in our own code (helped against one red-team bot, cost against another; E108); a prior over the real field's clusters (predicts real bots' later actions slightly worse than plain counts; E113); strong bot 2 whole as a base (-24.6 and -38.4 on the census fields).
 
-**(e) Tooling builds on last season's.** One human seat, one statistics module (`harness/stats.py`), one reply judge (`harness/judge.py`); last season's commands run the real protocol and this season's pools (`harness.cli compare --protocol official --pool develop --seed-start K`); old play scripts and the duplicate queue folder retired. In hand: one validator, one builder. Prepared, not yet run: moving 369 finished one-off scripts and outputs out of the repository root (`../archive_plan/`, local).
+**(f) Tooling.** The repository root holds only living parts: last season's 369 one-off scripts, outputs and notes moved to `../archive/season1/scripts/` and `../docs/season1/` (root tests 100 passed after the move). One validator, one statistics module, one reply judge, one human seat. Still to fold: the builder (done locally), the run loader, two prepared patches to the bench, the container store switch, the two habit engines, and `season2-handoff/` into the root after v2.
 
-**(f) Footprint**
+**(g) Footprint**
 
 | Item | Size | Note |
 |---|---|---|
-| The bot | 9,460 lines (lean build 8,816) | one file, about 0.4 MB |
-| Free disk | 725 GB (was 471 GB this afternoon) | |
-| Sandbox container store | 3.0 GB (was about 50 GB during the final test) | drops to about 0.45 GB when the store is switched |
-| Stored matches (`results/runs`) | 6.1 GB (was 16 GB) | 251 old runs deleted, list in `results/experiments/retro/DELETED.md` (local) |
-| Tonight's pool work | 22 MB | workers are capped at 150 to 300 MB each |
+| The bot | 9,476 lines, about 0.5 MB | one file |
+| Free disk | 716 GB | |
+| Sandbox container store | 13 GB while container runs are active | 3.0 GB at rest; about 0.45 GB once the store is switched |
+| Stored matches (`results/runs`) | 6.1 GB | |
+| Older experiment data (`results/experiments`) | 21 GB | mostly raw logs of closed studies; an inventory with a deletion list is being prepared |
+| Tonight's pool work | 0.9 GB | 0.7 GB of it is one worker's logs over its cap, told to trim |
 
 ## Verified
 
-- Final test: both arms complete, every unit at its expected count, frozen checksums unchanged (`sha256sum results/experiments/ev3/frozen/ev11/bot.py`).
-- Every flagged reply of our bot in the container matches is a `call` with nothing owed (31 and 32; counted from `results/gate3/ev11/*/records_g3_*.jsonl`).
-- Outside checks: both season 2 validators, the contract check and the banned-name scan pass on the release file; the logging twin had 0 hands switched off in 120 matches (`results/gate3/ev11/outside/outside_checks.md`, local).
-- Tests: `pytest tests/test_play.py` 5 pass; from the repository root `pytest tests/test_front_door.py tests/test_stats.py tests/test_judge.py` 63 pass.
+- `ev12a` plays identically to the wrapper build in 26 of 27 matches (6,441 requests; the one difference is the new conversion of a call with nothing owed into a check); both season 2 validators, the contract check and the banned-name scan pass (`results/experiments/base2/BASE2.md`, sections 1-2, local).
+- Red-team figures quoted above are my own re-runs on fresh seeds, not the authors' (`results/experiments/pool2/redteam2/rerun.sh`, local).
+- Tests: `pytest tests/test_play.py` 7 pass; from the repository root `pytest tests -q` 100 pass.
 
 ## Not verified
 
-- The red-team bots' own figures (their seeds; my fresh-seed re-run is smaller, and one of the two edges is within noise).
-- Whether the three kinds of hole share one cause. If they do, one fix at the shared calculation must close all three.
-- Whether 2027 entrants resemble our strong bots or our red-team bots.
-- The release file contains one `import os` (it sets thread limits before the numeric library loads). The season 2 validators accept it; last season's older validator rejects it. A twin without it exists.
+- The cause of the crossed build's deficit on the real-entrant line-ups. Likely: the new file dropped one situation of v1's rule set that fires 13.8 times a match on the real field. `ev12b` restores it; the reading is fixed in `EXPERIMENTS.md`.
+- The heads-up reading fixed for red team round 2 (two of three authors in; it was written unpaired and will be reported as written).
+- The best-response probe as an absolute figure: it does not rank a house bot as the most exploitable, which is unexplained.
+- Whether 2027 entrants resemble last season's field. No season 2 rules or kit yet.
 
 ## Waiting on Guneet
 
@@ -65,4 +63,4 @@ Re-run: `python results/gate3/analyze.py results/gate3/ev11 --weights results/ga
 
 ## Next step
 
-Read the coverage map, the habit grid, the catalogue table and the best-response probe as they land; add every bot that beats us to the development pool and keep the held-back half sealed. Write v2's test plan with a heads-up leg, a wide-field leg and a best-response row before any validation bot is seated. Then build v2 from the pieces already shown: the range fix if its full-match test holds, the part of strong bot 2 that is better everywhere, and one fix at the shared calculation for the holes.
+Read `ev12b` on the real field (32 seeds on the two worst line-ups). Write the specification of the reply module on the chosen base, trace tables first, bars fixed before runs. Write v2's test plan before any validation or held-back bot is seated: six-player weak and real fields (no worse than v1), strong tables, a heads-up leg on the held-back catalogue and sealed red-team bots, the census fields with held-back stand-ins, a best-response row, safety. Then red team round 3 against the repaired build.
