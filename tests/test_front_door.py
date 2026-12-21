@@ -186,7 +186,8 @@ def test_d_legacy_self_compare_without_shortcut(tmp_path, capsys):
         if found:
             break
     record["order_dependence_demo"] = found
-    (FIXTURES / "legacy_selfcompare_d.json").write_text(json.dumps(record, indent=1) + "\n")
+    if os.environ.get("REGENERATE_FIXTURES") == "1":      # off by default: a normal run never writes into tests/fixtures/
+        (FIXTURES / "legacy_selfcompare_d.json").write_text(json.dumps(record, indent=1) + "\n")
     with capsys.disabled():
         print("\n[test d] paired differences (copy A vs copy B of skantbot8, legacy harness):", json.dumps(diffs, indent=1))
         print("[test d] all exactly zero:", record["all_zero"])

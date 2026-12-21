@@ -18,7 +18,7 @@ The six-player table prints who sits where. Other options: `--pace 0.4` (seconds
 
 ## Keys
 `f` fold, `k` check, `c` call (or check when nothing is owed), `r 600` raise TO 600 in total (`b 600` works too),
-`a` all-in, `?` help, `q` quit. The screen shows the smallest and largest raise you may make. A bad entry is just asked again.
+`a` all-in, `?` help, `q` quit. The screen shows the smallest legal bet or raise (taken from the engine's state) and the largest. The first bet on a street after the flop reads "bets N"; any raise over a bet, and the first raise before the flop (the blinds count as a bet), reads "raises to N". A bad entry is just asked again.
 Ctrl-C also quits and shows your results. A hand you quit in the middle does not count.
 
 ## What you see

@@ -58,6 +58,33 @@ def _load_seat():
 H = _load_seat()
 
 
+def label_bets(entries):
+    """Display only: the first raise on a flop/turn/river street (no bet before it) is a bet. Returns copies; the saved record keeps the engine's words.
+    Before the flop the blinds are a bet, so a first voluntary raise there stays a raise."""
+    out, opened = [], set()
+    for e in entries:
+        e = dict(e)
+        st = e.get("street")
+        if st and st != "preflop":
+            if e.get("action") == "raise" and st not in opened:
+                e["action"] = "bet"
+            if e.get("action") in ("raise", "bet", "all_in"):
+                opened.add(st)
+        out.append(e)
+    return out
+
+
+def min_line(st):
+    """The smallest legal bet or raise, read from the engine's own state (min_raise_to, current_bet)."""
+    minto = st.get("min_raise_to")
+    maxto = st["your_stack"] + st["your_bet_this_street"]
+    if minto is None or not st.get("can_raise", True) or minto > maxto:
+        return None
+    if st["street"] != "preflop" and not st.get("current_bet"):
+        return "  Smallest legal bet: %s (type b %d)." % (H.n(minto), minto)
+    return "  Smallest legal raise: to %s (type r %d)." % (H.n(minto), minto)
+
+
 # ---------------------------------------------------------------------------
 # Path guard and bot names
 # ---------------------------------------------------------------------------
@@ -248,7 +275,12 @@ class Session:
                     self.seat.show_street(shown_street, st["community_cards"], st["pot"])
                 warn = None
                 if bid == HUMAN:
-                    view = dict(st, action_streets=[a["street"] for a in record["actions"]])
+                    streets = [a["street"] for a in record["actions"]]
+                    shown = label_bets([dict(e, street=sx) for e, sx in zip(st.get("action_log", []), streets)]) if len(streets) == len(st.get("action_log", [])) else st.get("action_log", [])
+                    view = dict(st, action_streets=streets, action_log=shown)
+                    ml = min_line(st)
+                    if ml:
+                        self.out(ml)
                     act = self.seat.act(view)
                 else:
                     trace = next(s for s in self.seats if s["id"] == bid)["trace"]
@@ -270,7 +302,8 @@ class Session:
                 if warn:
                     rec["warning"] = warn
                 record["actions"].append(rec)
-                self.seat.show_action(bid, done["action"], done["amount"])
+                shown_act = label_bets([{"street": st["street"], "action": done["action"]}] if st["street"] != "preflop" and st.get("current_bet", 1) == 0 else [])
+                self.seat.show_action(bid, shown_act[0]["action"] if shown_act else done["action"], done["amount"])
                 if bid != HUMAN:
                     self.pause()
                 st = nxt
@@ -338,6 +371,7 @@ def replay(path, hand, out=print, fmt=None):
     if rec is None:
         out("No hand %d in %s (it has hands %s)." % (hand, path, ", ".join(str(r["hand"]) for r in recs) or "none"))
         return 1
+    rec = dict(rec, actions=label_bets(rec.get("actions", [])))
     H.format_saved_hand(rec, out, fmt or H.Fmt(), me=HUMAN)
     if rec.get("requests"):
         out("   (%d bot requests saved with this hand; match log before it: %d entries)" % (

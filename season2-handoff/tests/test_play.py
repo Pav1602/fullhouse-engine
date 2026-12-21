@@ -107,3 +107,36 @@ def test_same_seed_same_inputs_same_hands(tmp_path):
         _, recs = history(d)
         outs.append([(r["hole_cards"], r["board"], r["actions"], r["result"]) for r in recs])
     assert outs[0] == outs[1] and len(outs[0]) == 4
+
+
+def test_first_bet_says_bets_raise_says_raises_to_and_minimum_shown(tmp_path):
+    # the human bets 300 whenever the table offers a first bet, otherwise calls; the station calls
+    lines = []
+
+    def inp(prompt=""):
+        recent = [l for l in lines[-12:] if l.startswith("  Smallest legal")]
+        return "b 300" if recent and "bet:" in recent[-1] else "c"
+    rc = play.main(["--pace", "0", "--ascii", "--out-dir", str(tmp_path), "--bot", "station", "--hands", "6", "--seed", "5"],
+                   inp, lambda t="": lines.append(t))
+    text = "\n".join(lines)
+    assert rc == 0
+    assert "Smallest legal bet: 100" in text and "Smallest legal raise: to 200" in text
+    assert "  you bet 300" in text and "you raise to 300" not in text.split("--- FLOP")[1].split("Hand over")[0]
+    assert "you bet 300" in text          # also in the "This hand" summary lines
+    _, recs = history(tmp_path)
+    for r in recs:     # the saved record keeps the engine's words
+        assert all(a["action"] != "bet" for a in r["actions"])
+    out = []
+    assert play.main(["--replay", str(history(tmp_path)[0]), "--hand", "1", "--ascii"], out=lambda t="": out.append(t)) == 0
+
+
+def test_label_bets_unit():
+    acts = [{"street": "preflop", "action": "raise"}, {"street": "flop", "action": "raise"}, {"street": "flop", "action": "raise"},
+            {"street": "turn", "action": "check"}, {"street": "turn", "action": "raise"}]
+    got = [a["action"] for a in play.label_bets(acts)]
+    assert got == ["raise", "bet", "raise", "check", "bet"]
+    st = dict(street="flop", current_bet=0, min_raise_to=100, your_stack=900, your_bet_this_street=0, can_raise=True)
+    assert "Smallest legal bet: 100" in play.min_line(st)
+    st2 = dict(st, current_bet=300, min_raise_to=600)
+    assert "Smallest legal raise: to 600" in play.min_line(st2)
+    assert "Smallest legal raise" in play.min_line(dict(st, street="preflop", current_bet=0, min_raise_to=200))
