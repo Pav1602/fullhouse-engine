@@ -147,6 +147,11 @@ def cmd_compare(args: argparse.Namespace) -> None:
         sys.path.append(str(_P(__file__).parent.parent / "season2-handoff"))
         from bench import ab
         return ab.cli_main(args)
+    if args.protocol == "battery":
+        from pathlib import Path as _P
+        sys.path.append(str(_P(__file__).parent.parent / "season2-handoff"))
+        from bench import battery
+        return battery.cli_main(args)
     if args.hands is None:
         args.hands = 200
     if not isinstance(args.seeds, int) or args.bot_a is None or args.bot_b is None:
@@ -230,7 +235,7 @@ def main() -> None:
     p.add_argument("--opponents", default=None,
                    help="JSON file {bot_id: path}. Default: full training pool.")
     p.add_argument("--seeds",   type=_seeds_arg, default=100)
-    p.add_argument("--seed-start", type=int, default=1, help="official: first engine seed; seeds are K..K+N-1")
+    p.add_argument("--seed-start", "--start-seed", dest="seed_start", type=int, default=1, help="official: first engine seed; seeds are K..K+N-1")
     p.add_argument("--pool", default=None, choices=["develop", "validate", "sealed"],
                    help="legacy: season 2 split of our own bots instead of the training pool (validate/sealed need --i-know-this-is-a-gate)")
     p.add_argument("--workers", type=int, default=8)
@@ -238,8 +243,9 @@ def main() -> None:
     p.add_argument("--mode", default="6max", choices=["hu", "6max"])
     p.add_argument("--n-tables", type=int, default=10)
     p.add_argument("--output",  default=None)
-    p.add_argument("--protocol", default="legacy", choices=["legacy", "official", "ab"],
-                   help="legacy (default), official (season 2 bench; see module docstring) or ab (the standard A/B experiment, season2-handoff/bench/ab.py; see the usage block at the end of --help)")
+    p.add_argument("--protocol", default="legacy", choices=["legacy", "official", "ab", "battery"],
+                   help="legacy (default), official (season 2 bench; see module docstring) ab (the standard A/B experiment, season2-handoff/bench/ab.py; see the usage block at the end of --help) or battery (the five-leg battery, season2-handoff/bench/battery.py; --legs own,exploiters,real6,real478,llm)")
+    p.add_argument("--legs", default=None, help="battery: comma list of own, exploiters, real6, real478, llm (default all five)")
     p.add_argument("--table", nargs=5, metavar="BOT", default=None, help="official: five opponent bot folders / bot.py paths")
     p.add_argument("--scenario", default=None, help="official: scenario name from season2-handoff/pool/scenarios/*.json")
     p.add_argument("--scenario-file", default=None, help="official: restrict the scenario search to this file")

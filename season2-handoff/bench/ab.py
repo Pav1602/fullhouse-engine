@@ -42,8 +42,21 @@ GROUPS = {"weak": ["house", "cat", "stand"], "strong": ["S11", "S01"], "hu": ["R
 SUB_TO_GROUP = {s: g for g, ss in GROUPS.items() for s in ss}
 HOUSE = ["develop_one_neutral", "develop_one_tight", "develop_one_loose", "develop_one_aggressive"]
 CAT_SKIP = ("B28", "B50", "B51")
-HU_DIRS = {"R1": EXP / "pool2/redteam/R1", "R2": EXP / "pool2/redteam/R2", "R3": EXP / "pool2/redteam/R3",
-           "A1": EXP / "pool2/redteam2/A1", "A2": EXP / "pool2/redteam2/A2", "A3": EXP / "pool2/redteam2/A3"}
+_REG = {}
+
+
+def registry():
+    """pool/registry.json by id (one list of every bot we seat; entries have split, origin, container_only, role)."""
+    if not _REG:
+        _REG.update({e["id"]: e for e in json.load(open(S2 / "pool" / "registry.json"))})
+    return _REG
+
+
+def reg_dir(bot_id):
+    return S2 / Path(registry()[bot_id]["path"]).parent
+
+
+HU_DIRS = {i: reg_dir(i) for i in ("R1", "R2", "R3", "A1", "A2", "A3")}
 CACHE = S2 / "results" / "cache" / "ab"
 TWINS = S2 / "results" / "cache" / "twins"
 SPEED = EXP / "speed"
@@ -72,6 +85,7 @@ Three commonest invocations of the A/B pipeline (--protocol ab):
 def add_arguments(p):
     g = p.add_argument_group("protocol ab (A/B pipeline, season2-handoff/bench/ab.py)")
     g.add_argument("--fields", default="weak,strong", help="ab: comma list of weak, strong, hu or sub-fields house cat stand S11 S01 R1 R2 R3 A1 A2 A3")
+    g.add_argument("--seeds-count", default=None, metavar="K|weak=K,strong=K", help="ab: a fresh block of K seeds per field group starting at --start-seed N (same as --seeds N-(N+K-1)); overrides --seeds")
     g.add_argument("--rotations", type=int, default=6, help="ab: six-player seat rotations per seed and field (default 6)")
     g.add_argument("--twin", nargs=2, metavar=("A_LOG", "B_LOG"), default=None,
                    help="ab: logging twins of A and B (same decisions, write B_LOGDIR lines with a 'diff' flag); they play in place of A and B and decisions changed per 100 hero hands are reported")
@@ -116,6 +130,21 @@ def parse_seeds(arg, seed_start=1):
             out.setdefault("*", [])
             out["*"] += _rng(part)
     return out
+
+
+def seeds_from_count(count, start):
+    """--seeds-count K (or weak=24,strong=16) with --start-seed N -> a --seeds string: every group gets N..N+K-1 (weak=N-..,strong=N-..)."""
+    parts = [p for p in str(count).split(",") if p]
+    out = []
+    for p in parts:
+        k, _, v = p.rpartition("=")
+        if not v.isdigit() or int(v) < 1:
+            raise SystemExit("REFUSED: cannot read --seeds-count %r (use 24 or weak=24,strong=16)" % count)
+        if k and k not in GROUPS:
+            raise SystemExit("REFUSED: seed key %r is not one of %s" % (k, sorted(GROUPS)))
+        a, b = start, start + int(v) - 1
+        out.append("%s%d-%d" % (k + "=" if k else "", a, b))
+    return ",".join(out)
 
 
 def parse_fields(txt):
@@ -163,7 +192,7 @@ def lineups(sub, seeds, rotations, hero_dir, hero_id):
     """Yield (match_id, seed, bots, ids) for one sub-field, hero seated as hero_dir under hero_id. Same lines as v2/v/jobs_v.py weak()/strong() and v2/t/jobs_t.py hu()."""
     if sub in ("house", "cat", "stand"):
         T = tables()
-        cat = sorted(p.name for p in (EXP / "pool2/catalogue/dev").iterdir() if p.name.endswith("_a") and p.name[:3] not in CAT_SKIP)
+        cat = sorted(i for i, e in registry().items() if e.get("role") == "catalogue" and e["split"] == "develop" and i.endswith("_a") and i[:3] not in CAT_SKIP)
         stand = json.load(open(EXP / "pool2/standins/fields.json"))["real"][:4]
         for i, s in enumerate(seeds):
             for r in range(rotations):
@@ -174,10 +203,10 @@ def lineups(sub, seeds, rotations, hero_dir, hero_id):
                     ids = [hero_id if x == "hero" else x for x in ids]
                 elif sub == "cat":
                     opp = random.Random(s).sample(cat, 5)
-                    bots, ids = _rot([hero_dir] + [str(EXP / "pool2/catalogue/dev" / o) for o in opp], [hero_id] + opp, r)
+                    bots, ids = _rot([hero_dir] + [str(reg_dir(o)) for o in opp], [hero_id] + opp, r)
                 else:
                     sopp = stand[i % 4]["opp"]
-                    bots, ids = _rot([hero_dir] + [str(EXP / "pool2/standins/dev" / o) for o in sopp], [hero_id] + sopp, r)
+                    bots, ids = _rot([hero_dir] + [str(reg_dir(o)) for o in sopp], [hero_id] + sopp, r)
                 yield "fx_%s_s%d_r%d" % (sub, s, r), s, bots, ids
     elif sub in ("S11", "S01"):
         T = tables()
@@ -337,7 +366,7 @@ def one(job):
         shutil.rmtree(tmp, ignore_errors=True)
     hid = job.get("hero", "hero")
     out = {"match_id": spec.match_id, "ids": spec.ids, "seed": spec.seed, "n_hands": res["n_hands"], "final_stacks": res["final_stacks"],
-           "bot_errors": {k: len(v) for k, v in res["bot_errors"].items()}, "dur": round(dt, 1), "hero": hid, "orig_sha": [file_sha(Path(b) / "bot.py") for b in job.get("orig_bots") or job["bots"]], "seat_sha": [file_sha(Path(b) / "bot.py") for b in job["bots"]],
+           "bot_errors": {k: len(v) for k, v in res["bot_errors"].items()}, "bot_error_first": {k: str(v[0])[:300] for k, v in res["bot_errors"].items() if v}, "first_run": job.get("first_run"), "dur": round(dt, 1), "hero": hid, "orig_sha": [file_sha(Path(b) / "bot.py") for b in job.get("orig_bots") or job["bots"]], "seat_sha": [file_sha(Path(b) / "bot.py") for b in job["bots"]],
            "hero_fs": [h["final_stacks"].get(hid, 0) for h in res["hands"]]}
     Path(job["out"]).parent.mkdir(parents=True, exist_ok=True)
     tmpf = job["out"] + ".json.gz.part"
@@ -349,6 +378,18 @@ def one(job):
 
 def load1():
     return float(open("/proc/loadavg").read().split()[0])
+
+
+def hero_errors_of(job):
+    """(count, first error text) of the hero in the record this job just wrote, or None."""
+    try:
+        with gzip.open(job["out"] + ".json.gz", "rt") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        return None
+    hid = job.get("hero", "hero")
+    n = (d.get("bot_errors") or {}).get(hid, 0)
+    return (n, (d.get("bot_error_first") or {}).get(hid, "")) if n else None
 
 
 def run_batch(jobs, workers, use_cache=True):
@@ -372,6 +413,12 @@ def run_batch(jobs, workers, use_cache=True):
             time.sleep(20)
         Path(j["out"]).parent.mkdir(parents=True, exist_ok=True)
         r = subprocess.run([PY, "-m", "bench.ab", "--job", json.dumps(j)], env=env, capture_output=True, text=True, cwd=str(S2), timeout=3600)
+        if r.returncode == 0 and not j.get("first_run"):
+            first = hero_errors_of(j)                # a match in which the hero had errors (process died under load, ...) is re-run ONCE; both counts are kept in the record
+            if first:
+                print("HERO_ERRORS %s first run: %d (%s); re-running once" % (j["match_id"], first[0], first[1][:120]), flush=True)
+                j = dict(j, first_run={"hero_errors": first[0], "first_error": first[1]})
+                r = subprocess.run([PY, "-m", "bench.ab", "--job", json.dumps(j)], env=env, capture_output=True, text=True, cwd=str(S2), timeout=3600)
         if r.returncode == 0:
             print(r.stdout.strip().splitlines()[-1], flush=True)
             if j.get("_key"):
@@ -409,7 +456,7 @@ def _norm(d, hero):
         if prev > 0:
             alive += 1
         prev = s
-    return {"final": d["final_stacks"].get(hero, 0), "hands": alive, "errs": d["bot_errors"].get(hero, 0)}
+    return {"final": d["final_stacks"].get(hero, 0), "hands": alive, "errs": d["bot_errors"].get(hero, 0), "first_errs": ((d.get("first_run") or {}).get("hero_errors", 0))}
 
 
 def load_folder(folder, hero="hero"):
@@ -474,17 +521,17 @@ def analyse(A, B, subs=None, twinA=None, twinB=None, label=""):
     rows, series = {}, {"A": {}, "B": {}, "D": {}}
     for f in order:
         cl = {"A": collections.defaultdict(list), "B": collections.defaultdict(list), "D": collections.defaultdict(list)}
-        bk = [0, 0, 0]; errs = 0; hh = [0, 0]
+        bk = [0, 0, 0]; errs = 0; ferr = 0; hh = [0, 0]
         for m in present[f]:
             a, b, s = A[m], B[m], seed_of(m)
             ya, yb = (a["final"] - 10000) / 400.0, (b["final"] - 10000) / 400.0
             cl["A"][s].append(ya); cl["B"][s].append(yb); cl["D"][s].append((b["final"] - a["final"]) / 400.0)
-            bk[0] += 1; bk[1] += a["final"] == 0; bk[2] += b["final"] == 0; errs += a["errs"] + b["errs"]
+            bk[0] += 1; bk[1] += a["final"] == 0; bk[2] += b["final"] == 0; errs += a["errs"] + b["errs"]; ferr += a.get("first_errs", 0) + b.get("first_errs", 0)
             hh[0] += a["hands"]; hh[1] += b["hands"]
         for k in "ABD":
             series[k][f] = [statistics.fmean(v) for _, v in sorted(cl[k].items())]
         row = {"field": f, "seeds": len(series["D"][f]), "matches": bk[0], "A": ST.bootstrap_ci(series["A"][f], 10000, 7), "B": ST.bootstrap_ci(series["B"][f], 10000, 7),
-               "diff": ST.bootstrap_ci(series["D"][f], 10000, 7), "broke_A": bk[1], "broke_B": bk[2], "hero_errors": errs, "hero_hands_A": hh[0], "hero_hands_B": hh[1]}
+               "diff": ST.bootstrap_ci(series["D"][f], 10000, 7), "broke_A": bk[1], "broke_B": bk[2], "hero_errors": errs, "hero_errors_first_run": ferr, "hero_hands_A": hh[0], "hero_hands_B": hh[1]}
         for arm, tw, hk in (("A", twinA, "hero_hands_A"), ("B", twinB, "hero_hands_B")):
             if tw is not None:
                 sel = [m for m in present[f] if m in tw]
@@ -519,7 +566,7 @@ def analyse(A, B, subs=None, twinA=None, twinB=None, label=""):
         lines.append("| pooled %s (equal weight per field) | | %d | %s | %s | **%s** | %d | %d |%s" % (g, r["matches"], fmt(r["A"]), fmt(r["B"]), fmt(r["diff"]), r["broke_A"], r["broke_B"], tw(r)))
     if rows:
         w = min(rows.values(), key=lambda r: r["diff"][0])
-        lines.append("worst field: %s %s; hero errors in these records: %d" % (w["field"], fmt(w["diff"]), sum(r["hero_errors"] for r in rows.values())))
+        lines.append("worst field: %s %s; hero errors in these records: %d (first runs that were re-run once: %d)" % (w["field"], fmt(w["diff"]), sum(r["hero_errors"] for r in rows.values()), sum(r["hero_errors_first_run"] for r in rows.values())))
     return "\n".join(lines), {"rows": rows, "pooled": pooled, "paired": len(ids), "unpaired": unpaired, "per_match_diff": {m: B[m]["final"] - A[m]["final"] for m in ids}}
 
 
@@ -621,6 +668,8 @@ def report_container(args, specs, B, root, out):
 
 # ---------------------------------------------------------------------------------------------- front door
 def cli_main(args):
+    if getattr(args, "seeds_count", None):
+        args.seeds = seeds_from_count(args.seeds_count, args.seed_start)
     # numpy is needed for the bootstrap; the system python3 has none, the season 2 venv has.
     try:
         import numpy  # noqa: F401

@@ -47,7 +47,9 @@ def build_specs(a, b, tables, seeds, hands, shim=True, engine="2026", stable_dec
 
 def bootstrap_ci(vals, n_boot=10000, seed=12345, alpha=0.05):
     import sys, pathlib
-    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))      # ROOT holds harness/
+    _root = str(pathlib.Path(__file__).resolve().parents[2])      # ROOT holds harness/; appended, never first: ROOT also has sandbox/ and engine/, which must not shadow ours
+    if _root not in sys.path:
+        sys.path.append(_root)
     from harness.stats import bootstrap_ci as _bc       # harness/stats.py (ROOT); identical draws and index rule
     return _bc(list(vals), n_boot=n_boot, seed=seed, alpha=alpha)
 

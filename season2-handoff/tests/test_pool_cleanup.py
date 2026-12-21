@@ -215,7 +215,7 @@ def test_cleanup_on_every_exit_path(stub, how):
         assert pr.stdout.readline().strip() == "READY"
         assert len(names(stub)) == 2
         pr.send_signal(signal.SIGTERM if how == "sigterm" else signal.SIGHUP)
-    pr.wait(timeout=30)
+    pr.wait(timeout=120)          # a loaded machine (28 workers) took more than 30 s to import and clean up
     assert names(stub) == [], pr.stderr.read()
 
 

@@ -44,6 +44,8 @@ def _registered_third_party():
     """Resolved bot files and their folders for every entry of the third-party register pool/registry.json."""
     out = set()
     for r in json.loads((S2_ROOT / "pool" / "registry.json").read_text()):
+        if r.get("origin") == "ours":          # our own bots listed in the same file (catalogue, stand-ins, exploiters, habits): in-process allowed
+            continue
         f = (S2_ROOT / r["path"]).resolve()
         out.update((str(f), str(f.parent)))
     return frozenset(out)

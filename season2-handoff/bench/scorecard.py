@@ -50,7 +50,9 @@ def build_specs(hero, scenarios, seeds, hands, engine="2026"):
 def boot(vals, n_boot=4000, seed=12345):
     """mean and 95% percentile bootstrap interval of a list of cluster values (harness/stats.py)"""
     import sys, pathlib
-    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))      # ROOT holds harness/
+    _root = str(pathlib.Path(__file__).resolve().parents[2])      # ROOT holds harness/; appended, never first: ROOT also has sandbox/ and engine/, which must not shadow ours
+    if _root not in sys.path:
+        sys.path.append(_root)
     from harness.stats import bootstrap_ci
     return bootstrap_ci(list(vals), n_boot=n_boot, seed=seed)
 
