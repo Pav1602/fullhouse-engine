@@ -1737,3 +1737,53 @@ Question: how does the released build cope with styles the pool does not hold?
 Command: `tools/play.py` through a terminal, one agent per style; seeds 9201-9210; histories in `results/play/`.
 Result (a few dozen hands each prove nothing by themselves; counts are the agents' own): two agents given no style both finished ahead heads-up and six-player and reported the same pattern; an agent trying nine odd lines of recreational players finished ahead and found the build giving chips away on seven of them; an agent that only calls lost; an agent that raises everything lost both sessions.
 Decision: every pattern reported is turned into a scripted opponent or checked against the red-team bots before it is believed; the sessions are a search tool, not a measurement.
+
+## 2026-12-21 (00:00-01:30) One change at the shared calculation in our own code: trace, then whole matches. FAIL (results/experiments/f1/F1.md (local))
+Question: does one change at the calculation the hand-level trace pointed to close the red-team holes at no cost to six-player play? This is the test idea E108 named for itself.
+Command: `results/experiments/f1/` (local: `build_f1.py` with the identity check, `jobs.py` and `drive.py`, `p1_*.py`, `p2_*.py`); a logging twin played 324 of 324 matches identically to the release build; an unpatched rebuild reproduces the released build byte for byte.
+Seeds: step 1 (shadow values, no behaviour changed) heads-up 6941-6950, tables 5801-5804; step 2 heads-up 6951-6980 both seat orders against the three open red-team bots, six-player 5805-5816 with six rotations on W, S11, S01, K3, ghost4, house5ref.
+Step 1 reading, fixed in the brief: the error against the real cards must fall by one third. NOT met: 22% (0.328 to 0.257 on 1,446 decisions; bias -0.279 to -0.123). The bar was set without knowing the floor: an estimate that knew the opponent held a random hand cuts the error by only 30%, so no change of this kind could meet it. Step 2 was sent ahead on 21 December 00:10 for that stated reason; its bars were fixed before any step 1 number existed and were not changed.
+Step 2 result, change minus released build: matches in which we went broke, of 60: 51 to 41, 27 to 37, 29 to 30; paired BB per match +30.9 [+15.2, +47.6], -33.3 [-50.0, -16.7], -3.3 [-23.3, +16.7]. Six-player: W +3.6 [-5.5, +12.6], S11 +1.5 [-4.5, +7.3], S01 -1.0 [-11.6, +8.8], K3 +9.2 [-3.3, +22.0], ghost4 +6.6 [+0.8, +13.9], house5ref -1.2 [-6.2, +3.8]; combined +3.70 [-14.2, +20.8]. Bars: two fail (the broke share against the first bot stays above one half; the interval against the second is wholly below zero); the four others pass. 0 bot errors in 1,548 matches.
+Why, at hand level (tables local): the replies the change flipped were right on the real cards in 68% of cases and still lost chips on average, because the rest of each hand was played by unchanged code holding the old belief; about half of the later replies in those hands were wrong on the real cards. A change at one decision is not a plan for the hand.
+The crossed build on the same decks: broke 33, 22 and 29 of 60; paired against the released build +60.0 [+36.7, +83.3], +16.7 [-3.3, +36.7], 0.0 [-30.0, +30.0].
+Decision: the arm is closed by its bars and E108 with it. The crossed build stays the leading base (E109). What the trace taught goes into E111.
+
+## 2026-12-21 (00:55) The range fix alone: full-match test finished. PASS (results/experiments/revive_profile/ (local))
+Question and bar: as logged on 20 December (evening); the combined figure's interval must exclude zero, no table wholly below -3, strong mean at -1.0 or better.
+Command: `python results/experiments/revive_profile/full_report.py fx00 B3 --seeds 5301-5340 --pred 11.77`
+Seeds: 5301-5340, six rotations, all 40 complete.
+Result, fix minus base: S11 +4.06 [+0.51, +7.97], S01 +6.84 [+0.73, +13.47], W -0.72 [-3.09, +1.52], ghost4 +0.99 [-0.82, +2.74], house5ref +0.31 [-0.16, +0.80]; strong mean +5.45 [+1.66, +9.67], others +0.19 [-0.89, +1.23]; combined +15.99 [+4.69, +28.49]. (Interim readings at 3 and 22 seeds were unresolved; the verdict is the 40-seed one the run was sized for.)
+Decision: the fix is a real six-player gain on our own code. It sits in the part of the bot the crossed build replaces, so whether it ships depends on the base decision (E109). It does not touch the heads-up holes (entry of 20 December, 23:35).
+
+## 2026-12-21 (00:00) The pool measured by behaviour: coverage map (results/experiments/pool2/coverage/COVERAGE.md (local))
+Question: which kinds of play do the opponents we test against cover, counting bet sizes and lines as well as frequencies?
+Command: 512 develop matches replayed in-process with the earlier release candidate, features counted from the engine's own hand events (scripts in the folder). The tracked pot matched the engine's pot after every action; a first version misread the amount of a raise, the pot check caught it and that run was discarded.
+Result: 233 third-party develop bots are registered and none was ever seated in day-to-day work (they run only in the container). 134 distinct opponents were seated, all our own stand-ins, house bots and generated rivals. The four tables most decisions were judged on hold 6 distinct bots. Ten behaviour types are held by 0 to 4 of the 134 (list local). One stand-in fitted to a real season 1 entrant plays the style that beat the build by hand; it sat in 20 of 480 stored matches and nobody looked.
+Decision: coverage is measured by behaviour from now on, and the real records are the yardstick (next entry).
+
+## 2026-12-21 (00:15) Census of the real season 1 records by behaviour (results/experiments/pool2/census/CENSUS.md (local); logged in SEALED_LOG.md)
+Question: what does the real field look like on the same measures, and how much of it do our pools stand for?
+Command: `.venv/bin/python results/experiments/pool2/census/rc_census.py`. Rules kept: features for every real bot, per-bot rows only for develop and unassigned bots, aggregate counts only for validation and sealed bots, no result of our bot used, no match run.
+Data: 110 match files, 52,383 clean hands with every action and amount; 158 real bots with at least 300 hands; 37 of them identified as top-64 finishers by name.
+Result: 36% of the real field has no pool bot near it (interval 28-44% from resampling bots; the figure depends on a distance threshold the worker chose). One style group is 13% of the field and 41% of the identified top 64; our pools cover 22% of it, and a neighbouring group has no stand-in at all. The catalogue built from reading stands for 15% of the real field. Four of the catalogue's guessed labels were too common, two too rare.
+Decision: stand-ins are being built for every cluster (three to develop on, one held back), each to be shown to play like its cluster and with a plain statement of where it matches behaviour but not strength. Two six-player fields become standing tables: one drawn in the real proportions, one in the top-64 proportions (`results/experiments/pool2/standins/`, running; seeds 6201-6320).
+
+## 2026-12-21 (00:00-01:20) Catalogue of behaviour types as opponents: heads-up table and wide field (results/experiments/pool2/catalogue/ (local))
+Question: which catalogued behaviour types take matches from the released build, and does the crossed build differ?
+Command: `results/experiments/pool2/catalogue/resume.sh` (the study's driver; its load limit of 20 had stalled it on a full machine and is now an environment variable), then the summary scripts in the folder. 106 bots: 53 types, each in a develop variant and a held-back variant that is never seated against our builds.
+Seeds: heads-up 5601-5606 both seat orders for all 53 types; 5671-5699 added for the twelve types that were not clear wins; wide six-player field 5611-5670, 60 line-ups of catalogue and house bots, six rotations.
+Result, heads-up over all 53 types (636 matches a build): the released build went broke in 80 and its opponent in 544; the crossed build 63 and 562. On the twelve closest types with 70 matches each: released build broke in 283 of 840, crossed build in 172 of 840; on two of the twelve the builds are identical by construction (34 of 70 and 17 of 70). Wide field, 360 pairs: released build +291.6 BB per match, broke in 66; crossed build +278.5, broke in 84; paired difference -13.1 [-39.2, +13.9] by seed. 0 bot errors.
+Decision: heads-up the crossed build is sounder against the catalogue as well as against the red team; at a wide six-player table of crude bots it is level at best and goes broke more often, which is logged as a mark against it for the base decision.
+
+## 2026-12-21 (01:20) Habit grid: screen finished (results/experiments/pool2/habits/ (local))
+Question: does any single scripted habit, or random mix of habits, beat the released build heads-up?
+Command: `results/experiments/pool2/habits/run_pipeline.sh`; 234 habit bots (32 one-dial, 2 named, 200 drawn by Latin hypercube), 8 matches of 200 hands each.
+Seeds: 5501-5504 both seat orders.
+Result: 1,872 matches, 0 errors. The released build averages +38 BB/100 against a ceiling of +50; the three worst cells are between -10 and -14 on four seeds each. Confirmation on fresh seeds (5505-5524), six-player (5525-5536) and the comparison with strong bot 2 are running.
+Decision so far: single habits barely dent the build; the holes were found by authors who combine them. The grid stays as a cheap screen for each new build.
+
+## 2026-12-21 (01:30) Red team, round 2: against the crossed build (results/experiments/pool2/redteam2/ (local))
+Question: round 1's bots were written against the released build, so the crossed build doing better against them proves little. Given the same budget against the crossed build, do new authors find holes as large?
+Design: three open authors and one sealed author, each able to play the target but not to read it; the bots may not use names; exploration seeds 12001-12800 (200 per author, the last 40 of each kept for the author's own final count). Brief: `results/experiments/pool2/redteam2/BRIEF.md`.
+Reading, fixed now and before any result: I re-run each open bot on fresh seeds 12801-12840, both seat orders, against the crossed build, the released build and strong bot 2. Round 1 made the released build go broke in 86%, 54% and 60% of matches (mean 67%). If the mean of the three round 2 shares for the crossed build is 60% or more, its holes are as large as ours and the heads-up argument for E109 falls; 50% or less, the argument stands; between the two, unresolved. The sealed bot is not seated before the v2 final test.
+Result: pending.

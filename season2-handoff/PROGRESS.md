@@ -416,3 +416,13 @@ Short dated lines. Detail is in `EXPERIMENTS.md` (entries dated 2026-12-20, even
 - First red-team results: two bots beat both builds heads-up on their own seeds; on fresh seeds the edge is smaller (we went broke in 48 and 43 of 80 matches). Both lose at six-player tables.
 - Closed: the seat-order belief fix does not go forward alone (+0.33 [-0.29, +0.90]).
 - Disk: free 725 GB; stored matches 6.1 GB (from 16 GB); the container store fell to 3.0 GB when the final test's pools ended.
+
+## 21 December, small hours (6): what the pool was missing, and the base of v2
+
+- The pool measured by behaviour: 134 opponents had ever been seated in day-to-day work, none of the 233 third-party develop bots among them, and the four judging tables hold 6 distinct bots. Ten behaviour types were held by 0 to 4 bots.
+- Census of the real season 1 records (aggregate only for validation and sealed bots; logged): 36% of the real field has no pool bot near it; one style group is 13% of the field and 41% of the identified top 64, and our pools cover 22% of it. Stand-ins for every cluster are being built; two census fields become standing tables.
+- Catalogue: 106 opponents for 53 behaviour types. Heads-up on the twelve closest types the released build lost 283 of 840 matches, the crossed build 172.
+- The patch arm (one change at the shared calculation in our own code) failed two of its six bars. Hand-level why: a change at one decision is not a plan for the hand (E111).
+- The range fix alone passed its full-match test (combined +15.99 [+4.69, +28.49]).
+- Reading 26 (leagues and exploiters) adopted as method; red team round 2 started against the crossed build, with the reading that can kill E109 fixed beforehand.
+
