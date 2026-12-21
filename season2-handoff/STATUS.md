@@ -1,49 +1,49 @@
 # Status
 
-Updated 21 December 2026, 06:10. Paths are relative to `season2-handoff/`. Figures are big blinds won per 100 hands (BB/100) unless stated, with 95% intervals. Notes marked local are not in the public repository. "Strong" means two rival bots our own sub-agents wrote in about twenty minutes each. "Went broke" means the bot lost its whole stack in that match. A "shadow value" is a change priced on stored decisions with the real cards, in hindsight; it is not a match result.
+Updated 21 December 2026, 09:30. Paths are relative to `season2-handoff/`. Figures are big blinds won per 100 hands (BB/100) unless stated, with 95% intervals. Notes marked local are not in the public repository. "Strong tables" are two tables of rival bots our own sub-agents wrote. "Went broke" means the bot lost its whole stack in that match. "Real code" means last season's entrants' published bots, run only in the container. Every entry below has its command and seeds in `EXPERIMENTS.md` under the same date.
 
 ## Bottom line
 
-**(a) skantbot2 v1 is unchanged: the build `ev11`** (sha256 `3e6e8de231de4b12`, 9,460 lines; final test passed 20 December 23:03). To play it: `.venv/bin/python tools/play.py` (`docs/season2/PLAY.md`).
+**(a) skantbot2 v1 is unchanged: the build `ev11`** (sha256 `3e6e8de231de4b12`, 9,460 lines). To play it: `.venv/bin/python tools/play.py` (`docs/season2/PLAY.md`).
 
-**(b) The base of v2 stays the crossed build `ev12a`** (our code plays one part of the hand, a second bot of ours the rest; sha256 `b8e47c408e856c89`, 9,476 lines), **and we now know why it loses its stack.** Crossed build minus v1, same decks:
+**(b) The base of v2 stays the crossed build `ev12a`** (sha256 `b8e47c408e856c89`, 9,476 lines). New this morning, base minus v1 on six tables of real code (1,152 container matches, seeds 14101-14116, no error or time-out):
 
-| Where | Result | Source |
+| Tables | v1 | Base | Difference | Went broke, v1 / base |
+|---|---|---|---|---|
+| Four that look like last season's top 64 | +65.0 | +74.1 | **+9.07 [+3.42, +14.98]** | 117 / 109 of 384 |
+| Two that look like the field | +62.0 | +57.1 | -4.93 [-13.5, +4.5] | 68 / 72 of 192 |
+
+Reading fixed beforehand (no worse than -3 at the top-64-like tables): better. The larger fact is the last column: both builds lose the whole stack in a fifth to a half of matches at four of the six tables and still average +27 to +85, because a stack that survives ends with most of the chips.
+
+**(c) Five single changes to the base went to real matches overnight, each with its reading fixed first.**
+
+| Change | In-process result against the base | State |
 |---|---|---|
-| Real-code line-ups, while both builds are in the match | +4.87 [+0.60, +9.14] | 480 paired container matches, `results/experiments/base2/bust/BUST.md` (local) |
-| The same matches, hands after the crossed build is out | -9.19 [-12.07, -6.32]; total -1.80 [-8.86, +5.19] | same |
-| Went broke, those matches | 123 against 93; level in one part of the hand (36 against 35), so the whole excess is in the other, in one class of decision (35 against 10) | same; hand ids local |
-| Strong six-player tables | +6.9 [+2.1, +11.7] | four-entry study |
-| Heads-up, red team round 2 (aimed at the crossed build) | went broke in 60, 46, 44 of 80 against 65, 52, 68; the sealed author reports 61 of 80 on its own seeds | seeds 12801-12840; `SEALED_LOG.md` |
-| Habit grid, 29 confirmed habits | v1 has six holes; the crossed build closes its two worst, shares three, has four of its own | seeds 5505-5536 |
-| Last season's bust-hand battery | v1 fails 7 of 41, the crossed build 15 | `tests/test_season1_bust_hands.py` (local) |
+| First repair, in our own code (full, then kept to its one paying class) | strong tables +5.87 [+0.65, +10.86], then +1.19 [-4.28, +6.42] on fresh seeds; weak fields -7.25, then -1.45 with one field at -3.63 [-6.79, -0.45] | closed; the strong opponents adapt to it within a match |
+| Measured answer table, whole | weak fields -6.37 [-14.06, +1.11] | closed |
+| Measured answer table, the one part the bust trace named | weak fields +0.71 [-3.96, +5.38]; heads-up +4.36 BB per match [-3.84, +12.50] | reading met; container leg queued |
+| Price of going broke as a constant read from the kind of table | weak fields +1.58 [-2.72, +5.87], went broke 57 against 72; strong tables -6.97 [-13.93, -0.01] | reading met; container leg running |
+| Value-of-stack curve (E120, below) | none yet | proofs written; curve final at 09:11; matches starting |
 
-Hand for hand the crossed build is the better player and it gives the gain back by going broke. The cause is two starting values in the second bot that were guesses: how opponents answer one kind of action (its estimate was twice what happened, and thirteen times for one sub-class), and what the rest of a match is worth (it priced going broke at about a ninth of the true value in 44 of 53 deciding hands; with the true value its choice changes in 65% of them). Its reading of its own hand is close on these tables (0.30 against 0.36 true over 3,995 decisions). Restoring the one situation the new file had dropped (`ev12b`) met neither of its readings.
+**(d) The lead of the night: at most tables the value of a stack is a curve, not a count of chips (E120).** Measured on every unselected stored match of the base, table strength removed (`results/experiments/v2/priors/VALUE_CURVE.md`, local): at weak and real-code tables a chip in a short stack is worth 2 to 3.5 chips of final stack and a chip on top of a large one 0.5 to 0.7. On the final fit (all six real-code line-ups) an even-money all-in for a full stack needs 0.78 to win at hand 50 and 0.74 at hand 100, not 0.50 (interval at hand 50 on the interim fit: 0.74 to 0.83). At the strong tables and heads-up it is 0.50. The score is the final stack, so the build should weigh each outcome by the curve. This is one step of policy improvement on a measured value function; nothing in it is tuned. It was defined after seeing the data, so it is tested only on fresh seeds: weak fields 14501-14524 (must gain with its interval above zero and fewer lost stacks, or it is closed), strong tables 14401-14416, then the stored real-code matches.
 
-**(c) Three repairs are in work, each a measurement, not a tuned number. None has a match result yet.**
-1. In our own code: the largest loss class of the reply trace, traced to file and line (local). Shadow value: +21.5 [+12.3, +36.5] and +17.0 [+14.7, +20.3] at the two strong tables, level at the honest weak fields (+0.5, +0.4); reading met. It is now a flag on the builder, being measured in about 1,800 matches on fresh seeds and by fork replays (`tools/forkhand.py`).
-2. The two guessed starting values: being measured on 78 container matches between 154 real-code development bots (every action and card kept), then priced in shadow. Readings fixed: drop the deciding action in at least half of the 35 busts, cost no more than 0.5 anywhere else.
-3. Read the table, not the player (E118): pooled counts over all five opponents, to set every starting value by kind of table. Reading fixed: the kind of table told by hand 40 with balanced accuracy 0.85.
+**(e) Closed overnight by readings fixed beforehand:** the per-opponent read of what a bet means (E116); the price of going broke as one number (E119: a line does not fit where it matters); a rule by kind of hand for stack commitments in our own code's part of the hand; a mixture model for the table read (no better). The table read itself (E118) does no visible harm at three real-code tables (+0.05 [-0.88, +1.19]) and shows no gain there, and the tables it reads as strong are not the ones where a hand is worth less to us (117 against 106 at one table), so it cannot be what switches the curve off. Our own results, clipped hand by hand, tell the strong tables from real code well by hand 100 (AUC 0.97) but one lost pot still flips them in a quarter of matches (`results/experiments/v2/priors/OWN_READ.md`, local): not good enough alone.
 
-**(d) Closed tonight by readings fixed beforehand.** The per-opponent read of what a bet means (E116): its ceiling is real (+34.8 heads-up, +4.8 at strong tables, shadow), but four sources for its number failed (our own showdowns, a style prior, a fixed rule from the action log, a single belief for both replies). The cause is common to all four: no per-opponent count arrives inside 400 hands. Also closed: a range that widens with frequency (second failure), and `ev12b`.
+**(f) The pool.** 154 of the 233 real-code development bots run clean in the container (58 families); alone they sit near 49.7% [41.3, 57.3] of last season's field, and with the rest of our pool the uncovered share falls from 36% to 29.4%. One census cluster has no bot and four have only weak ones. A heads-up payoff table of the whole develop pool is running at low priority (what the best exploiter takes from each opponent against what we take).
 
-**(e) The pool.** 154 of the 233 real-code development bots run in the container; three Swiss rounds between them (78 matches) finished with no bot error or time-out. Alone they sit near 49.7% of last season's real field; with the catalogue and seated pools 70.6% [63.6, 77.6], so the uncovered share falls from 36% to about 29%. A census with cards known says last season's field mostly bets honestly, the top 64 sit between our strong rivals and the house bots, and our red team and rivals are looser than the field. Six line-ups drawn from the Swiss are running now with v1 and the crossed build (finish about 08:45).
-
-**(f) Tooling and footprint.** One bot file, about 0.5 MB. Free disk 718 GB; experiment data 16 GB after about 4 GB of raw logs of closed studies was deleted tonight; stored matches 6.1 GB; container store 15 GB while runs are active. The builder option for the crossed build is folded into the one builder (local). Still to fold: the run loader, two bench patches, the container store switch, the two habit engines, and `season2-handoff/` into the root after v2.
+**(g) Tooling and footprint.** One bot file, about 0.6 MB. Free disk 685 GB; experiment data 17 GB; stored matches 6.1 GB; the container store has grown to 48 GB during the line-up runs and is pruned when the three container legs finish. The replay tool (`tools/forkhand.py`) is exact per hand (176 of 176 first changed hands equal the full-match difference) and stands for a whole match only when the change leaves what opponents have seen of us alone.
 
 ## Verified
 
-- Bust trace: 328 container re-runs equal the stored matches hand for hand except two tables that do not repeat (left out); 69 of 69 decision-twin re-runs reproduce.
-- Trace of our own code: 240 of 240 matches identical to the stored records; the logging twin identical to the upload on 6 of 6.
-- A worker's report on three season 1 anchor decisions of the crossed build was checked hand by hand with eval7: two are real, the third was not a true equity (`results/experiments/retro/bustlog/anchors_ev12a/ANCHORS.md`, local).
-- Red-team figures are my own re-runs on fresh seeds, except the sealed author's, which are its own.
-- Tests: the season 2 suite ran 530 passed, 8 failed; 7 were known weaknesses of an older build on last season's bust hands and are now listed per build as expected failures (re-run: 0 failed for four builds); the eighth is below.
+- Real-code line-ups: the logging twin equals the plain base hand for hand; the container acceptance test passed twice after the runs.
+- Four changes in one copy of the second bot behind switches: all off is byte-identical to the base; each switch equals its stand-alone build in 27 of 27 identity matches; the table read inside the bot equals the stored computation on 7,927 hands (`results/experiments/v2/c/C.md`, local).
+- The curve's headline figure moves by 0.015 when seat order is controlled and by 0.02 or less between the three-line-up and six-line-up fits; fitted on odd seeds it predicts even seeds better than a line at hands 50 to 300.
 
 ## Not verified
 
-- That any of the three repairs gains chips in real matches. Everything in (c) is a shadow value or a count on stored decisions.
-- Container determinism under load: `tests/test_runner.py::test_container_mode_acceptance` failed once tonight while two workers shared the container. It is re-run when the container is free; the line-up runs now under way report time-outs per bot.
-- The crossed build against v1 on line-ups drawn from the real-code Swiss (running).
+- That the curve gains chips in matches. Everything in (d) is a measurement on stored matches of one build; the build has no match result yet.
+- Any single change at real code: the three container legs are queued behind one another.
+- How to tell the two kinds of table apart inside a match. Neither the opponents' public actions nor our own results does it well enough alone; whether it is needed depends on what the curve costs at the strong tables.
 - Whether 2027 entrants resemble last season's field. No season 2 rules or kit yet.
 
 ## Waiting on Guneet
@@ -53,4 +53,4 @@ Hand for hand the crossed build is the better player and it gives the gain back 
 
 ## Next step
 
-Read the three pending results against their readings. Build one v2 candidate: the base plus each repair that passes, each behind a flag. Measure it by fork replays in-process and in the container on the real-code line-ups, by matches lost and chips, against v1. Write v2's test plan before any validation or held-back bot is seated. Then red team round 3.
+Read the curve build against its two readings (weak fields in-process, then real code). If it holds: the same utility in our own code's part of the hand (a third of lost stacks happen there; hindsight ceiling about 2), a two-witness test for the kind of table if the strong-table cost calls for one, and one v2 candidate assembled behind the proved switches. Then v2's test plan, written before any validation or held-back bot is seated, and red team round 3.
