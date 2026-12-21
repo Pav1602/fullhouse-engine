@@ -144,12 +144,12 @@ def _seeds_arg(v):
 def cmd_compare(args: argparse.Namespace) -> None:
     if args.protocol == "ab":
         from pathlib import Path as _P
-        sys.path.append(str(_P(__file__).parent.parent / "season2-handoff"))
+        sys.path.append(str(_P(__file__).parent.parent))
         from bench import ab
         return ab.cli_main(args)
     if args.protocol == "battery":
         from pathlib import Path as _P
-        sys.path.append(str(_P(__file__).parent.parent / "season2-handoff"))
+        sys.path.append(str(_P(__file__).parent.parent))
         from bench import battery
         return battery.cli_main(args)
     if args.hands is None:
@@ -226,7 +226,7 @@ def main() -> None:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    sys.path.append(str(Path(__file__).parent.parent / "season2-handoff"))
+    sys.path.append(str(Path(__file__).parent.parent))
     from bench import ab
     p = sub.add_parser("compare", help="Compare two bots against an opponent pool", epilog=ab.USAGE, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("bot_a", nargs="?", help="Path to bot_a's bot.py")

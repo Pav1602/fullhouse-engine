@@ -1,7 +1,7 @@
 """
 Fullhouse Hackathon — Local Demo
 Run: python demo.py
-Open: http://localhost:5000
+Open: http://localhost:5001
 
 No Docker, Redis, or Supabase needed.
 Runs real matches using the actual game engine and shows results live.
@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 from flask import Flask, Response, jsonify, render_template_string
 from sandbox.match import run_match
-from matchqueue.tournament import swiss_pairing as swissPairing, compute_standings as computeStandings, select_finalists as selectFinalists
+from engine.tournament import swiss_pairing, compute_standings, select_finalists
 
 app = Flask(__name__)
 
@@ -20,16 +20,13 @@ app = Flask(__name__)
 # State (in-memory for demo)
 # ---------------------------------------------------------------------------
 
-from harness.opponents.registry import SKANTBOT4_PATH, SKANTBOT_TUNABLE_PATH, load_pool
-_pool = load_pool(include_heldout=True)
-
 BOT_PATHS = {
-    "Skantbot 4":       SKANTBOT4_PATH,
-    "Skantbot Tunable": SKANTBOT_TUNABLE_PATH,
-    "Grok 3 (LLM)":     _pool["grok-3"],
-    "Claude 4 (LLM)":   _pool["claude-4"],
-    "Min Raiser":       _pool.get("min_raiser", "harness/opponents/archetypes/min_raiser/bot.py"),
-    "The Shark":        _pool["shark"],
+    "The Aggressor":    "bots/aggressor/bot.py",
+    "The Mathematician":"bots/mathematician/bot.py",
+    "The Shark":        "bots/shark/bot.py",
+    "Template Bot A":   "bots/template/bot.py",
+    "Pot-Odds Bot B":   "bots/ref_bot_2/bot.py",
+    "Template Bot C":   "bots/template/bot.py",
 }
 
 state = {
@@ -60,7 +57,7 @@ PAGE = r"""<!DOCTYPE html>
 body { background: #080c08; color: #00ff41; font-family: 'Share Tech Mono', 'Courier New', monospace; font-size: 14px; }
 @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
 
-.grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 1px; height: 100vh; background: #1a2e1a; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr auto; gap: 1px; min-height: 100vh; background: #1a2e1a; }
 .panel { background: #080c08; padding: 16px; overflow: hidden; display: flex; flex-direction: column; }
 .header { grid-column: 1 / -1; border-bottom: 1px solid #00ff41; padding: 12px 16px; display: flex; align-items: center; gap: 24px; }
 .logo { font-size: 18px; letter-spacing: 2px; }
@@ -101,7 +98,11 @@ button:disabled:hover { background: transparent; color: #00ff41; }
 @keyframes pulse { 50% { opacity: 0.5; } }
 
 /* Hand replay */
-#replay { flex: 1; overflow-y: auto; font-size: 12px; }
+#replay { max-height: 60vh; overflow-y: auto; font-size: 12px; }
+details.replay-wrap > summary { cursor: pointer; list-style: none; color: #00cc33; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 12px; user-select: none; }
+details.replay-wrap > summary::-webkit-details-marker { display: none; }
+details.replay-wrap > summary::before { content: '▾ '; color: #00ff41; }
+details.replay-wrap:not([open]) > summary::before { content: '▸ '; }
 .hand-card { border: 1px solid #1a2e1a; padding: 8px 10px; margin-bottom: 6px; }
 .hand-card:hover { border-color: #3a6e3a; }
 .hand-meta { color: #3a6e3a; font-size: 11px; margin-bottom: 4px; }
@@ -138,9 +139,11 @@ button:disabled:hover { background: transparent; color: #00ff41; }
     </div>
   </div>
 
-  <div class="panel" style="grid-column:1/-1; max-height:260px;">
-    <h2>Last match — hand replay <span id="hand-count" style="color:#3a6e3a"></span></h2>
-    <div id="replay"></div>
+  <div class="panel" style="grid-column:1/-1;">
+    <details class="replay-wrap" open>
+      <summary>Last match — hand replay <span id="hand-count" style="color:#3a6e3a"></span> <span style="color:#3a6e3a;text-transform:none;letter-spacing:0;font-size:11px">(click to collapse)</span></summary>
+      <div id="replay"></div>
+    </details>
   </div>
 </div>
 
@@ -179,23 +182,32 @@ function setRunning(v) {
 async function runSingle() {
   if (running) return;
   setRunning(true);
-  const res = await fetch('/run/match', { method: 'POST' });
-  const data = await res.json();
-  updateBoard(data.standings);
-  updateReplay(data.hands);
-  setRunning(false);
+  try {
+    const res = await fetch('/run/match', { method: 'POST' });
+    const data = await res.json();
+    updateBoard(data.standings);
+    updateReplay(data.hands);
+  } catch (err) {
+    addLog('match failed: ' + (err && err.message ? err.message : err), 'err');
+  } finally {
+    setRunning(false);
+  }
 }
 
 async function runTournament() {
   if (running) return;
   setRunning(true);
-  const res = await fetch('/run/tournament', { method: 'POST' });
-  const data = await res.json();
-  updateBoard(data.standings);
-  updateReplay(data.hands);
-  document.getElementById('round-label').textContent =
-    `Round ${data.round} complete — ${data.finalists} finalists selected`;
-  setRunning(false);
+  try {
+    const res = await fetch('/run/tournament', { method: 'POST' });
+    const data = await res.json();
+    updateBoard(data.standings);
+    document.getElementById('round-label').textContent =
+      `Round ${data.round} complete — ${data.finalists} finalists selected`;
+  } catch (err) {
+    addLog('tournament failed: ' + (err && err.message ? err.message : err), 'err');
+  } finally {
+    setRunning(false);
+  }
 }
 
 function updateBoard(standings) {
@@ -227,12 +239,12 @@ function updateReplay(hands) {
   el.innerHTML = '';
   document.getElementById('hand-count').textContent = `(${hands.length} hands)`;
 
-  // Show all hands, newest first
-  const show = [...hands].reverse();
+  // Show all hands (newest first) — inner #replay scrolls via max-height + overflow-y
+  const show = hands.slice().reverse();
   show.forEach(h => {
-    const r = h;
+    const r = h.result;
     const winner = r.winners?.map(w => w.bot_id).join(', ') || '?';
-    const community = r.community_cards && r.community_cards.length > 0 ? r.community_cards.join(' ') : '—';
+    const community = r.community_cards?.join(' ') || '—';
     const actions = (r.action_log || [])
       .filter(a => !['small_blind','big_blind'].includes(a.action))
       .slice(-6);
@@ -298,7 +310,7 @@ def run_single_match():
         all_results.append({"bot_id": bid, "bot_path": BOT_PATHS.get(bid,""), "chip_delta": delta})
 
     prev = {s["bot_id"]: s for s in state["standings"]}
-    new_standings = computeStandings(
+    new_standings = compute_standings(
         [{**s, "chip_delta": s["cumulative_delta"]} for s in state["standings"]] + all_results
     )
     state["standings"] = new_standings
@@ -331,8 +343,8 @@ def run_tournament():
         state["round"] = rnd
         emit(f"=== ROUND {rnd} ===", "bold")
 
-        standings_for_pairing = computeStandings(all_results) if all_results else bot_list
-        tables = swissPairing(standings_for_pairing, table_size=min(6, len(bot_list)))
+        standings_for_pairing = compute_standings(all_results) if all_results else bot_list
+        tables = swiss_pairing(standings_for_pairing, table_size=min(6, len(bot_list)))
 
         emit(f"  {len(tables)} table(s) this round", "dim")
 
@@ -343,9 +355,6 @@ def run_tournament():
             emit(f"  Table {t_idx+1}: {', '.join(bot_paths_for_match.keys())}", "dim")
 
             result = run_match(match_id, bot_paths_for_match, n_hands=150)
-            
-            # Save the hands of the last match to show in the UI
-            state["hands"] = result.get("hands", [])
 
             for bid, delta in result["chip_delta"].items():
                 all_results.append({
@@ -357,10 +366,10 @@ def run_tournament():
                 kind = "win" if delta > 0 else "err" if delta < 0 else "dim"
                 emit(f"    {bid:22s} {sign}{delta:,}", kind)
 
-    final_standings = computeStandings(all_results)
+    final_standings = compute_standings(all_results)
     state["standings"] = final_standings
 
-    finalists = selectFinalists(final_standings, n=3)
+    finalists = select_finalists(final_standings, n=3)
     emit("=== FINALISTS ===", "bold")
     for i, f in enumerate(finalists):
         emit(f"  #{i+1} {f['bot_id']}  ({f['cumulative_delta']:+,})", "win")
@@ -381,7 +390,8 @@ if __name__ == "__main__":
     print("\n" + "="*50)
     print("  FULLHOUSE HACKATHON — LOCAL DEMO")
     print("="*50)
-    print("  Open:  http://localhost:5000")
+    port = int(os.environ.get("DEMO_PORT", "5001"))
+    print(f"  Open:  http://localhost:{port}")
     print("  Bots:  ", ", ".join(BOT_PATHS.keys()))
     print("="*50 + "\n")
-    app.run(debug=False, threaded=True, port=5000)
+    app.run(debug=False, threaded=True, port=port)

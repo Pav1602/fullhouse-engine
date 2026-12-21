@@ -7,9 +7,39 @@
 RULES:
   - Implement the decide() function below. That's it.
   - You may import any stdlib module and any library in requirements.txt
-  - You may NOT make network calls or read/write files
   - You have 2 seconds to return an action or you auto-fold
   - If your function crashes, it auto-folds for that hand
+
+NOT ALLOWED (will DQ your bot):
+  - External API calls: no Claude/OpenAI/Anthropic/Google/any HTTP. Network is
+    blocked at the container level; trying anyway is a DQ.
+  - File writes during gameplay; data/ is read-only and only at import time.
+  - subprocess / os.system / shell commands.
+  - Threading or async tricks to dodge the 2s/action signal timer.
+  - Reflection: __import__('socket'), getattr(__builtins__, 'open'),
+    eval(), exec(), compile() — all flagged by the validator.
+  - Collusion between bots you've registered with friends — bots must play
+    independently; coordinated soft-play or chip-dumping = both DQ'd.
+  - Reading other bots' code or hole cards (you can't anyway, but trying = DQ).
+
+OPTIONAL DATA FILES (NEW):
+  Submit a .zip archive containing:
+    bot.py        (this file, required at root)
+    data/         (optional directory with .npz, .pkl, .bin, etc.)
+
+  At module-import time only, you can read from a sibling 'data/' directory:
+
+      import os
+      DATA_DIR = os.environ.get("BOT_DATA_DIR",
+                                os.path.join(os.path.dirname(__file__), "data"))
+      with open(os.path.join(DATA_DIR, "blueprint.npz"), "rb") as f:
+          BLUEPRINT = ...load(f)
+
+  Limits:
+    - Total submission (bot.py + data/) <= 250 MB
+    - data/ alone <= 200 MB
+    - bot.py <= 5 MB
+    - File access during decide() is blocked at the OS level
 
 CARD FORMAT:
   Cards are strings like "As" (Ace of spades), "Td" (Ten of diamonds)
@@ -55,7 +85,9 @@ def decide(game_state: dict) -> dict:
       action_log       list  — all actions so far this hand
 
     players[i] keys (public info only, no hole cards):
-      seat, bot_id, stack, is_active, is_folded, is_all_in, bet_this_street
+      seat, bot_id, stack, state, is_folded, is_all_in, bet_this_street, hole_cards
+      `state` is a string: "active" | "folded" | "all_in" | "busted"
+      `hole_cards` is always None for opponents (only revealed at showdown)
     """
 
     # ── Your strategy goes here ───────────────────────────────────────────────

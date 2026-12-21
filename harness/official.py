@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-S2_ROOT = ROOT / "season2-handoff"
+S2_ROOT = ROOT
 S2_MATCH_FILE = S2_ROOT / "sandbox" / "match.py"
 SCENARIO_DIR = S2_ROOT / "pool" / "scenarios"
 

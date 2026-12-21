@@ -19,14 +19,15 @@ def run(script, bot, *extra):
     r = subprocess.run([str(PY if PY.exists() else sys.executable), str(script), str(bot / "bot.py"), "--json", *extra],
                        capture_output=True, text=True, env={"PYTHONHASHSEED": "0", "PATH": "/usr/bin:/bin"})
     d = json.loads(r.stdout)
-    return d["passed"], d["errors"], d["warnings"]
+    norm = lambda xs: [x.replace("/season2-handoff/", "/") for x in xs]      # tracebacks name the script; the old folder name is now a symlink to the root
+    return d["passed"], norm(d["errors"]), norm(d["warnings"])
 
 
 @pytest.mark.parametrize("bot", BOTS, ids=lambda b: b.name)
 def test_default_is_legacy(bot):
-    assert run(ROOT / "sandbox" / "validator.py", bot)[0] == LEGACY[bot.name]
+    assert run(ROOT / "harness" / "validator_cli.py", bot)[0] == LEGACY[bot.name]
 
 
 @pytest.mark.parametrize("bot", BOTS, ids=lambda b: b.name)
 def test_official_equals_season2_validator(bot):
-    assert run(ROOT / "sandbox" / "validator.py", bot, "--rules", "official") == run(S2 / "sandbox" / "validator.py", bot)
+    assert run(ROOT / "harness" / "validator_cli.py", bot, "--rules", "official") == run(S2 / "sandbox" / "validator.py", bot)

@@ -43,13 +43,13 @@ def _json_line(stdout):
 
 def test_a_legacy_output_unchanged():
     """Fixture = output of the untouched sandbox/match.py (run_match seed 7, 40 hands). duration_s is wall clock, so it is zeroed on both sides."""
-    p = _run([sys.executable, "sandbox/match.py", SKB8, HOUSE / "nlhe6-neutral-e0" / "bot.py",
+    p = _run([sys.executable, "harness/match_cli.py", SKB8, HOUSE / "nlhe6-neutral-e0" / "bot.py",
               "--hands", 40, "--seed", 7, "--match-id", "fixture_legacy", "--json"])
     got = _json_line(p.stdout)
     got["duration_s"] = 0
     assert json.dumps(got) == (FIXTURES / "legacy_match_before.json").read_text().strip()
     # same with the explicit flag
-    p2 = _run([sys.executable, "sandbox/match.py", "--protocol", "legacy", SKB8, HOUSE / "nlhe6-neutral-e0" / "bot.py",
+    p2 = _run([sys.executable, "harness/match_cli.py", "--protocol", "legacy", SKB8, HOUSE / "nlhe6-neutral-e0" / "bot.py",
                "--hands", 40, "--seed", 7, "--match-id", "fixture_legacy", "--json"])
     got2 = _json_line(p2.stdout)
     got2["duration_s"] = 0
@@ -62,7 +62,7 @@ def test_a_legacy_output_unchanged():
 
 def test_b_official_equals_vendored_official():
     bots = [EV8U.parent, HOUSE / "nlhe6-neutral-e0"]
-    ours = _json_line(_run([sys.executable, "sandbox/match.py", "--protocol", "official", *bots,
+    ours = _json_line(_run([sys.executable, "harness/match_cli.py", "--protocol", "official", *bots,
                             "--hands", 60, "--seed", 7, "--match-id", "m", "--json"]).stdout)
     direct = _json_line(_run([sys.executable, "sandbox/match.py", *bots, "--hands", 60, "--seed", 7, "--match-id", "m", "--json"], cwd=S2).stdout)
     assert ours["final_stacks"] == direct["final_stacks"]
@@ -72,7 +72,7 @@ def test_b_official_equals_vendored_official():
 
 
 def test_guard_third_party_needs_container():
-    p = _run([sys.executable, "sandbox/match.py", "--protocol", "official", HOUSE / "nlhe6-neutral-e0",
+    p = _run([sys.executable, "harness/match_cli.py", "--protocol", "official", HOUSE / "nlhe6-neutral-e0",
               S2 / "pool" / "candidates" / "nobody_bot", "--hands", 5, "--json"], check=False)
     assert p.returncode != 0 and "REFUSED" in (p.stdout + p.stderr) and "container" in (p.stdout + p.stderr)
 

@@ -20,23 +20,74 @@ Usage:
 import ast
 import importlib.util
 import json
-import signal
+import os
+import shutil
+import threading
 import sys
+import tempfile
 import time
 import traceback
+import zipfile
 from pathlib import Path
 
 TIMEOUT_SECONDS = 2
 
-# Imports that are not allowed in submitted bots
+# Submission-time limits for the bot package.
+# Bumped May 2026 to support optional /bot/data/ payloads (CFR blueprints,
+# NN weights, lookup tables) loaded at module-import time.
+MAX_PACKAGE_SIZE_BYTES = 250 * 1024 * 1024   # 250 MB total (zip or dir)
+MAX_DATA_SIZE_BYTES    = 200 * 1024 * 1024   # 200 MB just for data/
+MAX_BOT_PY_SIZE_BYTES  =   5 * 1024 * 1024   # 5 MB for the .py file
+
+# Imports that are not allowed in submitted bots.
+# NOTE: `os` is NOT here — bots are expected to use `os.path.dirname(__file__)`
+# and `os.path.join` to load files from a sibling data/ dir at import time.
+# Dangerous os calls (os.system, os.popen, os.exec*) are caught by the call-
+# pattern check below. Network/filesystem are also blocked at container level
+# (--network none, --read-only).
+#
+# Concurrency policy: bots are single-threaded with a 2-second wall-clock
+# budget per decision. `threading`, `multiprocessing`, `asyncio`, and any
+# other concurrency primitives are forbidden — importing one is a hard
+# failure at validate time, not a warning. Do not attempt to spawn threads,
+# processes, or event loops to keep work running past the per-decision
+# deadline; the timer cancels decide() mid-call and any background work
+# counts as fraud.
 FORBIDDEN_MODULES = {
     "socket", "urllib", "urllib2", "urllib3", "requests", "httpx", "aiohttp",
     "http", "ftplib", "smtplib", "telnetlib", "xmlrpc",
-    "subprocess", "multiprocessing", "os",
-    "open", "builtins.open",
+    "subprocess", "multiprocessing",
     "pickle", "shelve",
-    "threading",                     # allow for complex strategies but flag
+    "threading", "asyncio",
+    "ctypes",                        # FFI, can call libc
+    "runpy", "importlib",            # dynamic imports
 }
+
+# Specific call patterns banned even if their module is allowed.
+# Matched as substrings against the source — intentionally aggressive.
+FORBIDDEN_CALL_PATTERNS = [
+    "os.system",
+    "os.popen",
+    "os.exec",
+    "os.spawn",
+    "os.fork",
+    "os.kill",
+    "os.remove",
+    "os.unlink",
+    "os.rmdir",
+    "os.removedirs",
+    "os.chmod",
+    "os.chown",
+    "os.replace",
+    "os.rename",
+    "__import__(",
+    "getattr(__builtins__",
+    "eval(",
+    "exec(",
+    "compile(",
+    "globals()[",
+    "locals()[",
+]
 
 # A set of realistic game states to test against
 TEST_STATES = [
@@ -189,6 +240,69 @@ def check_static(path: str) -> list:
                                    f"filesystem, or subprocess modules.",
                     })
 
+    # Banned call/attribute patterns — catches __import__('os'), eval(...),
+    # os.system, getattr-on-builtins tricks, etc. We scan the AST (not raw
+    # source) so docstrings/comments mentioning these names don't false-flag.
+    BANNED_CALL_NAMES = {"__import__", "eval", "exec", "compile"}
+    BANNED_OS_FUNCS = {
+        "system", "popen", "execv", "execve", "execvp", "execvpe",
+        "execl", "execle", "execlp", "execlpe",
+        "spawn", "spawnv", "spawnve", "spawnvp",
+        "fork", "kill", "remove", "unlink", "rmdir", "removedirs",
+        "chmod", "chown", "replace", "rename",
+    }
+
+    def _attr_chain(node):
+        # Returns dotted name e.g. "os.system" or "" if not a plain attribute chain
+        parts = []
+        while isinstance(node, ast.Attribute):
+            parts.append(node.attr)
+            node = node.value
+        if isinstance(node, ast.Name):
+            parts.append(node.id)
+            return ".".join(reversed(parts))
+        return ""
+
+    for node in ast.walk(tree):
+        # Direct calls to banned builtins: __import__(...), eval(...), exec(...), compile(...)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in BANNED_CALL_NAMES:
+            warnings.append({
+                "level": "error",
+                "check": "forbidden_call",
+                "message": f"Forbidden call: '{node.func.id}(...)' — see README \"Not allowed\".",
+            })
+        # Attribute calls: os.system(...), os.popen(...), etc.
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+            chain = _attr_chain(node.func)
+            if chain.startswith("os.") and chain.split(".")[1] in BANNED_OS_FUNCS:
+                warnings.append({
+                    "level": "error",
+                    "check": "forbidden_call",
+                    "message": f"Forbidden call: '{chain}(...)' — see README \"Not allowed\".",
+                })
+            # subprocess.* (already banned at import) — defence in depth
+            if chain.startswith("subprocess."):
+                warnings.append({
+                    "level": "error",
+                    "check": "forbidden_call",
+                    "message": f"Forbidden call: '{chain}(...)' — bots may not spawn processes.",
+                })
+        # getattr(__builtins__, ...) tricks
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "getattr":
+            if node.args and isinstance(node.args[0], ast.Name) and node.args[0].id == "__builtins__":
+                warnings.append({
+                    "level": "error",
+                    "check": "forbidden_call",
+                    "message": "Forbidden: getattr(__builtins__, ...) — reflection escape attempt.",
+                })
+        # __builtins__["..."] indexing
+        if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name) and node.value.id == "__builtins__":
+            warnings.append({
+                "level": "error",
+                "check": "forbidden_call",
+                "message": "Forbidden: __builtins__[...] — reflection escape attempt.",
+            })
+
     # Check decide() exists
     has_decide = any(
         isinstance(node, ast.FunctionDef) and node.name == "decide"
@@ -208,8 +322,31 @@ def check_static(path: str) -> list:
 # Runtime checks
 # ---------------------------------------------------------------------------
 
-def _timeout_handler(signum, frame):
-    raise TimeoutError("Bot exceeded time limit")
+class _BotTimeout(Exception):
+    """Raised when a bot's decide() doesn't return inside TIMEOUT_SECONDS.
+    Cross-platform replacement for signal.SIGALRM (Unix-only)."""
+
+
+def _call_with_timeout(fn, arg, timeout_s):
+    """Run fn(arg) on a daemon thread, wait up to timeout_s, return its
+    result. Raises _BotTimeout on timeout, re-raises whatever fn raised."""
+    box = {"value": None, "error": None}
+    done = threading.Event()
+
+    def _worker():
+        try:
+            box["value"] = fn(arg)
+        except BaseException as e:
+            box["error"] = e
+        finally:
+            done.set()
+
+    threading.Thread(target=_worker, daemon=True).start()
+    if not done.wait(timeout_s):
+        raise _BotTimeout()
+    if box["error"] is not None:
+        raise box["error"]
+    return box["value"]
 
 
 def load_bot(path: str):
@@ -224,14 +361,10 @@ def run_test(bot_module, test: dict) -> dict:
     state  = test["state"]
     start  = time.time()
 
-    signal.signal(signal.SIGALRM, _timeout_handler)
-    signal.alarm(TIMEOUT_SECONDS)
     try:
-        result = bot_module.decide(state)
-        signal.alarm(0)
+        result  = _call_with_timeout(bot_module.decide, state, TIMEOUT_SECONDS)
         elapsed = time.time() - start
-    except TimeoutError:
-        signal.alarm(0)
+    except _BotTimeout:
         return {
             "test":    test["name"],
             "passed":  False,
@@ -239,7 +372,6 @@ def run_test(bot_module, test: dict) -> dict:
             "elapsed": TIMEOUT_SECONDS,
         }
     except Exception:
-        signal.alarm(0)
         return {
             "test":    test["name"],
             "passed":  False,
@@ -276,89 +408,174 @@ def run_test(bot_module, test: dict) -> dict:
 # Main validator
 # ---------------------------------------------------------------------------
 
-def validate(bot_path: str) -> dict:
+def _dir_size(path):
+    total = 0
+    for root, _, files in os.walk(path):
+        for f in files:
+            try:
+                total += os.path.getsize(os.path.join(root, f))
+            except OSError:
+                pass
+    return total
+
+
+def _resolve_submission(bot_path):
+    """Accepts a .py file, a directory, or a .zip archive.
+    Returns (bot_py_path, data_dir, cleanup_dir, package_errors).
+    cleanup_dir, if not None, must be rmtree'd by the caller after validation.
     """
-    Full validation of a bot.py file.
+    p = os.path.abspath(bot_path)
+    if not os.path.exists(p):
+        return None, None, None, ["File not found: " + bot_path]
+
+    cleanup_dir = None
+
+    # .zip archive: extract into tempdir, then treat as directory.
+    if os.path.isfile(p) and p.endswith(".zip"):
+        if os.path.getsize(p) > MAX_PACKAGE_SIZE_BYTES:
+            return None, None, None, [
+                "Archive exceeds " + str(MAX_PACKAGE_SIZE_BYTES // (1024*1024)) + " MB limit"
+            ]
+        cleanup_dir = tempfile.mkdtemp(prefix="fhval_")
+        try:
+            with zipfile.ZipFile(p) as zf:
+                for member in zf.infolist():
+                    name = member.filename
+                    if name.startswith("/") or "\\" in name:
+                        return None, None, cleanup_dir, ["Unsafe zip path (absolute or backslash): " + repr(name)]
+                    norm = os.path.normpath(os.path.join(cleanup_dir, name))
+                    if not norm.startswith(cleanup_dir + os.sep) and norm != cleanup_dir:
+                        return None, None, cleanup_dir, ["Unsafe zip path (traversal): " + repr(name)]
+                    if (member.external_attr >> 16) & 0o170000 == 0o120000:
+                        return None, None, cleanup_dir, ["Unsafe zip entry (symlink): " + repr(name)]
+                zf.extractall(cleanup_dir)
+        except zipfile.BadZipFile as e:
+            return None, None, cleanup_dir, ["Invalid zip archive: " + str(e)]
+        p = cleanup_dir  # fall through
+
+    # Directory: must contain bot.py at root, optional data/ subdirectory.
+    if os.path.isdir(p):
+        bot_py = os.path.join(p, "bot.py")
+        data_dir = os.path.join(p, "data")
+        errors = []
+        if not os.path.isfile(bot_py):
+            errors.append("Submission must contain bot.py at the root")
+            return None, None, cleanup_dir, errors
+
+        # Forbid extra .py files at root and any symlinks
+        for entry in os.listdir(p):
+            full = os.path.join(p, entry)
+            if entry == "bot.py" or entry == "data":
+                continue
+            if entry.endswith(".py"):
+                errors.append("Only bot.py is allowed at the root: '" + entry + "' is forbidden")
+            if os.path.islink(full):
+                errors.append("Symlinks are not allowed: " + entry)
+
+        # data/ scan: forbid .py files inside, enforce size cap
+        if os.path.isdir(data_dir):
+            for root, _, files in os.walk(data_dir):
+                for fn in files:
+                    if fn.endswith(".py"):
+                        errors.append("data/ may not contain .py files: " + fn)
+                    fp = os.path.join(root, fn)
+                    if os.path.islink(fp):
+                        errors.append("Symlinks are not allowed: data/" + fn)
+            data_size = _dir_size(data_dir)
+            if data_size > MAX_DATA_SIZE_BYTES:
+                errors.append(
+                    "data/ exceeds " + str(MAX_DATA_SIZE_BYTES // (1024*1024)) +
+                    " MB limit (got " + str(data_size // (1024*1024)) + " MB)"
+                )
+
+        if _dir_size(p) > MAX_PACKAGE_SIZE_BYTES:
+            errors.append(
+                "Submission exceeds " + str(MAX_PACKAGE_SIZE_BYTES // (1024*1024)) + " MB limit"
+            )
+
+        if os.path.getsize(bot_py) > MAX_BOT_PY_SIZE_BYTES:
+            errors.append("bot.py exceeds " + str(MAX_BOT_PY_SIZE_BYTES // (1024*1024)) + " MB limit")
+
+        return bot_py, (data_dir if os.path.isdir(data_dir) else None), cleanup_dir, errors
+
+    # Plain .py (legacy)
+    if os.path.isfile(p) and p.endswith(".py"):
+        if os.path.getsize(p) > MAX_BOT_PY_SIZE_BYTES:
+            return None, None, None, ["bot.py exceeds " + str(MAX_BOT_PY_SIZE_BYTES // (1024*1024)) + " MB limit"]
+        return p, None, None, []
+
+    return None, None, cleanup_dir, ["Unsupported submission (must be .py, .zip, or directory): " + bot_path]
+
+
+def validate(bot_path):
+    """Full validation of a bot submission (.py file, directory, or .zip).
     Returns a result dict with passed/failed status and details.
     """
-    path = Path(bot_path)
     results = {
-        "bot_path": str(path),
+        "bot_path": str(bot_path),
         "passed":   False,
         "errors":   [],
         "warnings": [],
         "tests":    [],
+        "data_dir": None,
     }
 
-    # 1. File exists
-    if not path.exists():
-        results["errors"].append(f"File not found: {bot_path}")
-        return results
-
-    if path.suffix != ".py":
-        results["errors"].append("Bot file must be a .py file")
-        return results
-
-    # 2. Static analysis
-    static_issues = check_static(str(path))
-    for issue in static_issues:
-        if issue["level"] == "error":
-            results["errors"].append(issue["message"])
-        else:
-            results["warnings"].append(issue["message"])
-
-    if results["errors"]:
-        return results
-
-    # 3. Load bot
+    bot_py, data_dir, cleanup_dir, package_errors = _resolve_submission(bot_path)
     try:
-        bot = load_bot(str(path))
-    except Exception:
-        results["errors"].append(f"Failed to load bot: {traceback.format_exc().strip()}")
+        if package_errors:
+            results["errors"].extend(package_errors)
+            if not bot_py:
+                return results
+        results["data_dir"] = data_dir
+
+        static_issues = check_static(bot_py)
+        for issue in static_issues:
+            if issue["level"] == "error":
+                results["errors"].append(issue["message"])
+            else:
+                results["warnings"].append(issue["message"])
+
+        if results["errors"]:
+            return results
+
+        try:
+            bot = load_bot(bot_py)
+        except Exception:
+            results["errors"].append("Failed to load bot: " + traceback.format_exc().strip())
+            return results
+
+        if not hasattr(bot, "decide") or not callable(bot.decide):
+            results["errors"].append("decide() function not found or not callable")
+            return results
+
+        all_passed = True
+        for test in TEST_STATES:
+            r = run_test(bot, test)
+            results["tests"].append(r)
+            if not r["passed"]:
+                results["errors"].append("Test '" + r["test"] + "' failed: " + str(r.get("error", "")))
+                all_passed = False
+
+        results["passed"] = all_passed and not results["errors"]
         return results
+    finally:
+        if cleanup_dir and os.path.isdir(cleanup_dir):
+            shutil.rmtree(cleanup_dir, ignore_errors=True)
 
-    if not hasattr(bot, "decide") or not callable(bot.decide):
-        results["errors"].append("decide() function not found or not callable")
-        return results
-
-    # 4. Runtime tests
-    all_passed = True
-    for test in TEST_STATES:
-        r = run_test(bot, test)
-        results["tests"].append(r)
-        if not r["passed"]:
-            results["errors"].append(f"Test '{r['test']}' failed: {r.get('error', '')}")
-            all_passed = False
-
-    results["passed"] = all_passed and not results["errors"]
-    return results
 
 
 # ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
 
-OFFICIAL_VALIDATOR = Path(__file__).resolve().parent.parent / "season2-handoff" / "sandbox" / "validator.py"
-
-
-def validate_official(bot_path: str) -> dict:
-    """Season 2 rules: run the vendored organiser validator itself (one copy of the rules)."""
-    spec = importlib.util.spec_from_file_location("official_validator", str(OFFICIAL_VALIDATOR))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod.validate(bot_path)
-
-
 def main():
     import argparse
-    parser = argparse.ArgumentParser(description="Validate a Fullhouse bot.py")
-    parser.add_argument("bot_path", help="Path to bot.py (official rules also take a directory or .zip)")
+    parser = argparse.ArgumentParser(description="Validate a Fullhouse bot submission")
+    parser.add_argument("bot_path", help="Path to bot.py, bot directory, or bot.zip")
     parser.add_argument("--json", action="store_true", help="Output as JSON")
-    parser.add_argument("--rules", choices=("legacy", "official"), default="legacy",
-                        help="legacy = season 1 rules (default); official = season 2 organiser rules")
     args = parser.parse_args()
 
-    result = (validate_official if args.rules == "official" else validate)(args.bot_path)
+    result = validate(args.bot_path)
 
     if args.json:
         print(json.dumps(result, indent=2))

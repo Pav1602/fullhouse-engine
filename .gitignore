@@ -1,9 +1,207 @@
+# What is kept out of git for the season 2 work, and why.
+# The remote (origin) is public. Anything matched here stays on the machine only.
+
+# Local environment and caches
 .venv/
 __pycache__/
+.pytest_cache/
 *.pyc
+
+# Third-party code: other entrants' bots and the house agents (some have no licence).
+# Private sparring only. Never publish.
+pool/src/
+pool/forecast/
+pool/candidates/
+pool/staged/
+pool/staged_husky/
+pool/qual/
+pool/house/
+pool/house_family/
+pool/adapters/
+**/NOT_FOR_SUBMISSION/
+bots/variants/x_ev2_exactsize/
+bots/variants/x_ev2_exactq/
+bots/variants/x_ev2_liveid/
+experiments/exactsim/
+
+# Real season 1 match data, and row-level tables derived from it
+data/
+results/real_analysis/
+results/oppmodel/
+results/ghost/
+results/autopsy/
+
+# Results: keep notes, scripts, reports and frozen builds; raw records and bulk copies stay local
+# (reproducible from the commands in EXPERIMENTS.md).
+results/**
+!results/**/
+!results/**/*.md
+!results/**/*.py
+!results/**/*.sh
+!results/**/*.txt
+!results/**/SHA256
+!results/gate1/*.json
+results/runs/
+results/gate1/backup/
+results/real_analysis/
+results/oppmodel/
+results/ghost/
+results/autopsy/
+results/experiments/exactsim/
+results/experiments/ghostfield/*/
+results/**/ghost_sbx/
+results/**/ghosts_selfcontained/
+results/**/specs/
+experiments/**/*.jsonl
+experiments/**/*.jsonl.gz
+experiments/**/*.pkl
+experiments/**/*.csv
+bench/contract/recordings/
+bench/contract/recordings_2027/
+
+# Copied system helper binaries for the rootless container
+sandbox_local/bin/
+
+# intermediate bundles and results that list our own open holes (local only)
+results/experiments/eqcal/builds/
+results/experiments/mirror_x01/
+docs/season2/notes/mirror-x01.md
+
+# notes that describe holes not yet closed (local only)
+docs/season2/notes/river-size-pricing.md
+docs/season2/notes/r7_bet_sizing_information.md
+docs/season2/notes/rung-audit-pricing.md
+results/experiments/rungaudit/
+docs/season2/notes/reraise-belief-trace.md
+docs/season2/notes/call-side-pricing.md
+results/experiments/callside/
+docs/season2/notes/preflop-call-pricing.md
+results/experiments/eqcal/callside_*
+docs/season2/notes/exploit-lag-pricing.md
+docs/season2/notes/self-range-audit.md
+results/experiments/selfrange/
+docs/season2/notes/exploit-lag-pricing.md
+
+# gate reports and fix notes stay local
+results/gate2/ev8b/
+docs/season2/notes/gate2-fix-fourbet.md
+results/experiments/g2fix/
+results/experiments/explag/
+results/experiments/eqcal/press/
+docs/season2/notes/gate2-fix-fourbet.md
+
+# trap probe (E56): describes an open weakness, stays local
+docs/season2/notes/trap-probe.md
+results/experiments/trap/
+results/gate2/ev8t/
+
+# E59 (treats-us-differently)
+docs/season2/notes/treats-us-differently.md
+results/experiments/e59/
+
+# 19 Dec: release packaging work and the own-range tool stay local
+results/experiments/rc1/
+tools/selfrange/
+results/experiments/statebench/builds/
+docs/season2/notes/shorthanded-unearned.md
+results/experiments/e60/
+docs/season2/notes/coin-audit.md
+results/experiments/audit/
+
+# gen2 rival bots (names bots; local only)
+docs/season2/notes/gen2-first-reading.md
+results/experiments/gen2/
+trimreal_result.*
+docs/season2/notes/sandbox-threads.md
+docs/season2/notes/gen2-hero-swap.md
+docs/season2/notes/gen2-where-they-beat-us.md
+results/experiments/gen2/where/
+results/experiments/benchspeed/
+results/experiments/luck/
+results/.slots/
+docs/season2/notes/free-folds.md
+results/experiments/freefold/
+docs/season2/notes/gen2-table-read.md
+results/experiments/gen2/read/
+results/experiments/shortallin/
+
+# 19 Dec: hand-one facts and organiser email draft show our thinking; local only
+docs/season2/notes/hand-one-facts.md
+docs/season2/organiser-email-draft.md
+
+# Swiss scoring study (local note and records)
+docs/season2/notes/swiss-scoring.md
+results/experiments/swiss/
+
+# blend coin test (local)
+docs/season2/notes/blend-coin.md
+results/experiments/blend/
+
+# bracket check (local)
+docs/season2/notes/bracket-check.md
+results/experiments/bracket/
+
+# def_freq (local)
+docs/season2/notes/defence-trace.md
+results/experiments/deffreq/
+
+# own-notes cross-check (local)
+docs/season2/notes/own-notes-vs-live-ideas.md
+docs/season2/notes/blend-coin-followups.md
+
+docs/season2/notes/swiss-where-chips-go.md
+results/experiments/swiss_stages/
+docs/season2/notes/real-vs-sim-table-shape.md
+results/experiments/table_shape/
+docs/season2/notes/handover-shorthanded.md
+results/experiments/handover/
+bots/variants/handover_*
+tools/handover.py
+docs/season2/notes/ev10-candidate.md
+results/experiments/ev10/
+docs/season2/notes/advised-build.md
+results/experiments/advised/
+bots/variants/*_r1
+tools/make_advised.py
+tests/test_advised.py
+docs/season2/notes/rates-vs-truth.md
+results/experiments/oracle/
+bots/variants/oracle_*
+docs/season2/notes/candidate-factorial.md
+results/experiments/factorial/
+
+results/gate3/
+docs/season2/notes/switch-detector.md
+results/experiments/switchdet/
+bots/variants/switch_*
+
+# hu-start switch job
+docs/season2/notes/hu-start-switch.md
+results/experiments/hustart/
+tools/make_switch.py
+tests/test_switch.py
+bots/variants/hu_*
+
+# 20 Dec: generated copies and per-run folders (machine-written; recipes in results/experiments/retro/STORAGE.md).
+# Hand-written scripts, notes (*.md, *.txt, *.sh), SHA256 files and frozen/ release builds are NOT matched here.
+# Every file is rebuildable: tools/forkhand.py writes wrapper/bot.py per run, make_ghost_sc.py copies s9/ per ghost,
+# tools/bundle.py builds the bots/ and chk/ bundles from the recorded flags.
+results/**/wrapper/
+results/**/s9/
+results/experiments/forkhand/*/
+results/experiments/trace_ledger/build_R/forks/*/
+results/experiments/trace_ledger/build_R/bots/
+results/experiments/trace_ledger/build_R/chk/
+results/experiments/realcode/ghosts_selfcontained/
+results/experiments/revive_profile/build/
+results/experiments/revive_profile/runs/
+results/experiments/revive_profile/bots/
+results/experiments/ev11prep/pkg/
+results/experiments/ev11prep/tmp_*/
+results/experiments/trace_*/bots/
+results/experiments/trace_*/bots_trace/
 *.Zone.Identifier
 harness/results/*.db
-
 # 20 Dec 2026: not poker code or private data; keep out of git status
 aws/
 awscliv2.zip

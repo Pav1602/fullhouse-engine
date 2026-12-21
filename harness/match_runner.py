@@ -55,7 +55,7 @@ class AsyncBotProcess:
         for k, v in self.env_overrides.items():
             env[k] = str(v)
 
-        runner_path = Path(__file__).parent.parent / "sandbox" / "runner.py"
+        runner_path = Path(__file__).parent.parent / "archive" / "season1" / "displaced" / "sandbox" / "runner.py"
         cmd = [sys.executable, "-u", str(runner_path)]
 
         self._proc = await asyncio.create_subprocess_exec(

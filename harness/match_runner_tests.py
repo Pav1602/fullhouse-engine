@@ -20,12 +20,12 @@ class TestMatchRunner(unittest.TestCase):
             f"opp{i}": "bots/ref_bot_2/bot.py" for i in range(1, 7)
         }
         self.mixed_pool = {
-            "opp1": "bots/shark/bot.py",
+            "opp1": "archive/season1/displaced/bots/shark/bot.py",
             "opp2": "bots/mathematician/bot.py",
             "opp3": "bots/ref_bot_2/bot.py",
-            "opp4": "bots/aggressor/bot.py",
-            "opp5": "bots/aggressor/bot.py",
-            "opp6": "bots/shark/bot.py"
+            "opp4": "archive/season1/displaced/bots/aggressor/bot.py",
+            "opp5": "archive/season1/displaced/bots/aggressor/bot.py",
+            "opp6": "archive/season1/displaced/bots/shark/bot.py"
         }
 
     def test_hu_fallback_identity(self):

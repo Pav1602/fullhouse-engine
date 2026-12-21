@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+*.Zone.Identifier
+harness/results/*.db
+
+# 20 Dec 2026: not poker code or private data; keep out of git status
+aws/
+awscliv2.zip
+harness/results/probe_*
+q1 results/
