@@ -272,7 +272,7 @@ class HumanSeat:
         self.view(st)
         owed, stack, bet = st["amount_owed"], st["your_stack"], st["your_bet_this_street"]
         minto, maxto = st["min_raise_to"], stack + bet
-        rng = ("Raise to between %s and %s (%s = all-in)." % (n(minto), n(maxto), n(maxto))) if minto <= maxto else \
+        rng = ("Largest raise-to: %s (all-in)." % n(maxto)) if minto <= maxto else \
             "You cannot make a full raise; all-in (a) puts in %s." % n(maxto)
         first = "k check" if owed == 0 else "c call %s" % n(min(owed, stack))
         self.say("  " + rng)
