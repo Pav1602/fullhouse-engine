@@ -29,13 +29,18 @@ EXP = S2 / "results" / "experiments"
 PY = str(S2 / ".venv" / "bin" / "python")
 FIELDS = S2 / "bench" / "fields.json"
 LOCK_PATH = S2 / "results" / "cache" / "container.lock"
-ALL_LEGS = ["own", "exploiters", "real6", "real478", "llm"]
+ALL_LEGS = ["own", "exploiters", "real6", "real478", "llm"]      # the standard battery
+KNOWN_LEGS = ALL_LEGS + ["rivals", "exploiters3"]                   # "rivals", "exploiters3" are run only when asked for (--legs rivals / exploiters3)
+# The eight DEVELOP rivals (pool/forecast): the only rival bots the rivals leg may seat. t02 t04 t07 t10, the held-back half, val/, sealed and TEST members are refused by name.
+DEVELOP_RIVALS = ("t01_theory", "t03_rebuild", "t05_antiaggro", "t06_equity", "t08_tables", "t09_pressure", "t11_weekend_a", "t12_weekend_b")
 CONTAINER_WORKERS = 4
 LOAD_LIMIT = 26.0
 UNITS = {"own": "seed (mean of its 6 rotations); per field 10000 draws seed 7, pooled = stratified 4000 draws seed 12345, equal weight per field within weak / strong (bench/ab.py analyse)",
          "exploiters": "seed (mean of its rotations or orders); per member 10000 draws seed 7, pooled = stratified 4000 draws seed 12345, equal weight per member (analyse3.py)",
          "real6": "seed (mean of 6 rotations, incomplete seeds dropped); per line-up 10000 draws seed 7, pooled = stratified 4000 draws seed 12345, equal weight per line-up (an_cand1.py)",
          "real478": "MATCH (each match its own cluster, not seed); per group 10000 draws seed 7, pooled = stratified 4000 draws seed 12345, equal weight per group (an_legB14.py)",
+         "rivals": "seed (mean of 6 rotations, incomplete seeds dropped); per table type r0..r7 (6 seeds each) 10000 draws seed 7, pooled = stratified 4000 draws seed 12345, equal weight per table type (an_seed_paired as real6 / llm)",
+         "exploiters3": "seed (mean of its rotations or orders); per member 10000 draws seed 7, pooled = stratified 4000 draws seed 12345, equal weight per member (as exploiters)",
          "llm": "seed (mean of 6 rotations, incomplete seeds dropped); per line-up 10000 draws seed 7, pooled = stratified 4000 draws seed 12345, equal weight per line-up (an_husky.py)"}
 
 
@@ -247,7 +252,7 @@ class Leg:
     # ---- the match universe: key -> unit dict (group, seed, rot, ...)
     def universe(self):
         if self._universe is None:
-            self._universe = getattr(self, "_u_" + {"own": "own", "exploiters": "exploit", "real6": "lineups", "llm": "lineups", "real478": "478"}[self.name])()
+            self._universe = getattr(self, "_u_" + {"own": "own", "exploiters": "exploit", "exploiters3": "exploit", "real6": "lineups", "llm": "lineups", "real478": "478", "rivals": "rivals"}[self.name])()
         return self._universe
 
     def _u_own(self):
@@ -269,7 +274,8 @@ class Leg:
         u = collections.OrderedDict()
         for phase in ("six", "hu"):
             seeds = self.seeds.get(phase) or self.seeds.get("*")
-            for j in d3.make_jobs(d3.MEMBERS, phase, seeds, ["R"]):
+            mem = [m for m in members_of(self, d3) if phase in self.cfg.get("member_phases", {}).get(m, ("six", "hu"))]
+            for j in (d3.make_jobs(mem, phase, seeds, ["R"]) if mem else []):
                 u[(j["phase"], j["member"], j["seed"], j["tag"])] = {"group": (j["phase"], j["member"]), "seed": j["seed"], "job": j}
         return u
 
@@ -280,6 +286,16 @@ class Leg:
             for sd in seeds:
                 for rot in range(self.cfg["rotations"]):
                     u[(lu, sd, rot)] = {"group": lu, "seed": sd, "rot": rot}
+        return u
+
+    def _u_rivals(self):
+        """Tables of the hero plus five of the eight develop rivals. Table type r<k>, k = (seed - cycle_base) mod 8: the cycle rivals k..k+4 (mod 8), the v_rivals rule of results/gate3/tools/run_arm.py rival_lineup
+        extended from one cycle rival to five; seat order by the Gate 2 shuffle. Key (r<k>, seed, rot); the hero is inserted at seat rot."""
+        u = collections.OrderedDict()
+        for sd in self.seeds["*"]:
+            g = "r%d" % ((sd - self.cfg["cycle_base"]) % len(self.cfg["cycle"]))
+            for rot in range(self.cfg["rotations"]):
+                u[(g, sd, rot)] = {"group": g, "seed": sd, "rot": rot}
         return u
 
     def _u_478(self):
@@ -343,7 +359,7 @@ class Leg:
                     if m in U:
                         out[m] = _ab_rec(d)
             return out
-        if self.name == "exploiters":
+        if self.name in ("exploiters", "exploiters3"):
             out = read_fresh_jsonl_exploit(self.out / ("res_%s.jsonl" % arm), self._drive3().MEMBERS, self.cfg["hero_id"])
             return collections.OrderedDict((k, v) for k, v in out.items() if k in U)
         hero = self.cfg["hero_id"]
@@ -381,7 +397,14 @@ def load_drive3():
     m = importlib.util.module_from_spec(spec)
     sys.modules["drive3_battery"] = m
     spec.loader.exec_module(m)
+    for k, v in load_fields()["legs"].get("exploiters3", {}).get("member_paths", {}).items():       # the round-3 red-team bots (develop exploiters): id -> folder, registry entries in pool/registry.json
+        m.MEM[k] = str(S2 / v)
     return m
+
+
+def members_of(leg, d3):
+    """the members of an exploiters-type leg: the 18 of drive3 for 'exploiters', the leg's own list for 'exploiters3'"""
+    return list(leg.cfg["members_list"]) if leg.cfg.get("members_list") else list(d3.MEMBERS)
 
 
 # ---------------------------------------------------------------------------------------------- analyses (one per existing analysis; same resampling, same orders)
@@ -458,7 +481,7 @@ def an_exploiters(leg, R, C):
     rows = []
     for phase, name in (("six", "six-player"), ("hu", "heads-up")):
         ok = {}
-        for m in d3.MEMBERS:
+        for m in members_of(leg, d3):
             ks = sorted(k for k in R if k[0] == phase and k[1] == m and k in C)
             if not ks:
                 continue
@@ -505,7 +528,7 @@ def an_match(leg, R, C):
     return rows
 
 
-ANALYSES = {"own": an_ab, "exploiters": an_exploiters, "real6": an_seed_paired, "llm": an_seed_paired, "real478": an_match}
+ANALYSES = {"own": an_ab, "exploiters": an_exploiters, "exploiters3": an_exploiters, "real6": an_seed_paired, "llm": an_seed_paired, "real478": an_match, "rivals": an_seed_paired}
 
 
 def analyse_leg(leg, R, C):
@@ -563,7 +586,7 @@ def run_own(leg, ref, cand, twin, workers, todo_R, todo_C, use_cache=True):
     S("own: %d jobs (ref %d, cand %d)" % (len(jobs), len(todo_R), len(todo_C)))
     if not jobs:
         return []
-    return ab.run_batch(jobs, min(workers, 4), use_cache=use_cache)
+    return ab.run_batch(jobs, min(workers, ab.MAX_WORKERS), use_cache=use_cache)     # the A/B command's cap (14); was 4
 
 
 def run_exploiters(leg, ref, cand, workers, todo_R, todo_C):
@@ -593,7 +616,8 @@ def run_exploiters(leg, ref, cand, workers, todo_R, todo_C):
                 f.write(line[-1][7:] + "\n")
             else:
                 failed.append(j["mid"]); f.write(json.dumps({"key": d3.key(j), "failed": r.stderr[-500:]}) + "\n")
-    with ThreadPoolExecutor(min(workers, 4)) as ex:
+    from bench import ab
+    with ThreadPoolExecutor(min(workers, ab.MAX_WORKERS)) as ex:     # the A/B command's cap (14); was 4
         list(ex.map(go, jobs))
     return failed
 
@@ -605,6 +629,20 @@ def job_exploit_main(job):
 
 
 # ---- container legs
+def rival_table(cfg, seed):
+    """five opponent folders (relative to the repo) of one rivals-leg seed; refuses any bot that is not one of the eight develop rivals"""
+    import hashlib
+    import random
+    cyc = cfg["cycle"]
+    for n in cyc:
+        if n not in DEVELOP_RIVALS:
+            raise SystemExit("REFUSED: %r is not one of the eight develop rivals %s" % (n, list(DEVELOP_RIVALS)))
+    k = (seed - cfg["cycle_base"]) % len(cyc)
+    t = [cyc[(k + i) % len(cyc)] for i in range(5)]
+    random.Random(int(hashlib.sha256(("forecast_val_v1|%d" % seed).encode()).hexdigest()[:8], 16)).shuffle(t)
+    return [cfg["root"] + "/" + n for n in t]
+
+
 def build_specs(leg, hero_dir, arm, keys, forbid=True):
     """MatchSpecs of one arm for the given keys, hero folder = hero_dir. Same seating, ids, seeds, flags as the stored arm-B specs (proved by tests/test_battery.py against the stored records)."""
     from bench.runner import MatchSpec
@@ -631,7 +669,7 @@ def build_specs(leg, hero_dir, arm, keys, forbid=True):
         return specs
     fl = cfg["flags"]
     for (lu, sd, rot) in keys:
-        opp = cfg["lineups"][lu]
+        opp = rival_table(cfg, sd) if leg.name == "rivals" else cfg["lineups"][lu]
         if len(opp) == 6:
             seats = list(opp); seats[rot] = None
         else:
@@ -641,7 +679,7 @@ def build_specs(leg, hero_dir, arm, keys, forbid=True):
         assert len(bots) == 6 and len(set(ids)) == 6
         if forbid:
             ab.check_forbidden(bots[:])
-        mid = ("cmp_t0_s%d_r%d" if leg.name == "real6" else "hk_s%d_r%d") % (sd, rot)
+        mid = {"real6": "cmp_t0_s%d_r%d", "rivals": "rv_s%d_r%d"}.get(leg.name, "hk_s%d_r%d") % (sd, rot)
         tag = {"arm": arm, "table": 0, "rot": rot, "hero": hid, "seed": sd, "src": lu}
         specs.append(MatchSpec(bots=bots, seed=sd, hands=cfg["hands"], match_id=mid, tag=tag, shim=fl["shim"], ids=ids, engine=fl["engine"], stable_decks=fl["stable_decks"], start_stacks=fl["start_stacks"]))
     return specs
@@ -664,12 +702,13 @@ def _patch_pool_worker():
 def run_container_leg(leg, ref, cand, twin, todo_R, todo_C, passes=6, log=S):
     """Takes the container lock for the whole leg. Per arm and line-up: the first 12 matches are run and checked (status ok, no hero error or time-out), then the rest; failed matches are retried."""
     hero = leg.cfg["hero_id"]
+    workers = int(leg.cfg.get("workers", CONTAINER_WORKERS))     # a leg may set its own count (rivals: 8 after the step-0 check of v3/rivals)
     leg.out.mkdir(parents=True, exist_ok=True)
     with ContainerLock(leg.name) as lk:
         log("container lock taken for leg %s (pid %d)" % (leg.name, os.getpid()))
         while load1() >= LOAD_LIMIT:
             time.sleep(30)
-        os.environ.update({"PYTHONHASHSEED": "0", "BOT_CPUS": "0.5", "BENCH_SLOTS": "4", "PYTHONDONTWRITEBYTECODE": "1", "BASE2_HERO": hero})
+        os.environ.update({"PYTHONHASHSEED": "0", "BOT_CPUS": "0.5", "BENCH_SLOTS": str(workers), "PYTHONDONTWRITEBYTECODE": "1", "BASE2_HERO": hero})
         os.environ.pop("ACTION_TIMEOUT", None); os.environ.pop("EV11_LOG", None)
         if twin:
             os.environ["BUST_LOG"] = "1"
@@ -689,13 +728,13 @@ def run_container_leg(leg, ref, cand, twin, todo_R, todo_C, passes=6, log=S):
                 os.environ["BUST_OUT"] = str(leg.out / "data" / arm / lu)
                 specs = build_specs(leg, hero_dir, arm, keys)
                 rid = "%s_%s" % (arm, lu)
-                first = R.run_specs(specs[:12], run_id=rid, workers=CONTAINER_WORKERS, mode="docker-pool", progress=False)
+                first = R.run_specs(specs[:12], run_id=rid, workers=workers, mode="docker-pool", progress=False)
                 bad = [r["spec"]["match_id"] for r in first if r["status"] != "ok" or r["bot_errors"].get(hero)]
                 if bad:
                     raise SystemExit("first-12 check FAILED on %s %s (status not ok, hero error or time-out): %s" % (arm, lu, bad[:5]))
                 log("%s %s first 12 ok, no hero errors" % (arm, lu))
                 for p in range(passes):
-                    recs = R.run_specs(specs, run_id=rid, workers=CONTAINER_WORKERS, mode="docker-pool", progress=False)
+                    recs = R.run_specs(specs, run_id=rid, workers=workers, mode="docker-pool", progress=False)
                     badm = [r["spec"]["match_id"] for r in recs if r["status"] != "ok"]
                     log("%s %s pass %d ok %d failed %d" % (arm, lu, p + 1, len(recs) - len(badm), len(badm)))
                     if not badm:
@@ -718,8 +757,8 @@ def cli_main(args):
     F = load_fields()
     legs = [x for x in (args.legs or ",".join(ALL_LEGS)).split(",") if x]
     for x in legs:
-        if x not in ALL_LEGS:
-            raise SystemExit("REFUSED: unknown leg %r (own, exploiters, real6, real478, llm)" % x)
+        if x not in KNOWN_LEGS:
+            raise SystemExit("REFUSED: unknown leg %r (%s)" % (x, ", ".join(KNOWN_LEGS)))
     if not args.bot_a or not args.bot_b:
         raise SystemExit("REFUSED: give the reference and the candidate (bot.py paths or folders)")
     ref, cand = resolve_build(args.bot_a, F), resolve_build(args.bot_b, F)
@@ -743,7 +782,7 @@ def cli_main(args):
     if args.dry_run:
         for n, lg in objs.items():
             R, C, cr, cc = state[n]
-            S("\nleg %s (%s): %d matches per arm" % (n, lg.kind + (", 4 workers, container lock" if lg.kind == "container" else ", at most 4 workers"), cr["universe"]))
+            S("\nleg %s (%s): %d matches per arm" % (n, lg.kind + (", %d workers, container lock" % int(lg.cfg.get("workers", CONTAINER_WORKERS)) if lg.kind == "container" else ", at most 14 workers"), cr["universe"]))
             for lab, nm, c in (("reference", ref["name"], cr), ("candidate", cand["name"], cc)):
                 S("  %-9s %-10s from storage %4d%s, in %s %4d, would run %4d" % (lab, nm, c["stored"], (" [" + "; ".join(c["stores"]) + "]") if c["stores"] else "", "out", c["fresh"], c["to_run"]))
             if n == "own" and not twin:
@@ -764,7 +803,7 @@ def cli_main(args):
             S("leg %s: running %d reference and %d candidate matches" % (n, len(todoR), len(todoC)))
             if n == "own":
                 run_own(lg, ref, cand, twin, args.workers, set(todoR), set(todoC))
-            elif n == "exploiters":
+            elif n in ("exploiters", "exploiters3"):
                 run_exploiters(lg, ref, cand, args.workers, todoR, todoC)
             else:
                 run_container_leg(lg, ref, cand, twin, todoR, todoC)

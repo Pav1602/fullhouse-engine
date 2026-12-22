@@ -16,9 +16,9 @@ def pband(k): return next(n for n, lo, hi in PB if lo <= k <= hi)
 
 def load_matches(path):
     out = []
-    for l in gzip.open(path, "rt"):
-        r = json.loads(l)
-        if r["status"] != "ok": continue
+    sys.path.insert(0, str(S2))
+    from bench.runs import read_records
+    for r in read_records(path, ok_only=True):
         ids = r["spec"]["ids"]; H = r["n_hands_played"]; st = {}
         for b in ids:
             s, v = 10000, []

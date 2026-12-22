@@ -21,7 +21,7 @@ def _canon(prefix):
 
 # ---- builds and legs
 def test_fields_and_build_resolution():
-    assert set(F["legs"]) == set(B.ALL_LEGS)
+    assert set(F["legs"]) == set(B.KNOWN_LEGS) and B.KNOWN_LEGS[:5] == B.ALL_LEGS and "rivals" not in B.ALL_LEGS
     a = B.resolve_build(EXP / "v2/c/ev14a_log/bot.py", F)
     assert a["is_twin"] and a["canon"] == _canon(EV14A) and a["name"] == "ev14a"
     n = B.resolve_build(EXP / "v2/c/ev16r", F)
@@ -177,3 +177,46 @@ def test_match_unit_leg_reports_match_clusters():
     C = {k: dict(v, chips=v["chips"] + 400) for k, v in R.items()}
     rows = B.analyse_leg(leg, R, C)
     assert rows[-1]["pooled"] and rows[-1]["diff"][0] == pytest.approx(1.0) and sum(r["matches"] for r in rows[:-1]) == 40
+
+
+# ---- the rivals leg (develop rivals only)
+def test_rivals_leg_universe_tables_and_refusals():
+    import copy
+    leg = B.Leg("rivals", F)
+    U = leg.universe()
+    assert len(U) == 288 and sorted({k[1] for k in U}) == list(range(16737, 16785)) and {k[0] for k in U} == {"r%d" % i for i in range(8)}
+    assert all(sum(1 for k in U if k[0] == "r%d" % i) == 36 for i in range(8))
+    from collections import Counter
+    c = Counter(); names = set()
+    for sd in range(16737, 16785):
+        t = B.rival_table(leg.cfg, sd)
+        assert len(t) == 5 and len(set(t)) == 5 and t == B.rival_table(leg.cfg, sd)
+        names |= {x.split("/")[-1] for x in t}; c.update(x.split("/")[-1] for x in t)
+    assert names == set(B.DEVELOP_RIVALS) and set(c.values()) == {30}          # each rival at 30 of the 48 tables
+    # seat orders differ between seeds, and the hero sits in each seat once
+    assert len({tuple(B.rival_table(leg.cfg, sd)) for sd in range(16737, 16745)}) > 1
+    specs = B.build_specs(leg, S2 / "results/experiments/v2/c/ev16r_log", "C", [k for k in U if k[1] == 16737])
+    assert len(specs) == 6 and sorted(s.tag["rot"] for s in specs) == list(range(6)) and all(s.bots[s.tag["rot"]].endswith("ev16r_log") for s in specs)
+    assert all(len(set(s.ids)) == 6 and s.ids[s.tag["rot"]] == "ev12a_log" for s in specs)
+    # refuses any other rival name: the four held for validation, the held-back half, an unknown name, a path trick
+    for bad in ("t02_adaptive", "t04_counter", "t07_survivor", "t10_value", "u02_robust", "u06_bully", "u01_open_a", "x01_counter", "t13_new", "../val/t01_theory"):
+        cfg = copy.deepcopy(leg.cfg); cfg["cycle"][0] = bad
+        with pytest.raises(SystemExit):
+            B.rival_table(cfg, 16737)
+    cfg = copy.deepcopy(leg.cfg); cfg["cycle"] = list(B.DEVELOP_RIVALS)[:7] + ["t02_adaptive"]
+    with pytest.raises(SystemExit):
+        B.rival_table(cfg, 16737)
+    # the leg is opt-in: the default battery does not contain it, an unknown leg is refused
+    assert "rivals" in B.KNOWN_LEGS and "rivals" not in B.ALL_LEGS
+
+
+def test_exploiters3_leg_new_members_only_and_cap():
+    leg = B.Leg("exploiters3", F)
+    U = leg.universe()
+    assert {(k[0], k[1]) for k in U} == {("hu", "RT3_B1"), ("six", "RT3_B2"), ("hu", "RT3_B3"), ("six", "RT3_B3")}
+    assert len(U) == 16 * 2 * (1 + 0 + 1) + 16 * 6 * (1 + 1)                  # hu: two orders x 16 seeds for B1 and B3; six: six rotations x 16 seeds for B2 and B3
+    d3 = leg._drive3()
+    assert all(m in d3.MEM for m in ("RT3_B1", "RT3_B2", "RT3_B3")) and "RT3_B1" not in d3.MEMBERS      # the 18 of the exploiters leg are untouched
+    assert len(B.Leg("exploiters", F).universe()) == 2268
+    from bench import ab
+    assert ab.MAX_WORKERS == 14 and "min(workers, 4)" not in open(B.__file__).read()

@@ -19,9 +19,10 @@ def boot(vals, n=10000, seed=12345):
 
 
 def load_matches(path):
-    path = str(path)
-    f = gzip.open(path, "rt") if path.endswith(".gz") else open(path)
-    return [json.loads(l) for l in f]
+    import sys
+    sys.path.insert(0, str(S2))
+    from bench.runs import read_records
+    return read_records(path)
 
 
 def hero_hands(rec, hero):
