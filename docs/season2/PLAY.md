@@ -11,6 +11,7 @@ Your seat is last season's `bots/human_cli`, improved. Season 1 way (repo root, 
 .venv/bin/python tools/play.py --table 6max                     # you, v1 and four house players
 .venv/bin/python tools/play.py --table 6max --bot v2c1         # skantbot2 v2 candidate 1 (21 Dec 2026); play it six-player: its stack-value change is off at tables that start heads-up
 .venv/bin/python tools/play.py --table 6max --bot v2c2         # skantbot2 v2 candidate 2 (21 Dec 2026): candidate 1 plus a read of how often each opponent folds after calling
+.venv/bin/python tools/play.py --table 6max --bot v2           # skantbot2 v2 (declared 22 Dec 2026; the same build as v2c2)
 .venv/bin/python tools/play.py --bot rc                         # other bot: v1 (default), v2c1, rc (the earlier release candidate), skantbot8, or a path to bot.py
 .venv/bin/python tools/play.py --table 6max --opponents v1,v1,v1,v1,v1   # five copies of the bot
 .venv/bin/python tools/play.py --hands 200 --seed 7 --stack 10000 --reveal

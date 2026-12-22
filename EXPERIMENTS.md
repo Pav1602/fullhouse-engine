@@ -2075,3 +2075,43 @@ Also today: the container store was switched from a copying driver to a layered 
 - `.venv/bin/python -m harness.cli compare --protocol battery REF/bot.py CAND/bot.py --legs own,exploiters,real6,real478,llm`. Stored arms are read in place; run with `--report-only` it reproduces the five stored tables to the printed digits (+1.73, +13.53, +5.66; +12.04 [+6.70, +17.39]; -5.45 [-12.98, +2.35]; +6.71 [+4.28, +9.25]; the own-field table). First live container leg: 576 of 576. One corrupted match found by it (hero errors under machine load); re-runs identical; the runner now keeps the first error text and re-runs once.
 - Clean-up: `tools/` 185 files and 30,497 lines down to 62 and 12,778; generated bot copies 10,865 to 4,025; `results/experiments` 18 GB to 9.7 GB. One pool registry, 530 entries, same job list hash (2,640 jobs).
 - One tree: the season 2 folder merged into the repo root. Proofs after the move: 697 tests pass, 0 fail; battery tables unchanged; self-compare exactly +0.00; candidate 1 rebuilds to the same hash; four stored container matches identical. Old paths in older entries (`season2-handoff/`) now resolve through a local link.
+
+## 2026-12-21 (21:47) E134 (bet thinner for value against opponents who rarely give up): dead on paper (reports local)
+- The build already widens that range from its own estimate. Equity when called, top minus bottom tercile of the opponent's call share: real code -0.002 [-0.018, +0.013] (35,411 called raises); model-written bots +0.004 [-0.023, +0.030]. Bar 0.06 with the interval off zero: not met. A uniform under-rating of about 0.045 remains, not tied to any opponent. Closed, no build.
+
+## 2026-12-21 (22:34) Candidate 2: the exploiter regression passes, no new weakness (reports local)
+- Battery command, 18 of our own exploiting bots, candidate 2 minus candidate 1: six-player **+9.19 [+7.59, +10.82]**, two-player **+8.82 [+7.51, +10.11]**. Worst members -2.93 [-9.72, +2.34] and -3.33 [-8.33, 0.00]; no interval wholly below zero. 0 hero errors in 2,268 matches. Reading met.
+- Two teaching schedules (a bot of ours that changes its answers after a set number of spots): candidate 2 does not lose chips to either (+1.5 to +9.6 against candidate 1). The test is weak because the teacher often lost its stack first. Tool note: the exploiter leg uses at most 4 workers whatever is asked.
+
+## 2026-12-21 (22:58) Candidate 2 on the 478 real-code ids: a thin pass (reports local)
+- Container, battery command, 478 of 478, 0 hero errors. Candidate 2 minus candidate 1 **+2.44 [-0.61, +5.51]**; minus v1 **+12.27 [+6.85, +17.62]**. Lost stacks: v1 93, candidate 1 77, candidate 2 74. Reading (not below -2, interval not wholly below zero) met, thinly.
+- Slowest decision 415 ms; no time-outs. The build's own 300 ms advisor budget is reached at least once in about 6% of matches at the half-core limit, which argues for a speed patch.
+
+## 2026-12-22 (03:14) Red-team round 3: no new weakness in candidate 2 (reports local; seeds 16001-16600 now used)
+- Three black-box authors, one of them told only that the build learns. Two-player results level (target lost its stack in 44 of 80 against the author's bot lost in 36; 43 against 36), against 61 and 19 for v1. An attempt to mislead the learning lost money for its author (-40.0 +/- 10.3 BB a match against +5.0 +/- 11.2 without it).
+- Six-player attacker: the target's result fell by -53.2 [-68.2, -36.4] against a table of house bots, and the same builds fell by -54.4 [-70.4, -39.8] (candidate 1) and -38.4 [-54.3, -21.8] (v1). Candidate 2 minus candidate 1 in that drop +1.3 [-7.4, +9.0]: inherited, not new. The attacker took -0.6 BB/100 from our build head to head; what fell was our income from weak players (+106 to +53). Re-test: same deals, all numbers reproduce exactly.
+- The note of 23:38 guessed the cause wrongly before the re-test; the re-test replaced it.
+
+## 2026-12-22 (03:21) E135: dead, and a correction to the entry above (reports local)
+- A computed reply for that spot already exists in the build (`bot.py` 6321-6430); the first note said it did not, because a worker's description of the code was passed on without the lines being checked. Shadow rule against the build on stored hands: +0.02 [-0.64, +0.72] BB/100 at real code, +0.22 [-1.78, +2.12] against the attacker; bars +1.0 and +5. Not met. Closed, no build.
+
+## 2026-12-22 (10:11) E133 (`ev17d`, the read in the two-player phase): not met, closed (reports local; seeds 15801-15832 used)
+- `ev17d` minus candidate 2, two-player matches against nine habit bots (216): **-0.91 [-2.53, +0.71]**, lost stacks 23 to 27. Other two-player pool (276): -0.36 [-1.27, +0.36]. Six-player: weak -0.44 [-1.08, -0.01], strong -1.53 [-3.95, +0.64].
+- Hand level: the changed decisions earned +216 [+135, +291] chips each (n = 1,109), as on paper, but the match result does not move. Cause not traced. The worker never reported; the result was read eleven hours late. Dropped.
+
+## 2026-12-22 (10:20) The validation look: plan fixed and started (`results/experiments/v3/final/PLAN.md`)
+- One look, three builds (v1, candidate 1, candidate 2) on identical deals, fresh seeds 16601-16736, 1,104 matches a build, in three parts: never-seated variants of weak-style bots (384), model-written validation rivals (288, container), real validate bots (432, container).
+- Bar fixed before anything was seated: candidate 2 minus v1, pooled with equal weight per part, above zero with its interval above zero, and no part below -5 with its interval wholly below zero. Held-back and sealed sets not used.
+
+## 2026-12-22 (12:35) E136 (the opening hands): dead on paper (reports local)
+- Real code, 1,054 container matches, BB/100 by window: hands 1-10 +77, 11-20 +103, 21-40 +119, 41-100 +126. Lifting hands 1-20 to the later level is under 2 BB/100 on the match scale. No starting value is biased by 0.10 at both real code and model-written bots (largest -0.065 and -0.173; one shared estimate has opposite signs). Bar not met. Closed, no build.
+
+## 2026-12-22 (16:59) The validation look: bars met, candidate 2 is v2; one open point (`results/experiments/v3/final/REPORT.md`; 3,312 matches, 0 dropped, 0 hero or opponent errors)
+| Part (matches a build) | Cand 2 minus v1 | Cand 2 minus cand 1 | Lost stacks v1 / c1 / c2 |
+|---|---|---|---|
+| Never-seated weak-style variants (384) | **+16.31 [+11.08, +21.82]** | +17.11 [+13.04, +21.24] | 109 / 103 / 75 |
+| Model-written validation rivals (288) | **+2.19 [-4.50, +9.00]** | **-10.54 [-16.48, -4.51]** | 161 / 151 / 172 |
+| Real validate bots (432) | **+8.28 [+1.13, +15.38]** | +2.02 [-1.34, +5.57] | 119 / 104 / 100 |
+| Pooled, equal weight per part (1,104) | **+8.93 [+5.12, +12.63]** | +2.87 [+0.09, +5.56] | 389 / 358 / 347 |
+- Bars met: pooled above zero with its interval above zero, and no part below -5 with its interval below zero. v2 is declared on candidate 2: `tools/play.py --table 6max --bot v2`. Nothing was tuned on the result and the tables are not run again for this build.
+- **Open point.** In one of the three parts candidate 2 is behind candidate 1 by -10.54 [-16.48, -4.51], while ahead in the other two. Which of the two builds is entered is not decided and will not be decided from this look. The battery had no leg at those tables, so the cost was not seen on develop. The held-back and sealed sets are untouched. Next, develop only: a new battery leg at the develop version of those tables, then a fix as v2.1. The worker finished at 14:47 and did not report; the result was read at 16:57.
