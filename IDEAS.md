@@ -288,4 +288,4 @@ These override the status lines further down. Sources: `docs/season2/notes/real-
 - **E140. The value of the passive line.** CLOSED 22 Dec 18:53, dead: the shortfall is -165 [-396, +61] at develop rivals and -171 at real code; no gap specific to the rivals.
 - **E141. Counting one situation across all bettors.** CLOSED 22 Dec 18:51: already in the build (`ev16r/bot.py` 8616-8617); rebuilt counts equal the build's on 19,110 of 19,110 events. An earlier note of mine said otherwise and is withdrawn.
 - **E142. A third reply in the value of a bet.** CLOSED (22 Dec 20:01) by the reading fixed beforehand, on stored hands: the per-opponent quantity it needs is not stable within a match.
-- **E143. A calibration check of one estimate at strong tables.** OPEN, not started (22 Dec 19:56). Cheapest test: stored hands.
+- **E143. A calibration check of one estimate at strong tables.** CLOSED (22 Dec 20:08) by the reading fixed beforehand, on stored hands: the error is under the bar and no public figure tracks it.

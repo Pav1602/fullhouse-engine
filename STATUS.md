@@ -1,6 +1,6 @@
 # Status
 
-Updated 22 December 2026, 19:58. Figures are big blinds won per 100 hands (BB/100) at six-player tables, with 95% intervals. "Lost stacks" counts matches where the bot lost its whole stack. "Real code" means last season's entrants' published bots, run only in the container. Commands and seeds for every figure are in `EXPERIMENTS.md` under the same date. "Local" means not in this repository.
+Updated 22 December 2026, 21:33. Figures are big blinds won per 100 hands (BB/100) at six-player tables, with 95% intervals. "Lost stacks" counts matches where the bot lost its whole stack. "Real code" means last season's entrants' published bots, run only in the container. Commands and seeds for every figure are in `EXPERIMENTS.md` under the same date. "Local" means not in this repository.
 
 ## Bottom line
 
@@ -25,11 +25,11 @@ With strong tables weighted 2.9 to 1, the weak-table gain outweighs the strong-t
 - All figures above ran through `harness.cli compare` (container or in-process runner); 0 hero errors in the validation look and the rivals leg.
 - Battery, one command: `.venv/bin/python -m harness.cli compare --protocol battery REF/bot.py CAND/bot.py --legs own,exploiters,real6,real478,llm` (further opt-in legs: `rivals`, `exploiters3`; `bench/battery.py`, `tests/test_battery.py`).
 - Round-3 black-box red team (three authors): no new weakness against the previous candidate; two-player results level; a six-player attacker took no chips head to head but lowered what the build earns from weak players. Standing leg `--legs exploiters3`, seeds 16801-16816: six-player -0.13 [-5.43, +4.78], two-player -3.91 [-7.81, 0.00] against the first candidate.
-- Closed on stored hands by readings fixed beforehand (`IDEAS.md`): E133 to E142. None found a mis-estimated quantity to repair.
+- Closed on stored hands by readings fixed beforehand (`IDEAS.md`): E133 to E143. None found a mis-estimated quantity to repair.
 
 ## Not verified
 
-- Whether the validation-rivals difference has a cause on develop: seven paper tests did not reproduce it.
+- The cause of the validation-rivals difference. Nine paper tests on stored hands did not find it; the first half of a hand-level trace shows the estimate added in v2 is accurate against those four bots, so the cause lies elsewhere. Those four are develop bots from 22 Dec (`SEALED_LOG.md`).
 - Whether 2027 entrants resemble last season's. No season 2 rules or kit seen yet.
 - Part of the real-code gain is in-sample (the estimate's starting value was measured on real development bots).
 - One known weakness in two-player play remains; the repair tried for it (E133) did not meet its bar.
@@ -44,4 +44,4 @@ Nothing. The repository is public, so full detail and the pool registry stay loc
 
 ## Next step
 
-One open idea on stored hands (E142 closed the same evening): E143 (a calibration check of one estimate at strong tables). Then a third candidate, run through the whole battery including `rivals` and `exploiters3` and the strong-table fields, and compared with v2. The held-back opponents are kept for that final choice.
+Read the hand-level trace of the one line-up where v2 is behind the first candidate (replayed on 22 Dec with hand records and decision logs; analysis local). Then: decision logging for the opening betting round, hand records and decision logs on every gate run, all twelve rivals in the battery and four newly written validation rivals, and only then a third candidate through the whole battery.
