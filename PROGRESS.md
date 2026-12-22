@@ -470,3 +470,7 @@ Short dated lines. Detail is in `EXPERIMENTS.md` (entries dated 2026-12-20, even
 - The validation look ran 3,312 matches on identical deals: candidate 2 minus v1 pooled +8.93 [+5.12, +12.63]; parts +16.31, +2.19, +8.28; lost stacks 347 against 389 of 1,104. Bars met. v2 = candidate 2 (`tools/play.py --table 6max --bot v2`).
 - Open: in one of the three parts candidate 2 is behind candidate 1 (-10.54 [-16.48, -4.51]) and ahead in the other two (pooled +2.87 [+0.09, +5.56]). Which build is entered is not decided from this look. Held-back and sealed sets untouched.
 - Process: two workers finished without reporting (11 hours and 2 hours lost); every long job now gets a done-marker that the lead waits on.
+
+## 22 December, evening (11): the entry build is v2
+
+- The one open point did not reproduce on develop: develop rivals +1.02 [-4.72, +6.32], own strong tables -0.95 [-3.08, +1.19] (96 further seeds), mixed strong tables +0.65 [-4.49, +5.84]; five more ideas closed on stored hands (E137 to E141), two opened (E142, E143). v2 stays the entry build; held-back opponents still unseen.
